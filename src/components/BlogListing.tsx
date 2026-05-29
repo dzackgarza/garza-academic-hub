@@ -1,4 +1,4 @@
-import { FileText, Clock, Folder, Tag } from 'lucide-react';
+import { FileText, Clock, Folder, Tag, SlidersHorizontal } from 'lucide-react';
 import SectionHeading from '@/components/SectionHeading';
 import FilterControls from '@/components/FilterControls';
 
@@ -39,7 +39,21 @@ const BlogListing = ({ posts, basePath }: BlogListingProps) => {
       enableYearFilter={true}
       basePath={basePath}
     >
-      {(filtered, filterKey) => {
+      {(filtered, filterKey, actions) => {
+        if (filtered.length === 0) {
+          return (
+            <div key={filterKey} className="rounded-xl border border-dashed p-12 text-center text-muted-foreground animate-fade-in flex flex-col items-center justify-center gap-3 bg-card">
+              <div className="rounded-full bg-muted p-3">
+                <SlidersHorizontal className="w-6 h-6 text-muted-foreground/60" />
+              </div>
+              <h3 className="text-sm font-semibold text-foreground">No posts found</h3>
+              <p className="text-xs text-muted-foreground max-w-xs">
+                Try adjusting your search terms or clearing your selected filters.
+              </p>
+            </div>
+          );
+        }
+
         // Group filtered posts by year
         const byYear = filtered.reduce<Record<number, typeof items[0][]>>((acc, p) => {
           const year = new Date(p.date).getFullYear();
@@ -82,9 +96,13 @@ const BlogListing = ({ posts, basePath }: BlogListingProps) => {
                               <div className="flex gap-1.5 items-center">
                                 <Folder className="w-3.5 h-3.5 text-muted-foreground/60" />
                                 {p.categories.map((c) => (
-                                  <span key={c} className="font-medium text-muted-foreground">
+                                  <button
+                                    key={c}
+                                    onClick={() => actions.setActiveType(c)}
+                                    className="font-medium text-muted-foreground hover:text-primary hover:underline transition-colors"
+                                  >
                                     {formatName(c)}
-                                  </span>
+                                  </button>
                                 ))}
                               </div>
                             </>
@@ -96,7 +114,13 @@ const BlogListing = ({ posts, basePath }: BlogListingProps) => {
                               <div className="flex gap-1.5 items-center">
                                 <Tag className="w-3.5 h-3.5 text-muted-foreground/60" />
                                 {p.tags.map((t) => (
-                                  <span key={t} className="text-muted-foreground">#{t}</span>
+                                  <button
+                                    key={t}
+                                    onClick={() => actions.toggleTag(t)}
+                                    className="text-muted-foreground hover:text-primary hover:underline transition-colors"
+                                  >
+                                    #{t}
+                                  </button>
                                 ))}
                               </div>
                             </>

@@ -54,9 +54,17 @@ interface FilterControlsProps<T extends FilterItem> {
   enableYearFilter?: boolean;
   /** Path for synchronizing filters in URL query parameters. */
   basePath?: string;
-  /** Render function receiving the filtered item list and a key that
-   *  changes when filters change. */
-  children: (filtered: T[], filterKey: string) => React.ReactNode;
+  /** Render function receiving the filtered item list, a key, and action helpers */
+  children: (
+    filtered: T[],
+    filterKey: string,
+    actions: {
+      setActiveType: (type: string) => void;
+      setSelectedTags: (tags: string[]) => void;
+      toggleTag: (tag: string) => void;
+      clearAllFilters: () => void;
+    }
+  ) => React.ReactNode;
 }
 
 const formatName = (str: string) => {
@@ -82,7 +90,12 @@ function FilterControls<T extends FilterItem>({
 }: FilterControlsProps<T>) {
   // When filtering is disabled, skip all state/memo overhead and pass items through.
   if (!filterable) {
-    return <>{children(items, 'all-')}</>;
+    return <>{children(items, 'all-', {
+      setActiveType: () => {},
+      setSelectedTags: () => {},
+      toggleTag: () => {},
+      clearAllFilters: () => {},
+    })}</>;
   }
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -127,6 +140,55 @@ function FilterControls<T extends FilterItem>({
     return () => window.removeEventListener('popstate', onPopState);
   }, [basePath, defaultType]);
 
+  // Derive unique years from items
+  const allYears = useMemo(() => {
+    if (!enableYearFilter) return [];
+    const yrs = new Set<number>();
+    items.forEach((p) => {
+      if (p.date) {
+        const y = new Date(p.date).getFullYear();
+        if (!isNaN(y)) yrs.add(y);
+      }
+    });
+    return Array.from(yrs).sort((a, b) => b - a);
+  }, [items, enableYearFilter]);
+
+  // Derive type definitions from items when not explicitly provided.
+  const derivedTypes = useMemo(() => {
+    if (types && types.length > 0) return types;
+    const uniqueTypes = Array.from(new Set(items.map((i) => i.type).filter(Boolean)));
+    return uniqueTypes.map((t) => ({
+      key: t,
+      label: formatName(t),
+    }));
+  }, [items, types]);
+
+  // airtight assertions preventing category/tag state overlapping
+  useEffect(() => {
+    const categoryKeys = derivedTypes.map((t) => t.key);
+    const categoryLabels = derivedTypes.map((t) => t.label);
+    const categoryNames = new Set([
+      ...categoryKeys.map((c) => c.toLowerCase()),
+      ...categoryLabels.map((c) => c.toLowerCase()),
+    ]);
+    
+    const invalidTags = selectedTags.filter((tag) => categoryNames.has(tag.toLowerCase()));
+    if (invalidTags.length > 0) {
+      console.warn(`[FilterControls] Assertion Warning: Tag list contains category values: ${invalidTags.join(', ')}. Discarding invalid tags.`);
+      setSelectedTags(selectedTags.filter((tag) => !categoryNames.has(tag.toLowerCase())));
+    }
+  }, [selectedTags, derivedTypes]);
+
+  useEffect(() => {
+    if (activeType && activeType !== 'all') {
+      const activeTypeLower = activeType.toLowerCase();
+      if (selectedTags.some((tag) => tag.toLowerCase() === activeTypeLower)) {
+        console.warn(`[FilterControls] Assertion Warning: Active category "${activeType}" is also present in selected tags. Discarding category from selected tags.`);
+        setSelectedTags(selectedTags.filter((tag) => tag.toLowerCase() !== activeTypeLower));
+      }
+    }
+  }, [activeType, selectedTags]);
+
   const updateFiltersInUrl = (
     type: string | null,
     tags: string[],
@@ -158,34 +220,11 @@ function FilterControls<T extends FilterItem>({
     window.history.pushState(null, '', qs ? `${basePath}?${qs}` : basePath);
   };
 
-  // Derive type definitions from items when not explicitly provided.
-  const derivedTypes = useMemo(() => {
-    if (types && types.length > 0) return types;
-    const uniqueTypes = Array.from(new Set(items.map((i) => i.type).filter(Boolean)));
-    return uniqueTypes.map((t) => ({
-      key: t,
-      label: formatName(t),
-    }));
-  }, [items, types]);
-
   // Only types present in the current item set.
   const presentTypes = useMemo(() => {
     const present = new Set(items.map((i) => i.type));
     return derivedTypes.filter((t) => present.has(t.key));
   }, [items, derivedTypes]);
-
-  // Derive unique years from items
-  const allYears = useMemo(() => {
-    if (!enableYearFilter) return [];
-    const yrs = new Set<number>();
-    items.forEach((p) => {
-      if (p.date) {
-        const y = new Date(p.date).getFullYear();
-        if (!isNaN(y)) yrs.add(y);
-      }
-    });
-    return Array.from(yrs).sort((a, b) => b - a);
-  }, [items, enableYearFilter]);
 
   // Final visible list after all combined filters
   const visible = useMemo(() => {
@@ -357,7 +396,7 @@ function FilterControls<T extends FilterItem>({
               <SelectValue placeholder={typeLabel} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All {typeLabel}s</SelectItem>
+              <SelectItem value="all">All {typeLabel === 'Category' ? 'Categories' : `${typeLabel}s`}</SelectItem>
               {presentTypes.map((t) => (
                 <SelectItem key={t.key} value={t.key}>
                   {t.label}
@@ -527,22 +566,16 @@ function FilterControls<T extends FilterItem>({
         </div>
       )}
 
-      {/* Render matching child components or a unified empty state */}
-      {visible.length === 0 ? (
-        <div className="rounded-xl border border-dashed p-12 text-center text-muted-foreground animate-fade-in flex flex-col items-center justify-center gap-3 bg-card">
-          <div className="rounded-full bg-muted p-3">
-            <SlidersHorizontal className="w-6 h-6 text-muted-foreground/60" />
-          </div>
-          <h3 className="text-sm font-semibold text-foreground">No matches found</h3>
-          <p className="text-xs text-muted-foreground max-w-xs">
-            Try adjusting your search terms or clearing your selected filters.
-          </p>
-          <Button variant="outline" size="sm" onClick={clearAllFilters} className="mt-2 h-9">
-            Reset Filters
-          </Button>
-        </div>
-      ) : (
-        children(visible, `${activeType}-${selectedTags.join(',')}-${activeYear}-${searchQuery}`)
+      {/* Render matching child components, passing action helpers */}
+      {children(
+        visible,
+        `${activeType}-${selectedTags.join(',')}-${activeYear}-${searchQuery}`,
+        {
+          setActiveType: handleTypeChange,
+          setSelectedTags,
+          toggleTag,
+          clearAllFilters,
+        }
       )}
     </div>
   );

@@ -42,7 +42,7 @@ describe('FilterControls', () => {
         </FilterControls>,
       );
 
-      expect(renderFn).toHaveBeenCalledWith(items, expect.any(String));
+      expect(renderFn).toHaveBeenCalledWith(items, expect.any(String), expect.any(Object));
       const callArgs = renderFn.mock.calls[0];
       expect(callArgs[1]).toBe('all-');
       expect(screen.queryByRole('tablist')).not.toBeInTheDocument();
@@ -77,4 +77,37 @@ describe('FilterControls', () => {
       expect(screen.getByRole('tablist')).toBeInTheDocument();
     });
   });
+
+  describe('state isolation', () => {
+    it('does not populate the tags field with the category when category changes', () => {
+      const items = [
+        { type: 'Advice', tags: ['math'] },
+        { type: 'Research', tags: ['physics'] },
+      ];
+      
+      let capturedFilterKey = '';
+      
+      render(
+        <FilterControls items={items} filterable typeLayout="tabs" typeLabel="Category">
+          {(filtered, filterKey) => {
+            capturedFilterKey = filterKey;
+            return <div>{filtered.length} items</div>;
+          }}
+        </FilterControls>,
+      );
+
+      // Select 'Advice' category
+      const adviceTab = screen.getByRole('tab', { name: /Advice/ });
+      adviceTab.click();
+
+      // filterKey format: activeType-selectedTags-activeYear-searchQuery
+      const parts = capturedFilterKey.split('-');
+      const tagsPart = parts[1]; // comma-separated selected tags
+      
+      // The selected tags list should NOT contain the category name
+      expect(tagsPart.split(',')).not.toContain('Advice');
+    });
+  });
 });
+
+
