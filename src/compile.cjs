@@ -300,6 +300,7 @@ const componentTypes = new Set([
   'link-group',
   'gallery-grid',
   'blog-listing',
+  'media-gallery',
 ]);
 
 function attrsToObject(attrs) {

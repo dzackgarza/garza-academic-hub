@@ -1,6 +1,8 @@
 ---
 title: "Activities"
 template: "page"
+toc: true
+toc-depth: 3
 ---
 Conferences, workshops, service, and graduate coursework.
 

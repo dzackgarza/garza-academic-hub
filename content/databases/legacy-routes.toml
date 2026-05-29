@@ -50,7 +50,7 @@ new_route = "/blog/grad-recommendations"
 
 [[mapped]]
 legacy_source = "_posts/2020-10-11-recommendations-undergraduate-resources.md"
-new_route = "/resources"
+new_route = "/blog/undergrad-resources"
 
 [[mapped]]
 legacy_source = "_posts/2020-10-17-advice-for-undergraduates-in-mathematics.md"
@@ -86,11 +86,8 @@ new_route = "/activities"
 
 [[mapped]]
 legacy_source = "_pages/gallery.md"
-new_route = "/gallery"
+new_route = "/media"
 
-[[mapped]]
-legacy_source = "_pages/grad_resources.md"
-new_route = "/resources"
 
 [[mapped]]
 legacy_source = "_pages/teaching.md"
@@ -107,6 +104,10 @@ new_route = "/blog"
 [[excluded]]
 excluded_source = "_pages/Classification Semidirect Products Feb 14th.html"
 reason = "exported standalone HTML artifact, not a maintained site page"
+
+[[excluded]]
+excluded_source = "_pages/grad_resources.md"
+reason = "/resources page retired; graduate resource content lives at /blog/grad-recommendations"
 
 [[excluded]]
 excluded_source = "_pages/GOATS_2020.md"
@@ -154,7 +155,7 @@ reason = "exported bibliography artifact, not a maintained site page"
 
 [[excluded]]
 excluded_source = "_pages/advice.md"
-reason = "represented by Resources and advice blog routes"
+reason = "represented by advice blog routes (/blog/undergrad-advice, /blog/topics-for-grad-school)"
 
 [[excluded]]
 excluded_source = "_pages/category-archive.md"

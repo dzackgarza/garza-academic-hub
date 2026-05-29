@@ -10,16 +10,12 @@ label = "Activities"
 path = "/activities"
 
 [[items]]
-label = "Resources"
-path = "/resources"
-
-[[items]]
 label = "Writing"
 path = "/writing"
 
 [[items]]
-label = "Gallery"
-path = "/gallery"
+label = "Media"
+path = "/media"
 
 [[items]]
 label = "Blog"

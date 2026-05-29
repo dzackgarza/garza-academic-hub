@@ -3,6 +3,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import AcademicCollection from '@/components/AcademicCollection';
 import GalleryGrid from '@/components/GalleryGrid';
 import BlogListing from '@/components/BlogListing';
+import MediaGallery, { type MediaItem } from '@/components/MediaGallery';
 import type { CollectionItem } from '@/components/AcademicCollection';
 import type { TypeDef } from '@/components/FilterControls';
 
@@ -32,6 +33,12 @@ const registry: Record<string, ComponentRenderer> = {
     <GalleryGrid
       images={data.images ?? []}
       layout={data.layout as string | undefined}
+    />
+  ),
+  MediaGallery: (data) => (
+    <MediaGallery
+      items={data.items as MediaItem[]}
+      filterable={data.filterable as boolean ?? true}
     />
   ),
   BlogListing: (data) => {

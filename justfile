@@ -22,9 +22,10 @@ preview-open file:
 # Single canonical gate: generates macros, typechecks, compiles, builds, syncs
 # to the Nginx static root, runs unit tests, and verifies MathJax rendering
 # against freshly deployed output. Always run this before pushing.
-test: check-hygiene generate-macros
+test: generate-macros
     @npx tsc --noEmit
     @BASE_URL="/website" node src/compile.cjs
+    @just check-hygiene
     @npx vite build
     @mkdir -p /var/www/html/website/assets
     @rsync -av dist/assets/ /var/www/html/website/assets/
@@ -34,14 +35,16 @@ test: check-hygiene generate-macros
     @cp dist/index.html /var/www/html/website/blog.html
     @cp dist/index.html /var/www/html/website/gallery.html
     @cp dist/index.html /var/www/html/website/writing.html
+    @cp dist/index.html /var/www/html/website/media.html
     @npx vitest --run --pool=threads
     @TEST_URL="http://localhost/website" npx playwright test tests/integrity.spec.ts tests/math-alignment.spec.ts tests/math-macros.spec.ts tests/tikzcd-center.spec.ts tests/spot-checks.spec.ts
 
 # Full pre-release validation: `test` + all remaining Playwright tests
 # (visual regression, hydration, layout, TOC, etc.).
-test-release: check-hygiene generate-macros
+test-release: generate-macros
     @npx tsc --noEmit
     @BASE_URL="/website" node src/compile.cjs
+    @just check-hygiene
     @npx vite build
     @mkdir -p /var/www/html/website/assets
     @rsync -av dist/assets/ /var/www/html/website/assets/
@@ -51,6 +54,7 @@ test-release: check-hygiene generate-macros
     @cp dist/index.html /var/www/html/website/blog.html
     @cp dist/index.html /var/www/html/website/gallery.html
     @cp dist/index.html /var/www/html/website/writing.html
+    @cp dist/index.html /var/www/html/website/media.html
     @npx vitest --run --pool=threads
     @TEST_URL="http://localhost/website" npx playwright test
 
