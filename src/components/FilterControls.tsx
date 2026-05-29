@@ -156,7 +156,14 @@ function FilterControls<T extends FilterItem>({
   // Derive type definitions from items when not explicitly provided.
   const derivedTypes = useMemo(() => {
     if (types && types.length > 0) return types;
-    const uniqueTypes = Array.from(new Set(items.map((i) => i.type).filter(Boolean)));
+    const allTypes = new Set<string>();
+    items.forEach((i) => {
+      if (i.type) allTypes.add(i.type);
+      if (i.categories) {
+        i.categories.forEach((cat) => allTypes.add(cat));
+      }
+    });
+    const uniqueTypes = Array.from(allTypes);
     return uniqueTypes.map((t) => ({
       key: t,
       label: formatName(t),
@@ -222,7 +229,13 @@ function FilterControls<T extends FilterItem>({
 
   // Only types present in the current item set.
   const presentTypes = useMemo(() => {
-    const present = new Set(items.map((i) => i.type));
+    const present = new Set<string>();
+    items.forEach((i) => {
+      if (i.type) present.add(i.type);
+      if (i.categories) {
+        i.categories.forEach((cat) => present.add(cat));
+      }
+    });
     return derivedTypes.filter((t) => present.has(t.key));
   }, [items, derivedTypes]);
 
@@ -246,7 +259,8 @@ function FilterControls<T extends FilterItem>({
 
       // 2. Type / Category Filter
       if (activeType && activeType !== 'all') {
-        if (it.type !== activeType) return false;
+        const hasCategory = it.type === activeType || (it.categories && it.categories.includes(activeType));
+        if (!hasCategory) return false;
       }
 
       // 3. Tag Filter
@@ -277,7 +291,7 @@ function FilterControls<T extends FilterItem>({
     const counts = new Map<string, number>();
     const sourceItems = activeType === 'all' 
       ? items 
-      : items.filter((i) => i.type === activeType);
+      : items.filter((i) => i.type === activeType || (i.categories && i.categories.includes(activeType)));
     
     for (const it of sourceItems) {
       for (const tag of it.tags ?? []) {
@@ -365,7 +379,7 @@ function FilterControls<T extends FilterItem>({
             {tabs.map((f) => {
               const count = f.key === 'all'
                 ? items.length
-                : items.filter((i) => i.type === f.key).length;
+                : items.filter((i) => i.type === f.key || (i.categories && i.categories.includes(f.key))).length;
               const isActive = f.key === activeType;
               return (
                 <button
