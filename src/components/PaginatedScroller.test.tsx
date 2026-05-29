@@ -35,7 +35,7 @@ describe('PaginatedScroller', () => {
       <PaginatedScroller items={[]} columns={2} rows={2} renderItem={() => <div />} />,
     );
 
-    const scrollContainer = document.querySelector('.overflow-x-auto');
+    const scrollContainer = document.querySelector('.flex');
     // Before the fix, an empty <div class="w-full flex-none snap-start" />
     // is rendered as a child. After the fix, the scroll container has 0 children.
     expect(scrollContainer?.children.length).toBe(0);

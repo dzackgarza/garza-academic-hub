@@ -18,8 +18,7 @@ const blogPosts = manifest.routes
     if (!existsSync(srcPath)) return false;
     const content = readFileSync(srcPath, 'utf8');
     return /^##\s/m.test(content);
-  })
-  .slice(0, 2);
+  });
 
 test.describe('TOC responsive visibility', () => {
   blogPosts.forEach((route) => {

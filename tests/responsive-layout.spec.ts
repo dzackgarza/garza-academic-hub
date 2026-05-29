@@ -10,8 +10,7 @@ const manifest = JSON.parse(
 ) as { routes: Array<{ path: string }> };
 
 const blogPosts = manifest.routes
-  .filter((r) => r.path.startsWith('/blog/'))
-  .slice(0, 2);
+  .filter((r) => r.path.startsWith('/blog/'));
 
 test.describe('Responsive layout: sidebar sticky', () => {
   blogPosts.forEach((route) => {

@@ -1,4 +1,5 @@
 import { FileText, Presentation, ExternalLink } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
 
 export interface AcademicCardProps {
   title: string;
@@ -19,7 +20,7 @@ const iconMap = {
 const AcademicCard = ({ title, subtitle, description, tags, links, icon = "paper", image }: AcademicCardProps) => {
   const Icon = iconMap[icon];
   return (
-    <div className="group rounded-lg border bg-card overflow-hidden transition-shadow hover:shadow-md flex flex-col h-full academic-card">
+    <Card className="group overflow-hidden transition-shadow hover:shadow-md flex flex-col h-full academic-card">
       {image && (
         <div className="aspect-[16/9] w-full overflow-hidden bg-muted">
           <img
@@ -30,7 +31,7 @@ const AcademicCard = ({ title, subtitle, description, tags, links, icon = "paper
           />
         </div>
       )}
-      <div className="p-4 flex flex-col gap-2 flex-1">
+      <CardContent className="p-4 flex flex-col gap-2 flex-1 pt-4">
         <div className="flex items-start gap-3">
           <div className="mt-0.5 rounded-md bg-accent p-2 shrink-0">
             <Icon className="w-4 h-4 text-primary" />
@@ -66,8 +67,8 @@ const AcademicCard = ({ title, subtitle, description, tags, links, icon = "paper
             ))}
           </div>
         )}
-      </div>
-    </div>
+      </CardContent>
+    </Card>
   );
 };
 

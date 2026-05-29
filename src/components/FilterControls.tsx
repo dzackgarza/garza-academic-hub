@@ -170,31 +170,7 @@ function FilterControls<T extends FilterItem>({
     }));
   }, [items, types]);
 
-  // airtight assertions preventing category/tag state overlapping
-  useEffect(() => {
-    const categoryKeys = derivedTypes.map((t) => t.key);
-    const categoryLabels = derivedTypes.map((t) => t.label);
-    const categoryNames = new Set([
-      ...categoryKeys.map((c) => c.toLowerCase()),
-      ...categoryLabels.map((c) => c.toLowerCase()),
-    ]);
-    
-    const invalidTags = selectedTags.filter((tag) => categoryNames.has(tag.toLowerCase()));
-    if (invalidTags.length > 0) {
-      console.warn(`[FilterControls] Assertion Warning: Tag list contains category values: ${invalidTags.join(', ')}. Discarding invalid tags.`);
-      setSelectedTags(selectedTags.filter((tag) => !categoryNames.has(tag.toLowerCase())));
-    }
-  }, [selectedTags, derivedTypes]);
 
-  useEffect(() => {
-    if (activeType && activeType !== 'all') {
-      const activeTypeLower = activeType.toLowerCase();
-      if (selectedTags.some((tag) => tag.toLowerCase() === activeTypeLower)) {
-        console.warn(`[FilterControls] Assertion Warning: Active category "${activeType}" is also present in selected tags. Discarding category from selected tags.`);
-        setSelectedTags(selectedTags.filter((tag) => tag.toLowerCase() !== activeTypeLower));
-      }
-    }
-  }, [activeType, selectedTags]);
 
   const updateFiltersInUrl = (
     type: string | null,

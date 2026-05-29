@@ -326,21 +326,71 @@ function validateComponentBlock(filePath, block) {
   }
 }
 
-function walkPandocBlocks(blocks, visitor) {
-  for (const block of blocks) {
-    visitor(block);
-    if (block.t === 'Div' || block.t === 'BlockQuote') {
-      walkPandocBlocks(block.t === 'Div' ? block.c[1] : block.c, visitor);
-    } else if (block.t === 'BulletList' || block.t === 'OrderedList') {
-      for (const item of block.t === 'BulletList' ? block.c : block.c[1]) {
-        walkPandocBlocks(item, visitor);
-      }
+function walkPandocBlocks(node, visitor) {
+  if (!node || typeof node !== 'object') {
+    return;
+  }
+  if (Array.isArray(node)) {
+    for (const item of node) {
+      walkPandocBlocks(item, visitor);
     }
+    return;
+  }
+  if (node.t) {
+    visitor(node);
+  }
+  for (const key of Object.keys(node)) {
+    walkPandocBlocks(node[key], visitor);
   }
 }
 
 function validateComponentDeclarations(filePath, document) {
   walkPandocBlocks(document.blocks, (block) => validateComponentBlock(filePath, block));
+}
+
+function validateCategoryTagOverlap() {
+  const categoryNames = new Set();
+  const tags = new Set();
+
+  const itemsPath = path.join(contentDir, 'databases/items.toml');
+  if (fs.existsSync(itemsPath)) {
+    const itemsDb = TOML.parse(fs.readFileSync(itemsPath, 'utf8'));
+    if (itemsDb.types) {
+      itemsDb.types.forEach((t) => {
+        if (t.key) categoryNames.add(t.key.toLowerCase());
+        if (t.label) categoryNames.add(t.label.toLowerCase());
+      });
+    }
+    if (itemsDb.items) {
+      itemsDb.items.forEach((item) => {
+        if (item.tags) {
+          item.tags.forEach((tag) => tags.add(tag));
+        }
+      });
+    }
+  }
+
+  postsMetadata.forEach((post) => {
+    if (post.categories) {
+      post.categories.forEach((cat) => categoryNames.add(cat.toLowerCase()));
+    }
+    if (post.tags) {
+      post.tags.forEach((tag) => tags.add(tag));
+    }
+  });
+
+  const overlaps = [];
+  tags.forEach((tag) => {
+    if (categoryNames.has(tag.toLowerCase())) {
+      overlaps.push(tag);
+    }
+  });
+
+  if (overlaps.length > 0) {
+    throw new Error(
+      `Metadata Validation Error: Tag and Category names overlap! The following tags are also defined as categories: ${overlaps.join(', ')}. Please fix your metadata (e.g. in blog posts or items.toml) so they do not overlap.`,
+    );
+  }
 }
 
 function generateSitemap() {
@@ -463,6 +513,7 @@ let pageEntries;
 try {
   blogEntries = blogFiles.map(prepareBlogEntry);
   pageEntries = pageFiles.map(preparePageEntry);
+  validateCategoryTagOverlap();
 } catch (err) {
   failWithPath(err);
 }

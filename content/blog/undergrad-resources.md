@@ -7,8 +7,7 @@ tags:
   - Reference
   - Advice
 categories:
-  - Advice
-  - Resources
+  - Advice and Resources
 ---
 
 # What To Do as an Undergraduate
