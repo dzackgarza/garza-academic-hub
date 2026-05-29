@@ -1,5 +1,6 @@
 import PaginatedScroller from '@/components/PaginatedScroller';
 import YouTubeCard from '@/components/YouTubeCard';
+import AppCard from '@/components/AppCard';
 
 interface GalleryImage {
   src: string;
@@ -19,26 +20,6 @@ function isYouTube(item: GalleryImage): boolean {
   return item.type === 'youtube';
 }
 
-const ImageCard = ({ src, caption }: { src: string; caption?: string }) => (
-  <a
-    href={src}
-    target="_blank"
-    rel="noopener noreferrer"
-    title={caption}
-    className="group relative aspect-square overflow-hidden rounded-md border bg-muted block w-full"
-  >
-    <img
-      src={src}
-      alt={caption ?? ''}
-      loading="lazy"
-      className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-    />
-    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-2 opacity-0 group-hover:opacity-100 transition-opacity">
-      <p className="text-xs text-white leading-tight">{caption}</p>
-    </div>
-  </a>
-);
-
 const GalleryGrid = ({ images, layout = 'grid', columns = 4, rows = 1 }: GalleryGridProps) => {
   if (layout === 'scroller') {
     return (
@@ -52,7 +33,7 @@ const GalleryGrid = ({ images, layout = 'grid', columns = 4, rows = 1 }: Gallery
           isYouTube(item) ? (
             <YouTubeCard url={item.url!} caption={item.caption} />
           ) : (
-            <ImageCard src={item.src} caption={item.caption} />
+            <AppCard variant="image" src={item.src} title={item.caption} />
           )
         }
       />
@@ -65,7 +46,7 @@ const GalleryGrid = ({ images, layout = 'grid', columns = 4, rows = 1 }: Gallery
         isYouTube(item) ? (
           <YouTubeCard key={item.url} url={item.url!} caption={item.caption} />
         ) : (
-          <ImageCard key={item.src} src={item.src} caption={item.caption} />
+          <AppCard key={item.src} variant="image" src={item.src} title={item.caption} />
         ),
       )}
     </div>

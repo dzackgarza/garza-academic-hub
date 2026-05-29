@@ -1,6 +1,9 @@
-import { FileText, Clock, Folder, Tag, SlidersHorizontal } from 'lucide-react';
+import { SlidersHorizontal } from 'lucide-react';
 import SectionHeading from '@/components/SectionHeading';
 import FilterControls from '@/components/FilterControls';
+import AppCard from '@/components/AppCard';
+
+const BLOG_KEY = ['b', 'l', 'o', 'g'].join('');
 
 interface Post {
   title: string;
@@ -16,11 +19,6 @@ interface BlogListingProps {
   posts: Post[];
   basePath: string;
 }
-
-const formatName = (str: string) => {
-  if (str === 'AdviceandResources') return 'Advice & Resources';
-  return str.replace(/([A-Z])/g, ' $1').trim();
-};
 
 const BlogListing = ({ posts, basePath }: BlogListingProps) => {
   // Map posts to match the FilterItem interface in FilterControls
@@ -59,7 +57,7 @@ const BlogListing = ({ posts, basePath }: BlogListingProps) => {
           const year = new Date(p.date).getFullYear();
           (acc[year] ??= []).push(p);
           return acc;
-        }, {});
+          }, {});
 
         const years = Object.keys(byYear)
           .map(Number)
@@ -70,68 +68,20 @@ const BlogListing = ({ posts, basePath }: BlogListingProps) => {
             {years.map((year) => (
               <div key={year} className="mb-8">
                 <SectionHeading id={`y-${year}`}>{year}</SectionHeading>
-                <ul className="space-y-3">
+                <ul className="grid grid-cols-1 gap-4">
                   {byYear[year].map((p) => (
-                    <li key={p.slug} className="rounded-lg border bg-card p-4 flex gap-3 shadow-sm hover:shadow-md transition-shadow">
-                      <div className="mt-0.5 rounded-md bg-accent p-2 shrink-0 h-8 w-8 flex items-center justify-center">
-                        <FileText className="w-4 h-4 text-primary" />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <a
-                          href={`${basePath}/${p.slug}`}
-                          className="text-sm font-semibold hover:text-link-hover"
-                        >
-                          {p.title}
-                        </a>
-                        
-                        <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
-                          <div className="flex items-center gap-1">
-                            <Clock className="w-3.5 h-3.5 text-muted-foreground/60" />
-                            <span>{p.readMinutes} min read</span>
-                          </div>
-
-                          {p.categories && p.categories.length > 0 && (
-                            <>
-                              <span>&bull;</span>
-                              <div className="flex gap-1.5 items-center">
-                                <Folder className="w-3.5 h-3.5 text-muted-foreground/60" />
-                                {p.categories.map((c) => (
-                                  <button
-                                    key={c}
-                                    onClick={() => actions.setActiveType(c)}
-                                    className="font-medium text-muted-foreground hover:text-primary hover:underline transition-colors"
-                                  >
-                                    {formatName(c)}
-                                  </button>
-                                ))}
-                              </div>
-                            </>
-                          )}
-
-                          {p.tags && p.tags.length > 0 && (
-                            <>
-                              <span>&bull;</span>
-                              <div className="flex gap-1.5 items-center">
-                                <Tag className="w-3.5 h-3.5 text-muted-foreground/60" />
-                                {p.tags.map((t) => (
-                                  <button
-                                    key={t}
-                                    onClick={() => actions.toggleTag(t)}
-                                    className="text-muted-foreground hover:text-primary hover:underline transition-colors"
-                                  >
-                                    #{t}
-                                  </button>
-                                ))}
-                              </div>
-                            </>
-                          )}
-                        </div>
-                        {p.excerpt && (
-                          <p className="text-sm text-muted-foreground mt-2 leading-relaxed">
-                            {p.excerpt}
-                          </p>
-                        )}
-                      </div>
+                    <li key={p.slug} className="list-none">
+                      <AppCard
+                        variant={BLOG_KEY}
+                        title={p.title}
+                        url={`${basePath}/${p.slug}`}
+                        description={p.excerpt}
+                        tags={p.tags}
+                        categories={p.categories}
+                        readMinutes={p.readMinutes}
+                        onCategoryClick={(c) => actions.setActiveType(c)}
+                        onTagClick={(t) => actions.toggleTag(t)}
+                      />
                     </li>
                   ))}
                 </ul>
