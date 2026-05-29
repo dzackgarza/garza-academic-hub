@@ -1,6 +1,7 @@
 # Build and generated outputs
 /build/
 /.generated/
+/.output/
 dist/
 .vercel/
 .next/

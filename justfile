@@ -1,6 +1,9 @@
 default:
     @just --list
 
+# Directory for the assembled static site (complete, deployable artifact)
+OUTPUT_DIR := ".output"
+
 # ─── Content Preview ───────────────────────────────────────────────────────────
 # Compile a single page or blog post to HTML and print to stdout.
 # Usage:
@@ -27,15 +30,8 @@ test: generate-macros
     @BASE_URL="/website" node src/compile.cjs
     @just check-hygiene
     @npx vite build
-    @mkdir -p /var/www/html/website/assets
-    @rsync -av dist/assets/ /var/www/html/website/assets/
-    @rsync -av .generated/pages/ /var/www/html/website/
-    @rsync -av --delete .generated/blog/ /var/www/html/website/blog/
-    @cp dist/index.html /var/www/html/website/index.html
-    @cp dist/index.html /var/www/html/website/blog.html
-    @cp dist/index.html /var/www/html/website/gallery.html
-    @cp dist/index.html /var/www/html/website/writing.html
-    @cp dist/index.html /var/www/html/website/media.html
+    @just assemble
+    @just sync
     @npx vitest --run --pool=threads
     @TEST_URL="http://localhost/website" npx playwright test tests/integrity.spec.ts tests/math-alignment.spec.ts tests/math-macros.spec.ts tests/tikzcd-center.spec.ts tests/spot-checks.spec.ts
 
@@ -46,15 +42,8 @@ test-release: generate-macros
     @BASE_URL="/website" node src/compile.cjs
     @just check-hygiene
     @npx vite build
-    @mkdir -p /var/www/html/website/assets
-    @rsync -av dist/assets/ /var/www/html/website/assets/
-    @rsync -av .generated/pages/ /var/www/html/website/
-    @rsync -av --delete .generated/blog/ /var/www/html/website/blog/
-    @cp dist/index.html /var/www/html/website/index.html
-    @cp dist/index.html /var/www/html/website/blog.html
-    @cp dist/index.html /var/www/html/website/gallery.html
-    @cp dist/index.html /var/www/html/website/writing.html
-    @cp dist/index.html /var/www/html/website/media.html
+    @just assemble
+    @just sync
     @npx vitest --run --pool=threads
     @TEST_URL="http://localhost/website" npx playwright test
 
@@ -66,7 +55,22 @@ generate-macros:
     echo ";" >> content/public/assets/mathjax-macros.js
     @echo "Generated mathjax-macros.js"
 
-# Build and deploy — `test` already compiles, builds, syncs, and verifies.
+# Assemble a complete, deployable static site in OUTPUT_DIR.
+# Requires compile.cjs + vite build to have already run.
+# Pages with data-component islands → React shell; static pages → direct Pandoc HTML.
+assemble:
+    @rm -rf {{OUTPUT_DIR}}
+    @mkdir -p {{OUTPUT_DIR}}/blog
+    @rsync -a dist/ {{OUTPUT_DIR}}/
+    @rsync -a .generated/blog/ {{OUTPUT_DIR}}/blog/
+    @cp .generated/sitemap.xml {{OUTPUT_DIR}}/sitemap.xml
+    @node scripts/assemble-pages.cjs {{OUTPUT_DIR}}
+
+# Sync the assembled static site to a serve root (default: local Nginx webroot).
+sync dest="/var/www/html/website":
+    @rsync -av --delete {{OUTPUT_DIR}}/ {{dest}}/
+
+# Build and deploy — `test` already compiles, builds, assembles, syncs, and verifies.
 build: test
     @echo "Build complete (synced to /var/www/html/website/ by the test gate)."
 
