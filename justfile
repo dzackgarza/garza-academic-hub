@@ -369,10 +369,119 @@ check-hygiene:
     assert(jsRefs === null, 'vite.config.ts references compile.js instead of compile.cjs');
     assert(cjsRefs !== null && cjsRefs.length >= 1, 'vite.config.ts should import compile.cjs');
 
+    // ─── QC CHECK 13: Broken Links Invariant ──────────────────────────────────────
+    console.log('Running Check 13: Broken Links Invariant...');
+    const markdownFiles = walkFiles(path.join(repoRoot, 'content'), (f) => f.endsWith('.md'));
+    const validRoutesSet = new Set(contentRoutes());
+    const publicDir = path.join(repoRoot, 'content/public');
+    const linkRegex = /!?\[([^\]]*)\]\(([^)]+)\)/g;
+    const brokenLinks = [];
+
+    function getRouteOfFile(file) {
+      const rel = path.relative(repoRoot, file).split(path.sep).join('/');
+      if (rel.startsWith('content/pages/')) {
+        const slug = path.basename(file, '.md');
+        return slug === 'home' ? '/' : `/${slug}`;
+      }
+      if (rel.startsWith('content/blog/')) {
+        const slug = path.basename(file, '.md');
+        return `/blog/${slug}`;
+      }
+      return null;
+    }
+
+    for (const file of markdownFiles) {
+      const content = fs.readFileSync(file, 'utf8');
+      let match;
+      linkRegex.lastIndex = 0;
+      
+      while ((match = linkRegex.exec(content)) !== null) {
+        const rawTarget = match[2].trim();
+        const target = rawTarget.split('?')[0].split('#')[0].trim();
+        
+        // Skip external absolute links
+        if (
+          target.startsWith('http://') || 
+          target.startsWith('https://') || 
+          target.startsWith('mailto:') || 
+          target.startsWith('tel:') ||
+          target.startsWith('ftp:')
+        ) {
+          continue;
+        }
+        
+        // Skip empty and same-page anchor links
+        if (target === '' || target === '#') {
+          continue;
+        }
+
+        let cleanedTarget = target;
+        if (cleanedTarget.startsWith('/website')) {
+          cleanedTarget = cleanedTarget.slice('/website'.length);
+          if (cleanedTarget === '') {
+            cleanedTarget = '/';
+          }
+        }
+
+        let isValid = false;
+
+        if (cleanedTarget.startsWith('/')) {
+          // Option A: It is a valid page route
+          if (validRoutesSet.has(cleanedTarget)) {
+            isValid = true;
+          } 
+          // Option B: It is a static asset under content/public/
+          else {
+            try {
+              const decodedTarget = decodeURIComponent(cleanedTarget);
+              const assetPath = path.join(publicDir, decodedTarget);
+              if (fs.existsSync(assetPath) && fs.statSync(assetPath).isFile()) {
+                isValid = true;
+              }
+            } catch (err) {
+              // Ignore decode issues, isValid remains false
+            }
+          }
+        } else {
+          // Relative links
+          try {
+            const decodedTarget = decodeURIComponent(cleanedTarget);
+            
+            // Check relative on disk
+            const assetPath = path.resolve(path.dirname(file), decodedTarget);
+            if (fs.existsSync(assetPath) && fs.statSync(assetPath).isFile()) {
+              isValid = true;
+            } else {
+              // Check relative route in sitemap
+              const currentRoute = getRouteOfFile(file);
+              if (currentRoute) {
+                const resolvedRoute = path.posix.resolve(path.posix.dirname(currentRoute), cleanedTarget);
+                if (validRoutesSet.has(resolvedRoute)) {
+                  isValid = true;
+                }
+              }
+            }
+          } catch (err) {
+            // Ignore resolution/decode issues
+          }
+        }
+
+        if (!isValid) {
+          brokenLinks.push({
+            file: path.relative(repoRoot, file),
+            link: match[0],
+            target: rawTarget,
+          });
+        }
+      }
+    }
+
+    assert(brokenLinks.length === 0, `Broken links found in markdown files:\n${brokenLinks.map((bl) => `  - ${bl.file}: "${bl.link}" -> target "${bl.target}" is unresolved`).join('\n')}`);
+
     // ─── Finish QC Execution ─────────────────────────────────────────────────────
     console.log('\n=======================================');
     if (exitCode === 0) {
-      console.log('\x1b[32m[PASS]\x1b[0m All 12 repository hygiene constraints passed successfully!');
+      console.log('\x1b[32m[PASS]\x1b[0m All 13 repository hygiene constraints passed successfully!');
     } else {
       console.error(`\x1b[31m[FAIL]\x1b[0m Repository hygiene check failed with ${failures.length} violation(s).`);
     }

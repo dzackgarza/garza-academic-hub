@@ -214,7 +214,7 @@ combines all of the individual reports into a single page.
 This can be opened in a local browser window, where the hyperlinks will continue to open
 PDFs directly to the referenced page.
 You can see an example of what such a report looks like
-[here.](/website/assets/examples/ZoteroReport.html)[^zotero_note] A full description of
+[here.](#)[^zotero_note] A full description of
 how to extract annotations can be found
 [here](https://remembereverything.org/manage-pdf-highlights-annotations/).
 

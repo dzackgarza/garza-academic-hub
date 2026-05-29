@@ -85,8 +85,8 @@ categories:
 - Get an idea of what Math is all about - there are great things beyond Calculus!
 
   - To get an idea of what you're in for as a Math major, take a look at the GRE Mathematics Subject Exam. It covers a broad array of pretty standardized topics.
-  - Also take a look at Garrity's book ([linked in the resources section](/resources/#resources-to-prepare-for-graduate-school)) for a short, condensed survey of some of the major topics and theorems you'll encounter.
-  - One thing that was helpful to me was to make [graphs and diagrams](/resources/world-of-math/) of different areas of Math I encountered. Take a look, knowing the landscape you're traversing is valuable.
+  - Also take a look at Garrity's book ([linked in the resources section](/blog/undergrad-resources#preparing-for-graduate-school)) for a short, condensed survey of some of the major topics and theorems you'll encounter.
+  - One thing that was helpful to me was to make [graphs and diagrams](/gallery) of different areas of Math I encountered. Take a look, knowing the landscape you're traversing is valuable.
 
 - Learn $\LaTeX$  and Mathjax early, and then make efforts to regularly typeset your written notes.
 
