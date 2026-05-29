@@ -79,6 +79,27 @@ describe('FilterControls', () => {
   });
 
   describe('state isolation', () => {
+    it('supports filtering by secondary categories in the categories array', () => {
+      const items = [
+        { type: 'Advice', categories: ['Advice', 'Resources'], tags: ['math'] },
+      ];
+      
+      let capturedFiltered: typeof items = [];
+      
+      render(
+        <FilterControls items={items} filterable defaultType="Resources">
+          {(filtered) => {
+            capturedFiltered = filtered;
+            return <div>{filtered.length} items</div>;
+          }}
+        </FilterControls>,
+      );
+
+      // Should correctly find the item since 'Resources' is in its categories array
+      expect(capturedFiltered).toHaveLength(1);
+      expect(capturedFiltered[0].type).toBe('Advice');
+    });
+
     it('does not populate the tags field with the category when category changes', () => {
       const items = [
         { type: 'Advice', tags: ['math'] },
