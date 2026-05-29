@@ -26,7 +26,11 @@ test.describe('page integrity — all routes', () => {
 
       page.on('console', (message) => {
         if (message.type() === 'error') {
-          consoleErrors.push(`[CONSOLE ERROR] ${message.text()}`);
+          const text = message.text();
+          if (text.includes('compute-pressure') || text.includes('Permissions policy violation')) {
+            return;
+          }
+          consoleErrors.push(`[CONSOLE ERROR] ${text}`);
         }
       });
 

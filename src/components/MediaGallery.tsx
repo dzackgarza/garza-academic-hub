@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import FilterControls, { type FilterItem } from '@/components/FilterControls';
 import YouTubeCard from '@/components/YouTubeCard';
+import PaginatedScroller from '@/components/PaginatedScroller';
 import {
   Dialog,
   DialogContent,
@@ -98,8 +99,13 @@ const MediaGallery = ({ items, filterable = true }: MediaGalleryProps) => {
       >
         {(filtered) =>
           filtered.length > 0 ? (
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-              {filtered.map((item, idx) =>
+            <PaginatedScroller
+              items={filtered}
+              columns={4}
+              rows={2}
+              pageClass="pr-1"
+              gridClass="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"
+              renderItem={(item, idx) =>
                 item.type === 'Video' ? (
                   <YouTubeCard
                     key={item.url ?? idx}
@@ -112,9 +118,9 @@ const MediaGallery = ({ items, filterable = true }: MediaGalleryProps) => {
                     item={item}
                     onOpen={setLightboxItem}
                   />
-                ),
-              )}
-            </div>
+                )
+              }
+            />
           ) : (
             <p className="text-sm text-muted-foreground">
               No media matches your current filters.
