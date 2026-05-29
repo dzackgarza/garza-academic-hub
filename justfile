@@ -422,6 +422,9 @@ check-hygiene:
             cleanedTarget = '/';
           }
         }
+        if (cleanedTarget.endsWith('/') && cleanedTarget !== '/') {
+          cleanedTarget = cleanedTarget.slice(0, -1);
+        }
 
         let isValid = false;
 
