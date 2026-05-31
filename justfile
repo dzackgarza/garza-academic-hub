@@ -20,32 +20,7 @@ preview-open file:
     echo "Preview: $$tmpfile" && \
     $${BROWSER:-xdg-open} "$$tmpfile" 2>/dev/null || true
 
-# ─── Quality Gate ──────────────────────────────────────────────────────────────
-
-# Single canonical gate: generates macros, typechecks, compiles, builds, syncs
-# to the Nginx static root, runs unit tests, and verifies MathJax rendering
-# against freshly deployed output. Always run this before pushing.
-test: generate-macros
-    @npx tsc --noEmit
-    @BASE_URL="/website" node src/compile.cjs
-    @just check-hygiene
-    @npx vite build
-    @just assemble
-    @just sync
-    @npx vitest --run --pool=threads
-    @TEST_URL="http://localhost/website" npx playwright test tests/integrity.spec.ts tests/math-alignment.spec.ts tests/math-macros.spec.ts tests/tikzcd-center.spec.ts tests/spot-checks.spec.ts
-
-# Full pre-release validation: `test` + all remaining Playwright tests
-# (visual regression, hydration, layout, TOC, etc.).
-test-release: generate-macros
-    @npx tsc --noEmit
-    @BASE_URL="/website" node src/compile.cjs
-    @just check-hygiene
-    @npx vite build
-    @just assemble
-    @just sync
-    @npx vitest --run --pool=threads
-    @TEST_URL="http://localhost/website" npx playwright test
+# ─── Build ─────────────────────────────────────────────────────────────────────
 
 # Generate MathJax macros from canonical source
 generate-macros:
@@ -55,10 +30,12 @@ generate-macros:
     echo ";" >> content/public/assets/mathjax-macros.js
     @echo "Generated mathjax-macros.js"
 
-# Assemble a complete, deployable static site in OUTPUT_DIR.
-# Requires compile.cjs + vite build to have already run.
-# Pages with data-component islands → React shell; static pages → direct Pandoc HTML.
-assemble:
+# Compile, typecheck, QC, and assemble the static site into OUTPUT_DIR.
+build: generate-macros
+    @npx tsc --noEmit
+    @BASE_URL="/website" node src/compile.cjs
+    @just check-hygiene
+    @npx vite build
     @rm -rf {{OUTPUT_DIR}}
     @mkdir -p {{OUTPUT_DIR}}/blog
     @rsync -a dist/ {{OUTPUT_DIR}}/
@@ -66,13 +43,37 @@ assemble:
     @cp .generated/sitemap.xml {{OUTPUT_DIR}}/sitemap.xml
     @node scripts/assemble-pages.cjs {{OUTPUT_DIR}}
 
-# Sync the assembled static site to a serve root (default: local Nginx webroot).
+build-release: generate-macros
+    @npx tsc --noEmit
+    @BASE_URL="/website" node src/compile.cjs
+    @just check-hygiene
+    @npx vite build
+    @rm -rf {{OUTPUT_DIR}}
+    @mkdir -p {{OUTPUT_DIR}}/blog
+    @rsync -a dist/ {{OUTPUT_DIR}}/
+    @rsync -a .generated/blog/ {{OUTPUT_DIR}}/blog/
+    @cp .generated/sitemap.xml {{OUTPUT_DIR}}/sitemap.xml
+    @node scripts/assemble-pages.cjs {{OUTPUT_DIR}}
+
+# ─── Quality Gate ──────────────────────────────────────────────────────────────
+
+# Sync the built site to a serve root (default: local Nginx webroot).
 sync dest="/var/www/html/website":
     @rsync -av --delete {{OUTPUT_DIR}}/ {{dest}}/
 
-# Build and deploy — `test` already compiles, builds, assembles, syncs, and verifies.
-build: test
-    @echo "Build complete (synced to /var/www/html/website/ by the test gate)."
+# Single canonical gate: build, sync to Nginx, run unit tests, and verify
+# MathJax rendering against the deployed output. Always run this before pushing.
+test: build
+    @just sync
+    @npx vitest --run --pool=threads
+    @TEST_URL="http://localhost/website" npx playwright test tests/integrity.spec.ts tests/math-alignment.spec.ts tests/math-macros.spec.ts tests/tikzcd-center.spec.ts tests/spot-checks.spec.ts
+
+# Full pre-release validation: `test` + all remaining Playwright tests
+# (visual regression, hydration, layout, TOC, etc.).
+test-release: build-release
+    @just sync
+    @npx vitest --run --pool=threads
+    @TEST_URL="http://localhost/website" npx playwright test
 
 # Run E2E tests directly against the local Nginx static deployment
 test-staging:
