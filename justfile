@@ -3,6 +3,7 @@ default:
 
 # Directory for the assembled static site (complete, deployable artifact)
 OUTPUT_DIR := ".output"
+DEPLOY_DIR := "/var/www/html/website"
 
 # ─── Content Preview ───────────────────────────────────────────────────────────
 # Compile a single page or blog post to HTML and print to stdout.
@@ -13,84 +14,62 @@ OUTPUT_DIR := ".output"
 preview file:
     @node src/compile.cjs --preview "{{file}}"
 
-# Preview a page and write to a temp file, then open in browser
-preview-open file:
-    @tmpfile="/tmp/garza-preview-$(basename "{{file}}" .md).html" && \
-    node src/compile.cjs --preview "{{file}}" > "$$tmpfile" && \
-    echo "Preview: $$tmpfile" && \
-    $${BROWSER:-xdg-open} "$$tmpfile" 2>/dev/null || true
-
 # ─── Build ─────────────────────────────────────────────────────────────────────
 
 # Generate MathJax macros from canonical source
-generate-macros:
+[private]
+_generate-macros:
     python3 ~/.pandoc/bin/generate-mathjax-config.py --json /tmp/mathjax-macros.json
     @echo "window.MathJax = window.MathJax || {}; window.MathJax.tex = window.MathJax.tex || {}; window.MathJax.tex.macros = " > content/public/assets/mathjax-macros.js
     cat /tmp/mathjax-macros.json >> content/public/assets/mathjax-macros.js
     echo ";" >> content/public/assets/mathjax-macros.js
     @echo "Generated mathjax-macros.js"
 
-# Compile, typecheck, QC, and assemble the static site into OUTPUT_DIR.
-build: generate-macros
-    @npx tsc --noEmit
-    @BASE_URL="/website" node src/compile.cjs
-    @just check-hygiene
-    @npx vite build
-    @rm -rf {{OUTPUT_DIR}}
-    @mkdir -p {{OUTPUT_DIR}}/blog
-    @rsync -a dist/ {{OUTPUT_DIR}}/
-    @rsync -a .generated/blog/ {{OUTPUT_DIR}}/blog/
-    @cp .generated/sitemap.xml {{OUTPUT_DIR}}/sitemap.xml
-    @node scripts/assemble-pages.cjs {{OUTPUT_DIR}}
-
-build-release: generate-macros
-    @npx tsc --noEmit
-    @BASE_URL="/website" node src/compile.cjs
-    @just check-hygiene
-    @npx vite build
-    @rm -rf {{OUTPUT_DIR}}
-    @mkdir -p {{OUTPUT_DIR}}/blog
-    @rsync -a dist/ {{OUTPUT_DIR}}/
-    @rsync -a .generated/blog/ {{OUTPUT_DIR}}/blog/
-    @cp .generated/sitemap.xml {{OUTPUT_DIR}}/sitemap.xml
-    @node scripts/assemble-pages.cjs {{OUTPUT_DIR}}
+[private]
+_build-site: _generate-macros
+    #!/usr/bin/env bash
+    set -euo pipefail
+    npx tsc --noEmit
+    export BASE_URL="/website"
+    node src/compile.cjs
+    just _check-hygiene
+    npx vite build
+    if [ -e "{{OUTPUT_DIR}}" ]; then
+        gio trash "{{OUTPUT_DIR}}"
+    fi
+    mkdir -p "{{OUTPUT_DIR}}/blog"
+    rsync -a dist/ "{{OUTPUT_DIR}}/"
+    rsync -a .generated/blog/ "{{OUTPUT_DIR}}/blog/"
+    cp .generated/sitemap.xml "{{OUTPUT_DIR}}/sitemap.xml"
+    node scripts/assemble-pages.cjs "{{OUTPUT_DIR}}"
 
 # ─── Quality Gate ──────────────────────────────────────────────────────────────
 
-# Sync the built site to a serve root (default: local Nginx webroot).
-sync dest="/var/www/html/website":
-    @rsync -av --delete {{OUTPUT_DIR}}/ {{dest}}/
+[private]
+_deploy-site: _build-site
+    rsync -av --delete "{{OUTPUT_DIR}}/" "{{DEPLOY_DIR}}/"
 
-# Single canonical gate: build, sync to Nginx, run unit tests, and verify
-# MathJax rendering against the deployed output. Always run this before pushing.
-test: build
-    @just sync
-    @npx vitest --run --pool=threads
-    @TEST_URL="http://localhost/website" npx playwright test tests/integrity.spec.ts tests/math-alignment.spec.ts tests/math-macros.spec.ts tests/tikzcd-center.spec.ts tests/spot-checks.spec.ts
+[private]
+_unit-tests:
+    npx vitest --run --pool=threads
 
-# Full pre-release validation: `test` + all remaining Playwright tests
-# (visual regression, hydration, layout, TOC, etc.).
-test-release: build-release
-    @just sync
-    @npx vitest --run --pool=threads
-    @TEST_URL="http://localhost/website" npx playwright test
+[private]
+_browser-tests:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    export TEST_URL="http://localhost/website"
+    npx playwright test
 
-# Run E2E tests directly against the local Nginx static deployment
-test-staging:
-    @echo "Running E2E tests against Nginx static deployment (http://localhost/website)..."
-    @TEST_URL="http://localhost/website" npx playwright test
+# Single canonical gate: build, deploy to Nginx, run all unit/browser tests,
+# and emit full-page screenshots for every manifest route under test-results/spot-checks.
+test: _deploy-site _unit-tests _browser-tests
+    @echo "Proof loop passed; screenshots written to test-results/spot-checks/"
 
-# Update golden snapshot baselines for visual regression tests.
-# Requires a milestone or version tag — golden images must not be overwritten
-# without declaring intent. The pre-commit hook enforces this at commit time.
-# Usage:  just update-snapshots MILESTONE=v0.2.0
-#         just update-snapshots MILESTONE="redesign: home page layout"
-update-snapshots milestone:
-    @test -n "{{milestone}}" || { echo 'ERROR: milestone/version required.'; echo 'Usage: just update-snapshots MILESTONE=<version-or-description>'; exit 1; }
-    @echo 'Updating golden snapshots for: {{milestone}}'
-    @npx playwright test --update-snapshots
+build: test
+    @:
 
-check-hygiene:
+[private]
+_check-hygiene:
     #!/usr/bin/env bash
     node --input-type=module <<'EOF'
     import fs from 'node:fs';
@@ -500,14 +479,3 @@ check-hygiene:
     console.log('=======================================');
     process.exit(exitCode);
     EOF
-
-# ─── Utilities ─────────────────────────────────────────────────────────────────
-# Show available content files
-
-list-posts:
-    @echo "Blog posts:"; ls content/blog/*.md; echo ""; echo "Pages:"; ls content/pages/*.md; echo ""; echo "TOML databases:"; ls content/databases/*.toml
-
-# Configure git to use .githooks/ for pre-commit checks
-setup-hooks:
-    git config core.hooksPath .githooks
-    @echo "Git hooks configured from .githooks/"

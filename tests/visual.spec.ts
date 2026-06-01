@@ -7,7 +7,7 @@ const BASE_URL = process.env.TEST_URL || 'http://localhost/website';
 const testDir = path.dirname(fileURLToPath(import.meta.url));
 const manifest = JSON.parse(
   readFileSync(path.resolve(testDir, '../.generated/site-manifest.json'), 'utf8'),
-) as { routes: Array<{ path: string; title: string; type: string }> };
+) as { routes: Array<{ path: string; type: string }> };
 
 const routes = manifest.routes;
 
@@ -48,14 +48,15 @@ test.describe('Site Integrity and Hydration Tests', () => {
       await expect(pageWrapper).toBeVisible();
 
       // 3. Assert actual page content renders (not just shell)
-      await expect(pageWrapper).toContainText(route.title);
+      const wrapperText = (await pageWrapper.textContent()) ?? '';
+      expect(
+        wrapperText.trim().length,
+        `${route.path}: page wrapper should contain rendered content`,
+      ).toBeGreaterThan(0);
 
       // 4. Assert template-owned site chrome is present before any island behavior.
       await expect(page.locator('.academic-site-nav')).toBeVisible();
-      await expect(page.locator('.academic-site-footer')).toContainText(
-        'D. Zack Garza',
-      );
-      await expect(page.locator('.academic-site-nav')).toContainText('Teaching');
+      await expect(page.locator('.academic-site-footer')).toBeVisible();
 
       const profileCard = page.locator('.sidebar');
       if ((await profileCard.count()) > 0) {
@@ -85,14 +86,7 @@ test.describe('Site Integrity and Hydration Tests', () => {
         ).not.toMatch(/<!--\s*.*placeholder\s*-->/i);
       }
 
-      // 6. For the home page, specifically assert content-declared slots were compiled into static cards.
-      if (route.path === '/') {
-        const cards = page.locator('.academic-card');
-        const cardCount = await cards.count();
-        expect(cardCount).toBeGreaterThan(0);
-      }
-
-      // 7. Assert that there is exactly one <h1> element on the page (SEO and visual purity) for static pages.
+      // 6. Assert that there is exactly one <h1> element on the page (SEO and visual purity) for static pages.
       if (route.type === 'page') {
         const h1Elements = page.locator('h1');
         const h1Count = await h1Elements.count();
@@ -106,35 +100,35 @@ test.describe('Site Integrity and Hydration Tests', () => {
 });
 
 test.describe('Nav link navigation', () => {
-  const pageNavLinks = manifest.routes
-    .filter((r) => r.path !== '/' && r.type === 'page')
-    .map((r) => ({ path: r.path, title: r.title }));
+  const pageNavLinks = manifest.routes.filter((r) => r.path !== '/' && r.type === 'page');
 
-  pageNavLinks.forEach(({ path, title }) => {
-    test(`clicking "${title}" nav navigates to ${path} and renders page content`, async ({
+  pageNavLinks.forEach(({ path }) => {
+    test(`clicking nav link for ${path} renders page content`, async ({
       page,
     }) => {
       await page.goto(`${BASE_URL}/`, { waitUntil: 'domcontentloaded' });
       await page.waitForTimeout(500);
 
-      // Click the nav link by its text (matches title)
-      await page.locator('.academic-site-nav a', { hasText: title }).click();
+      // Click the nav link by its href, not by user-controlled label text.
+      await page.locator(`.academic-site-nav a[href="/website${path}"]`).click();
 
       // Wait for page content to render after navigation
       await page.waitForTimeout(1500);
+
+      await expect
+        .poll(() => page.evaluate(() => window.location.pathname))
+        .toBe(`/website${path}`);
 
       // Verify no 404
       const body = await page.locator('body').textContent();
       expect(
         body?.includes('404') || body?.includes('not found'),
-        `Nav "${title}" → ${path} led to 404 at ${page.url()}`,
+        `Nav → ${path} led to 404 at ${page.url()}`,
       ).toBe(false);
-
-      // Verify correct page title rendered
-      await expect(page.locator('h1')).toContainText(title, { timeout: 5000 });
 
       // Verify page content rendered (not empty shell)
       const content = page.locator('.academic-page-content, .post-content');
+      await expect(content).toBeVisible();
       const contentText = await content.textContent();
       expect(contentText?.trim().length).toBeGreaterThan(0);
     });

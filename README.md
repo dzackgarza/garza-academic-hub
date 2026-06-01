@@ -7,8 +7,8 @@ with Vite, served via Nginx.
 ## Proof Loop
 
 One command proves the entire pipeline: generate macros, typecheck, compile, build, sync
-to the Nginx static root, run unit tests, and verify MathJax rendering against the fresh
-deployment.
+to the Nginx static root, run the full unit/browser suite, and emit the per-route
+screenshot dump from the fresh deployment.
 
 ```bash
 just test
@@ -18,14 +18,14 @@ This is the canonical quality gate.
 Run it before every push.
 It produces fresh static artifacts and runs browser tests against the exact output
 served by Nginx — no stale state.
+Full-page screenshots are written to `test-results/spot-checks/`.
 
 ## Workflow
 
 ```bash
-just test          # full proof loop (macros → compile → build → sync → vitest → playwright)
-just test-staging  # playwright against current Nginx state (no rebuild)
+just test            # full proof loop + screenshot dump
 just preview <file>  # compile one markdown file to stdout
-just build         # alias for just test (test already deploys)
+just build           # alias for just test (test already deploys)
 ```
 
 ## Architecture
