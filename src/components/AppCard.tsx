@@ -1,7 +1,14 @@
 import * as React from 'react';
-import { Card, CardContent } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
-import { FileText, Presentation, Play, ExternalLink, Clock, Folder, Tag } from 'lucide-react';
+import {
+  FileText,
+  Presentation,
+  Play,
+  ExternalLink,
+  Clock,
+  Folder,
+  Tag,
+} from 'lucide-react';
 import config from '../../.generated/pandoc-data/databases/config.json';
 
 export const CARD_VARIANTS = {
@@ -44,7 +51,10 @@ const formatName = (str: string) => {
   if (str.includes(' ')) {
     return str.replace(/\s+/g, ' ');
   }
-  return str.replace(/([A-Z])/g, ' $1').trim().replace(/\s+/g, ' ');
+  return str
+    .replace(/([A-Z])/g, ' $1')
+    .trim()
+    .replace(/\s+/g, ' ');
 };
 
 export const AppCard = ({
@@ -66,14 +76,15 @@ export const AppCard = ({
   className,
 }: AppCardProps) => {
   // Shared base CSS structure ensuring absolute consistency across the site
-  const baseCardClass = "group overflow-hidden rounded-lg border bg-card text-card-foreground shadow-sm hover:shadow-md transition-all duration-300 flex flex-col h-full";
+  const baseCardClass =
+    'card card-border card-sm bg-base-100 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col h-full group';
 
   // 1. Media Cards (Image / Video)
   if (variant === 'image' || variant === 'video') {
     const isVideo = variant === 'video';
     const clickUrl = isVideo ? url : src;
     const thumbnailSrc = isVideo && url ? youtubeThumbnail(url) : src;
-    
+
     return (
       <a
         href={clickUrl}
@@ -82,8 +93,8 @@ export const AppCard = ({
         title={title}
         className={cn(
           baseCardClass,
-          "relative aspect-square cursor-pointer select-none border-border",
-          className
+          'relative aspect-square cursor-pointer select-none border-border',
+          className,
         )}
       >
         {thumbnailSrc ? (
@@ -98,7 +109,7 @@ export const AppCard = ({
             <span className="text-xs text-muted-foreground">Image unavailable</span>
           </div>
         )}
-        
+
         {isVideo && (
           /* Play button overlay */
           <div className="absolute inset-0 flex items-center justify-center opacity-80 group-hover:opacity-100 transition-opacity">
@@ -121,7 +132,7 @@ export const AppCard = ({
   const Icon = !isBlog && variant === 'academic' ? iconMap[icon] : FileText;
 
   return (
-    <Card className={cn(baseCardClass, className)}>
+    <div className={cn(baseCardClass, className)}>
       {image && (
         <div className="aspect-[16/9] w-full overflow-hidden bg-muted border-b border-border">
           <img
@@ -132,7 +143,7 @@ export const AppCard = ({
           />
         </div>
       )}
-      <CardContent className="p-4 flex flex-col gap-2.5 flex-1 pt-4 min-h-0 min-w-0">
+      <div className="card-body p-4 flex flex-col gap-2.5 flex-1 pt-4 min-h-0 min-w-0">
         <div className="flex items-start gap-3">
           <div className="mt-0.5 rounded-md bg-accent p-2 shrink-0 h-8 w-8 flex items-center justify-center">
             <Icon className="w-4 h-4 text-primary" />
@@ -148,7 +159,9 @@ export const AppCard = ({
             ) : (
               <h3 className="text-sm font-semibold leading-snug">{title}</h3>
             )}
-            {subtitle && <p className="text-xs text-muted-foreground mt-0.5">{subtitle}</p>}
+            {subtitle && (
+              <p className="text-xs text-muted-foreground mt-0.5">{subtitle}</p>
+            )}
           </div>
         </div>
 
@@ -197,8 +210,8 @@ export const AppCard = ({
                 onClick={() => onTagClick?.(tag)}
                 disabled={!onTagClick}
                 className={cn(
-                  "inline-block rounded-full bg-accent px-2 py-0.5 text-[10px] font-medium text-accent-foreground transition-colors",
-                  onTagClick && "hover:bg-muted-foreground/20 hover:text-foreground cursor-pointer"
+                  'badge badge-sm',
+                  onTagClick && 'hover:bg-base-300 cursor-pointer',
                 )}
               >
                 #{tag}
@@ -224,8 +237,8 @@ export const AppCard = ({
             ))}
           </div>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 };
 

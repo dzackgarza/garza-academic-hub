@@ -96,5 +96,34 @@ export default {
       },
     },
   },
-  plugins: [require('tailwindcss-animate'), require('@tailwindcss/typography')],
+  daisyui: {
+    themes: [
+      {
+        academic: {
+          primary: '#24598f',
+          'primary-content': '#ffffff',
+          secondary: '#f3f5f7',
+          'secondary-content': '#22262a',
+          accent: '#eaedf1',
+          'accent-content': '#22262a',
+          neutral: '#22262a',
+          'neutral-content': '#e0e6eb',
+          'base-100': '#ffffff',
+          'base-200': '#f3f5f7',
+          'base-300': '#dfe3e7',
+          'base-content': '#22262a',
+          info: '#24598f',
+          success: '#22c35d',
+          warning: '#f2a60d',
+          error: '#ef4343',
+          '--radius-box': '0.375rem',
+        },
+      },
+    ],
+  },
+  plugins: [
+    require('daisyui'),
+    require('tailwindcss-animate'),
+    require('@tailwindcss/typography'),
+  ],
 } satisfies Config;

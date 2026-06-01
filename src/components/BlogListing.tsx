@@ -41,7 +41,10 @@ const BlogListing = ({ posts, basePath }: BlogListingProps) => {
       {(filtered, filterKey, actions) => {
         if (filtered.length === 0) {
           return (
-            <div key={filterKey} className="rounded-xl border border-dashed p-12 text-center text-muted-foreground animate-fade-in flex flex-col items-center justify-center gap-3 bg-card">
+            <div
+              key={filterKey}
+              className="card card-border card-dash bg-base-100 text-center animate-fade-in flex flex-col items-center justify-center gap-3 p-12"
+            >
               <div className="rounded-full bg-muted p-3">
                 <SlidersHorizontal className="w-6 h-6 text-muted-foreground/60" />
               </div>
@@ -54,11 +57,14 @@ const BlogListing = ({ posts, basePath }: BlogListingProps) => {
         }
 
         // Group filtered posts by year
-        const byYear = filtered.reduce<Record<number, typeof items[0][]>>((acc, p) => {
-          const year = new Date(p.date).getFullYear();
-          (acc[year] ??= []).push(p);
-          return acc;
-          }, {});
+        const byYear = filtered.reduce<Record<number, (typeof items)[0][]>>(
+          (acc, p) => {
+            const year = new Date(p.date).getFullYear();
+            (acc[year] ??= []).push(p);
+            return acc;
+          },
+          {},
+        );
 
         const years = Object.keys(byYear)
           .map(Number)
