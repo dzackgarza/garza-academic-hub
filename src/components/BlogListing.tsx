@@ -2,8 +2,9 @@ import { SlidersHorizontal } from 'lucide-react';
 import SectionHeading from '@/components/SectionHeading';
 import FilterControls from '@/components/FilterControls';
 import AppCard from '@/components/AppCard';
+import config from '../../.generated/pandoc-data/databases/config.json';
 
-const BLOG_KEY = ['b', 'l', 'o', 'g'].join('');
+const BLOG_KEY = config.variants.blog;
 
 interface Post {
   title: string;

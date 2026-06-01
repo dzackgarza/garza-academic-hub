@@ -1,91 +1,163 @@
 import { useEffect, useRef } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import AcademicCollection from '@/components/AcademicCollection';
-import GalleryGrid from '@/components/GalleryGrid';
-import BlogListing from '@/components/BlogListing';
+import { z } from 'zod';
+import AcademicCollection, { type CollectionItem } from '@/components/AcademicCollection';
+import GalleryGrid, { type GalleryImage } from '@/components/GalleryGrid';
+import BlogListing, { type Post } from '@/components/BlogListing';
 import MediaGallery, { type MediaItem } from '@/components/MediaGallery';
-import type { CollectionItem } from '@/components/AcademicCollection';
 import type { TypeDef } from '@/components/FilterControls';
 
 // ---------------------------------------------------------------------------
-// Registry — maps data-component names to React render functions
+// Schemas for Fail-Fast Runtime Ingestion Validation
 // ---------------------------------------------------------------------------
 
-interface ComponentData {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  [key: string]: any;
-}
+const typeDefSchema = z.object({
+  key: z.string(),
+  label: z.string(),
+  icon: z.string().optional(),
+});
 
-type ComponentRenderer = (data: ComponentData) => JSX.Element;
+const collectionItemSchema = z.object({
+  type: z.string(),
+  categories: z.array(z.string()).optional(),
+  tags: z.array(z.string()).optional(),
+  date: z.string().optional(),
+  title: z.string().optional(),
+  subtitle: z.string().optional(),
+  description: z.string().optional(),
+  excerpt: z.string().optional(),
+  links: z.array(
+    z.object({
+      label: z.string(),
+      href: z.string(),
+    })
+  ).optional(),
+});
 
-const registry: Record<string, ComponentRenderer> = {
-  AcademicCollection: (data) => (
-    <AcademicCollection
-      items={data.items as CollectionItem[]}
-      types={data.types as TypeDef[]}
-      columns={data.columns as 2 | 3}
-      rows={data.rows as 2 | 3}
-      layout={data.layout as 'grid' | 'scroller'}
-      filterable={data.filterable as boolean}
-    />
-  ),
-  GalleryGrid: (data) => (
-    <GalleryGrid
-      images={data.images ?? []}
-      layout={data.layout as string | undefined}
-    />
-  ),
-  MediaGallery: (data) => (
-    <MediaGallery
-      items={data.items as MediaItem[]}
-      filterable={data.filterable as boolean ?? true}
-    />
-  ),
-  BlogListing: (data) => {
-    const blogBase: string = data.basePath;
-    return <BlogListing posts={data.posts ?? []} basePath={blogBase} />;
+const galleryImageSchema = z.object({
+  src: z.string(),
+  caption: z.string(),
+  type: z.string().optional(),
+  url: z.string().optional(),
+});
+
+const mediaItemSchema = z.object({
+  title: z.string().optional(),
+  caption: z.string(),
+  type: z.enum(['Image', 'Video']),
+  url: z.string().optional(),
+  src: z.string().optional(),
+  tags: z.array(z.string()).optional(),
+});
+
+const postSchema = z.object({
+  title: z.string(),
+  slug: z.string(),
+  date: z.string(),
+  tags: z.array(z.string()).optional(),
+  categories: z.array(z.string()).optional(),
+  excerpt: z.string().optional(),
+  readMinutes: z.number().optional(),
+});
+
+const academicCollectionSchema = z.object({
+  items: z.array(collectionItemSchema),
+  types: z.array(typeDefSchema).optional(),
+  columns: z.union([z.literal(2), z.literal(3)]).optional(),
+  rows: z.union([z.literal(2), z.literal(3)]).optional(),
+  layout: z.enum(['grid', 'scroller']).optional(),
+  filterable: z.boolean().optional(),
+});
+
+const galleryGridSchema = z.object({
+  images: z.array(galleryImageSchema),
+  layout: z.string().optional(),
+});
+
+const mediaGallerySchema = z.object({
+  items: z.array(mediaItemSchema),
+  filterable: z.boolean().optional(),
+});
+
+const blogListingSchema = z.object({
+  posts: z.array(postSchema),
+  basePath: z.string(),
+});
+
+// ---------------------------------------------------------------------------
+// Registry — validates payload and returns React element
+// ---------------------------------------------------------------------------
+
+const registry = {
+  AcademicCollection: (data: unknown) => {
+    const props = academicCollectionSchema.parse(data);
+    return (
+      <AcademicCollection
+        items={props.items as CollectionItem[]}
+        types={props.types as TypeDef[]}
+        columns={props.columns}
+        rows={props.rows}
+        layout={props.layout}
+        filterable={props.filterable}
+      />
+    );
   },
-};
+  GalleryGrid: (data: unknown) => {
+    const props = galleryGridSchema.parse(data);
+    return <GalleryGrid images={props.images as GalleryImage[]} layout={props.layout} />;
+  },
+  MediaGallery: (data: unknown) => {
+    const props = mediaGallerySchema.parse(data);
+    return <MediaGallery items={props.items as MediaItem[]} filterable={props.filterable} />;
+  },
+  BlogListing: (data: unknown) => {
+    const props = blogListingSchema.parse(data);
+    return <BlogListing posts={props.posts as Post[]} basePath={props.basePath} />;
+  },
+} as const;
+
+type ComponentName = keyof typeof registry;
+
+// Extend HTMLElement to type our custom react root property
+interface HydratedElement extends HTMLElement {
+  __reactRoot?: Root;
+}
 
 // ---------------------------------------------------------------------------
 // Mount / unmount all data-component placeholders inside a container
 // ---------------------------------------------------------------------------
 
-const mountedRoots = new WeakMap<HTMLElement, Root>();
-
 export function mountComponents(container: HTMLElement): () => void {
-  const roots: Root[] = [];
+  const elements: HydratedElement[] = [];
 
-  container.querySelectorAll<HTMLElement>('[data-component]').forEach((el) => {
+  container.querySelectorAll<HydratedElement>('[data-component]').forEach((el) => {
     const componentName = el.getAttribute('data-component');
-    if (!componentName || !registry[componentName]) return;
+    if (!componentName || !(componentName in registry)) return;
 
     const jsonStr = el.getAttribute('data-json');
     if (!jsonStr) return;
 
-    try {
-      const data = JSON.parse(jsonStr) as ComponentData;
-      let root = mountedRoots.get(el);
-      // React 18 StrictMode double-mounts: if the cleanup unmounted a root,
-      // it also deletes the WeakMap entry so the next mount creates a fresh root.
-      if (!root) {
-        root = createRoot(el);
-        mountedRoots.set(el, root);
-      }
-      root.render(registry[componentName](data));
-      roots.push(root);
-    } catch (e) {
-      console.error(`[ComponentMount] Failed to mount ${componentName}:`, e);
+    // Fail-fast parse and validate
+    const rawData = JSON.parse(jsonStr);
+    const renderer = registry[componentName as ComponentName];
+    const element = renderer(rawData); // This throws if validation fails
+
+    let root = el.__reactRoot;
+    if (!root) {
+      root = createRoot(el);
+      el.__reactRoot = root;
     }
+    root.render(element);
+    elements.push(el);
   });
 
   return () => {
-    for (const root of roots) {
-      root.unmount();
-    }
-    for (const el of container.querySelectorAll<HTMLElement>('[data-component]')) {
-      mountedRoots.delete(el);
-    }
+    elements.forEach((el) => {
+      if (el.__reactRoot) {
+        el.__reactRoot.unmount();
+        delete el.__reactRoot;
+      }
+    });
   };
 }
 

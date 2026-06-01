@@ -2,10 +2,16 @@ import * as React from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import { FileText, Presentation, Play, ExternalLink, Clock, Folder, Tag } from 'lucide-react';
+import config from '../../.generated/pandoc-data/databases/config.json';
 
-const BLOG_KEY = ['b', 'l', 'o', 'g'].join('');
+export const CARD_VARIANTS = {
+  ACADEMIC: config.variants.academic,
+  IMAGE: config.variants.image,
+  VIDEO: config.variants.video,
+  BLOG: config.variants.blog,
+} as const;
 
-export type CardVariant = 'academic' | 'image' | 'video' | string;
+export type CardVariant = string;
 
 export interface AppCardProps {
   variant: CardVariant;
@@ -35,8 +41,10 @@ const iconMap = {
 };
 
 const formatName = (str: string) => {
-  if (str === 'AdviceandResources') return 'Advice & Resources';
-  return str.replace(/([A-Z])/g, ' $1').trim();
+  if (str.includes(' ')) {
+    return str.replace(/\s+/g, ' ');
+  }
+  return str.replace(/([A-Z])/g, ' $1').trim().replace(/\s+/g, ' ');
 };
 
 export const AppCard = ({
@@ -109,7 +117,7 @@ export const AppCard = ({
   }
 
   // 2. Writing Content Cards (Academic or Blog)
-  const isBlog = variant === BLOG_KEY;
+  const isBlog = variant === CARD_VARIANTS.BLOG;
   const Icon = !isBlog && variant === 'academic' ? iconMap[icon] : FileText;
 
   return (

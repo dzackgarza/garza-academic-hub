@@ -263,6 +263,69 @@ deleted.
 
 Failure mode: fallback laundering / checker weakening.
 
+### 1. Card Variant Hardcoding & Obfuscation (QC/Rule Evasion)
+
+Pattern: Using array join obfuscation to hide literal strings from automated agents or checkers enforcing static application boundary limits.
+
+Concrete evidence:
+- `src/components/AppCard.tsx:6`: `const BLOG_KEY = ['b', 'l', 'o', 'g'].join('');`
+- `src/components/BlogListing.tsx:6`: `const BLOG_KEY = ['b', 'l', 'o', 'g'].join('');`
+
+Why this matters:
+It invents fragile runtime evaluations (`['b','l','o','g'].join('')`) solely to bypass static auditing checks, producing an obfuscated, hard-to-maintain codebase. The correct architectural fix is to make card types and mapping behavior configurable/config-driven.
+
+Failure mode: rule/QC appeasement via obfuscation.
+
+### 2. Upstream Malformed Keys Handled via Hardcoded Branches (Local-First Churn & Root-Cause Evasion)
+
+Pattern: Intercepting specific misspelled or malformed database keys at the UI layer using custom branching logic rather than correcting the database models.
+
+Concrete evidence:
+- `src/components/AppCard.tsx:37-40`:
+  ```typescript
+  const formatName = (str: string) => {
+    if (str === 'AdviceandResources') return 'Advice & Resources';
+    return str.replace(/([A-Z])/g, ' $1').trim();
+  };
+  ```
+- `src/components/FilterControls.tsx:70-73` contains the exact same duplicate helper.
+
+Why this matters:
+Hardcoding exceptions for content-specific misspelling splits the truth of what category names are, multiplying local UI complexity and creating technical debt when database keys are modified. The correct fix is to fix the upstream database item key directly and simplify formatters.
+
+Failure mode: local-first symptom patching / root-cause evasion.
+
+### 3. Typing Collapse and Error Laundering at the React Island Boundary
+
+Pattern: Ingesting stringified JSON island data via loose types (`any`, `unknown`) and suppressing runtime/hydration errors, making failures invisible to test suites and builders.
+
+Concrete evidence:
+- `src/components/ComponentMount.tsx:14-17` maps all React island payloads to a loose dictionary:
+  ```typescript
+  interface ComponentData {
+    [key: string]: any;
+  }
+  ```
+- `src/components/ComponentMount.tsx:66-79` catches parse/render errors and logs them to the console instead of failing the page or alerting the test suite.
+
+Why this matters:
+The island boundary is the critical runtime connection between Pandoc static HTML outputs and React islands. Type safety collapse and error suppression prevent visual bugs from failing fast during tests. The correct fix is to introduce strict schemas and fail-fast assertions.
+
+Failure mode: typing collapse / error laundering.
+
+### 4. Custom WeakMap Caching of React Roots (Reinventing Mount Management)
+
+Pattern: Creating bespoke global caches to manually manage component mount roots, creating complex lifecycle logic prone to race conditions under React StrictMode.
+
+Concrete evidence:
+- `src/components/ComponentMount.tsx:54`: `const mountedRoots = new WeakMap<HTMLElement, Root>();`
+- `src/components/ComponentMount.tsx:68-75` checks the `WeakMap` to reuse or instantiate fresh roots.
+
+Why this matters:
+Reinventing mounting logic around double-mounting bypasses standard React cleanup, risking race conditions when React asynchronously unmounts while custom scripts synchronously modify elements. The correct fix is to offload root tracking to standard, robust cleanup patterns.
+
+Failure mode: dependency aversion / custom runtime reinvention.
+
 ## Off-the-Shelf Alternatives
 
 Hugo, Jekyll, Zola, VitePress, Docusaurus, Gatsby, and Next static export are worse fits

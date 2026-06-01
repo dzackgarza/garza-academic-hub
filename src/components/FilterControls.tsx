@@ -68,8 +68,10 @@ interface FilterControlsProps<T extends FilterItem> {
 }
 
 const formatName = (str: string) => {
-  if (str === 'AdviceandResources') return 'Advice & Resources';
-  return str.replace(/([A-Z])/g, ' $1').trim();
+  if (str.includes(' ')) {
+    return str.replace(/\s+/g, ' ');
+  }
+  return str.replace(/([A-Z])/g, ' $1').trim().replace(/\s+/g, ' ');
 };
 
 // ---------------------------------------------------------------------------

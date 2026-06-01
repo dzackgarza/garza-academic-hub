@@ -1,0 +1,7 @@
+# Site and Card Layout Configuration
+
+[variants]
+blog = "blog"
+academic = "academic"
+image = "image"
+video = "video"
