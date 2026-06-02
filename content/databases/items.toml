@@ -19,7 +19,7 @@ label = "Expository"
 icon = "paper"
 
 [[items]]
-image = "https://dzackgarza.com/assets/images/covers/moduli_spaces.png"
+image = "/website/assets/images/covers/moduli_spaces.png"
 title = "Compact moduli of Enriques surfaces with a numerical polarization of degree 2"
 tags = [ "Algebraic Geometry", "Moduli Spaces",]
 category = "paper"
@@ -34,7 +34,7 @@ href = "#"
 
 
 [[items]]
-image = "https://dzackgarza.com/assets/images/covers/floer_homology.png"
+image = "/website/assets/images/covers/floer_homology.png"
 title = "A∞-Categories, Toward a Definition of the Fukaya Category"
 tags = [ "Topology", "Category Theory",]
 category = "talk"
@@ -45,7 +45,7 @@ href = "#"
 
 
 [[items]]
-image = "https://dzackgarza.com/assets/images/covers/algebraic_curves.png"
+image = "/website/assets/images/covers/algebraic_curves.png"
 title = "Faltings' proof of the Mordell conjecture"
 tags = [ "Arithmetic Geometry", "Number Theory",]
 category = "talk"
@@ -56,7 +56,7 @@ href = "#"
 
 
 [[items]]
-image = "https://dzackgarza.com/assets/images/covers/categorification.png"
+image = "/website/assets/images/covers/categorification.png"
 title = "Annihilator of the Lefschetz Motive"
 tags = [ "Algebraic Geometry", "Category Theory",]
 category = "talk"
@@ -67,7 +67,7 @@ href = "#"
 
 
 [[items]]
-image = "https://dzackgarza.com/assets/images/covers/algebraic_geometry.png"
+image = "/website/assets/images/covers/algebraic_geometry.png"
 title = "Why Derived Geometry?"
 tags = [ "Algebraic Geometry", "Category Theory",]
 category = "talk"
@@ -78,7 +78,7 @@ href = "#"
 
 
 [[items]]
-image = "https://dzackgarza.com/assets/images/covers/under_construction.png"
+image = "/website/assets/images/covers/under_construction.png"
 title = "K3 Surfaces"
 tags = [ "Algebraic Geometry",]
 category = "notes"
@@ -89,7 +89,7 @@ href = "https://dzackgarza.com/rawnotes/Class_Notes/2023/Spring/k3surfaces/k3sur
 
 
 [[items]]
-image = "https://dzackgarza.com/assets/images/covers/homological_algebra.png"
+image = "/website/assets/images/covers/homological_algebra.png"
 title = "Hochschild Homology"
 tags = [ "Algebra",]
 category = "notes"
@@ -104,7 +104,7 @@ href = "https://dzackgarza.com/rawnotes/Class_Notes/2023/Spring/hochschild/hochs
 
 
 [[items]]
-image = "https://dzackgarza.com/assets/images/covers/lie_algebras.png"
+image = "/website/assets/images/covers/lie_algebras.png"
 title = "Lie Algebras"
 tags = [ "Representation Theory",]
 category = "notes"
@@ -119,7 +119,7 @@ href = "https://dzackgarza.com/rawnotes/Class_Notes/2022/Fall/LieAlgebras/LieAlg
 
 
 [[items]]
-image = "https://dzackgarza.com/assets/images/covers/stacks.png"
+image = "/website/assets/images/covers/stacks.png"
 title = "Moduli: GIT"
 tags = [ "Algebraic Geometry",]
 category = "notes"
@@ -134,7 +134,7 @@ href = "https://dzackgarza.com/rawnotes/Class_Notes/2022/Fall/Moduli/Moduli.html
 
 
 [[items]]
-image = "https://dzackgarza.com/assets/images/covers/cohomologyreptheory.png"
+image = "/website/assets/images/covers/cohomologyreptheory.png"
 title = "Cohomology in Representation Theory"
 tags = [ "Representation Theory",]
 category = "notes"
@@ -149,7 +149,7 @@ href = "https://dzackgarza.com/rawnotes/Class_Notes/2022/Spring/CohomologyRepThe
 
 
 [[items]]
-image = "https://dzackgarza.com/assets/images/covers/commutative_algebra.png"
+image = "/website/assets/images/covers/commutative_algebra.png"
 title = "Commutative Algebra"
 tags = [ "Algebra",]
 category = "notes"
@@ -164,7 +164,7 @@ href = "https://dzackgarza.com/rawnotes/Class_Notes/2022/Spring/CommutativeAlgeb
 
 
 [[items]]
-image = "https://dzackgarza.com/assets/images/covers/sheafcohomology.png"
+image = "/website/assets/images/covers/sheafcohomology.png"
 title = "Sheaf Cohomology"
 tags = [ "Algebraic Geometry",]
 category = "notes"
@@ -179,7 +179,7 @@ href = "https://dzackgarza.com/rawnotes/Class_Notes/2022/Spring/SheafCohomology/
 
 
 [[items]]
-image = "https://dzackgarza.com/assets/images/covers/charclasses.png"
+image = "/website/assets/images/covers/charclasses.png"
 title = "Contact Topology"
 tags = [ "Topology",]
 category = "notes"
@@ -194,7 +194,7 @@ href = "https://dzackgarza.com/rawnotes/Class_Notes/2022/Spring/ContactTopology/
 
 
 [[items]]
-image = "https://dzackgarza.com/assets/images/covers/schemes.png"
+image = "/website/assets/images/covers/schemes.png"
 title = "Schemes"
 tags = [ "Algebraic Geometry",]
 category = "notes"
@@ -209,7 +209,7 @@ href = "https://dzackgarza.com/rawnotes/Class_Notes/2021/Fall/Schemes/Schemes.ht
 
 
 [[items]]
-image = "https://dzackgarza.com/assets/images/covers/rational_points.png"
+image = "/website/assets/images/covers/rational_points.png"
 title = "Rational Points"
 tags = [ "Arithmetic Geometry",]
 category = "notes"
@@ -224,7 +224,7 @@ href = "https://dzackgarza.com/rawnotes/Class_Notes/2021/Fall/RationalPoints/Rat
 
 
 [[items]]
-image = "https://dzackgarza.com/assets/images/covers/charclasses.png"
+image = "/website/assets/images/covers/charclasses.png"
 title = "Characteristic Classes"
 tags = [ "Topology",]
 category = "notes"
@@ -239,7 +239,7 @@ href = "https://dzackgarza.com/rawnotes/Class_Notes/2021/Fall/CharacteristicClas
 
 
 [[items]]
-image = "https://dzackgarza.com/assets/images/covers/flagvarieties.png"
+image = "/website/assets/images/covers/flagvarieties.png"
 title = "Flag Varieties, Equivariant Cohomology, and K-Theory"
 tags = [ "Representation Theory",]
 category = "notes"
@@ -254,7 +254,7 @@ href = "https://dzackgarza.com/rawnotes/Class_Notes/2021/Fall/FlagVarieties/Flag
 
 
 [[items]]
-image = "https://dzackgarza.com/assets/images/covers/homological_algebra.png"
+image = "/website/assets/images/covers/homological_algebra.png"
 title = "Homological Algebra"
 tags = [ "Algebra",]
 category = "notes"
@@ -269,7 +269,7 @@ href = "https://dzackgarza.com/rawnotes/Class_Notes/2021/Spring/HomologicalAlgeb
 
 
 [[items]]
-image = "https://dzackgarza.com/assets/images/covers/floer_homology.png"
+image = "/website/assets/images/covers/floer_homology.png"
 title = "Floer Homology"
 tags = [ "Topology",]
 category = "notes"
@@ -280,7 +280,7 @@ href = "https://dzackgarza.com/rawnotes/Class_Notes/2021/Spring/FloerHomology/Fl
 
 
 [[items]]
-image = "https://dzackgarza.com/assets/images/covers/algebraic_NT.png"
+image = "/website/assets/images/covers/algebraic_NT.png"
 title = "Algebraic Number Theory"
 tags = [ "Number Theory",]
 category = "notes"
@@ -295,7 +295,7 @@ href = "https://dzackgarza.com/rawnotes/Class_Notes/2021/Spring/NumberTheory/Num
 
 
 [[items]]
-image = "https://dzackgarza.com/assets/images/covers/four_manifolds.png"
+image = "/website/assets/images/covers/four_manifolds.png"
 title = "4-Manifolds and Algebraic Surfaces"
 tags = [ "Topology",]
 category = "notes"
@@ -310,7 +310,7 @@ href = "https://dzackgarza.com/rawnotes/Class_Notes/2021/Spring/FourManifolds/Fo
 
 
 [[items]]
-image = "https://dzackgarza.com/assets/images/covers/under_construction.png"
+image = "/website/assets/images/covers/under_construction.png"
 title = "Galois Cohomology and Class Field Theory"
 tags = [ "Number Theory",]
 category = "notes"
@@ -321,7 +321,7 @@ href = "https://dzackgarza.com/writing"
 
 
 [[items]]
-image = "https://dzackgarza.com/assets/images/covers/algebraic_groups.png"
+image = "/website/assets/images/covers/algebraic_groups.png"
 title = "Algebraic Groups"
 tags = [ "Representation Theory",]
 category = "notes"
@@ -336,7 +336,7 @@ href = "https://dzackgarza.com/rawnotes/Class_Notes/2020/Fall/Algebraic%20Groups
 
 
 [[items]]
-image = "https://dzackgarza.com/assets/images/covers/algebraic_geometry.png"
+image = "/website/assets/images/covers/algebraic_geometry.png"
 title = "Varieties"
 tags = [ "Algebraic Geometry",]
 category = "notes"
@@ -351,7 +351,7 @@ href = "https://dzackgarza.com/rawnotes/Class_Notes/2020/Fall/Algebraic%20Geomet
 
 
 [[items]]
-image = "https://dzackgarza.com/assets/images/covers/algebraic_curves.png"
+image = "/website/assets/images/covers/algebraic_curves.png"
 title = "Algebraic Curves"
 tags = [ "Arithmetic Geometry",]
 category = "notes"
@@ -366,7 +366,7 @@ href = "https://dzackgarza.com/rawnotes/Class_Notes/2020/Fall/Algebraic%20Curves
 
 
 [[items]]
-image = "https://dzackgarza.com/assets/images/covers/etale_cohomology.png"
+image = "/website/assets/images/covers/etale_cohomology.png"
 title = "Étale Cohomology"
 tags = [ "Arithmetic Geometry",]
 category = "notes"
@@ -381,7 +381,7 @@ href = "https://dzackgarza.com/rawnotes/Class_Notes/2020/Fall/Etale%20Cohomology
 
 
 [[items]]
-image = "https://dzackgarza.com/assets/images/covers/categorification.png"
+image = "/website/assets/images/covers/categorification.png"
 title = "Categorification"
 tags = [ "Representation Theory",]
 category = "notes"
@@ -396,7 +396,7 @@ href = "https://dzackgarza.com/rawnotes/Class_Notes/2020/Summer/Categorification
 
 
 [[items]]
-image = "https://dzackgarza.com/assets/images/covers/category_o.png"
+image = "/website/assets/images/covers/category_o.png"
 title = "Category O"
 tags = [ "Representation Theory",]
 category = "notes"
@@ -411,7 +411,7 @@ href = "https://dzackgarza.com/rawnotes/Class_Notes/2020/Spring/CategoryO/Catego
 
 
 [[items]]
-image = "https://dzackgarza.com/assets/images/covers/commutative_algebra.png"
+image = "/website/assets/images/covers/commutative_algebra.png"
 title = "Commutative Algebra"
 tags = [ "Algebra",]
 category = "notes"
@@ -422,7 +422,7 @@ href = "https://dzackgarza.com/rawnotes/Class_Notes/2020/Spring/Commutative%20Al
 
 
 [[items]]
-image = "https://dzackgarza.com/assets/images/covers/moduli_spaces.png"
+image = "/website/assets/images/covers/moduli_spaces.png"
 title = "Moduli: Deformations"
 tags = [ "Algebraic Geometry",]
 category = "notes"
@@ -437,7 +437,7 @@ href = "https://dzackgarza.com/rawnotes/Class_Notes/2020/Spring/Moduli%20Spaces/
 
 
 [[items]]
-image = "https://dzackgarza.com/assets/images/covers/morse_theory.png"
+image = "/website/assets/images/covers/morse_theory.png"
 title = "Morse Theory"
 tags = [ "Topology",]
 category = "notes"
@@ -448,7 +448,7 @@ href = "https://dzackgarza.com/rawnotes/Class_Notes/2020/Spring/Morse%20Theory/F
 
 
 [[items]]
-image = "https://dzackgarza.com/assets/images/covers/complex_analysis.png"
+image = "/website/assets/images/covers/complex_analysis.png"
 title = "Complex Analysis"
 tags = [ "Analysis",]
 category = "notes"
@@ -463,7 +463,7 @@ href = "https://dzackgarza.com/rawnotes/Class_Notes/2020/Spring/Complex%20Analys
 
 
 [[items]]
-image = "https://dzackgarza.com/assets/images/covers/algebra.png"
+image = "/website/assets/images/covers/algebra.png"
 title = "Abstract Algebra"
 tags = [ "Algebra",]
 category = "notes"
@@ -478,7 +478,7 @@ href = "https://dzackgarza.com/rawnotes/Class_Notes/2019/Algebra/Algebra.html"
 
 
 [[items]]
-image = "https://dzackgarza.com/assets/images/covers/lie_algebras.png"
+image = "/website/assets/images/covers/lie_algebras.png"
 title = "Lie Algebras"
 tags = [ "Representation Theory",]
 category = "notes"
@@ -489,7 +489,7 @@ href = "https://dzackgarza.com/rawnotes/Class_Notes/2019/Lie%20Algebras/CourseNo
 
 
 [[items]]
-image = "https://dzackgarza.com/assets/images/covers/real_analysis.png"
+image = "/website/assets/images/covers/real_analysis.png"
 title = "Real Analysis"
 tags = [ "Analysis",]
 category = "notes"
@@ -500,7 +500,7 @@ href = "https://dzackgarza.com/rawnotes/Class_Notes/2019/Real%20Analysis/CourseN
 
 
 [[items]]
-image = "https://dzackgarza.com/assets/images/covers/algebraic_topology.png"
+image = "/website/assets/images/covers/algebraic_topology.png"
 title = "Algebraic Topology"
 tags = [ "Topology",]
 category = "notes"
@@ -515,7 +515,7 @@ href = "https://dzackgarza.com/rawnotes/Class_Notes/Independent/Algebraic%20Topo
 
 
 [[items]]
-image = "https://dzackgarza.com/assets/images/covers/lee_manifolds.png"
+image = "/website/assets/images/covers/lee_manifolds.png"
 title = "Smooth Manifolds"
 tags = [ "Topology",]
 category = "notes"
@@ -530,7 +530,7 @@ href = "https://dzackgarza.com/rawnotes/Class_Notes/Independent/LeeManifolds/Man
 
 
 [[items]]
-image = "https://dzackgarza.com/assets/images/covers/undergraduate_compendium.png"
+image = "/website/assets/images/covers/undergraduate_compendium.png"
 title = "Undergraduate Compendium"
 tags = [ "Undergrad",]
 category = "notes"
@@ -545,7 +545,7 @@ href = "https://dzackgarza.com/rawnotes/Class_Notes/2016%20and%20Earlier/Undergr
 
 
 [[items]]
-image = "https://dzackgarza.com/assets/images/covers/combinatorics.png"
+image = "/website/assets/images/covers/combinatorics.png"
 title = "Combinatorics"
 tags = [ "Undergrad", "Combinatorics",]
 category = "notes"
@@ -560,7 +560,7 @@ href = "https://dzackgarza.com/rawnotes/Class_Notes/2016%20and%20Earlier/Combina
 
 
 [[items]]
-image = "https://dzackgarza.com/assets/images/covers/algebraic_geometry.png"
+image = "/website/assets/images/covers/algebraic_geometry.png"
 title = "PCMI 2021: Motivic Homotopy — Combined Notes"
 tags = [ "Algebraic Geometry", "Homotopy Theory", "Motivic",]
 category = "talk"
@@ -575,7 +575,7 @@ href = "https://dzackgarza.com/rawnotes/Class_Notes/2021/Summer/PCMI/6_Combined/
 
 
 [[items]]
-image = "https://dzackgarza.com/assets/images/covers/algebraic_NT.png"
+image = "/website/assets/images/covers/algebraic_NT.png"
 title = "Krashen: Field arithmetic and the complexity of algebraic objects"
 tags = [ "Arithmetic Geometry", "Motivic",]
 category = "talk"
@@ -590,7 +590,7 @@ href = "https://dzackgarza.com/rawnotes/Class_Notes/2021/Summer/PCMI/1_Krashen/K
 
 
 [[items]]
-image = "https://dzackgarza.com/assets/images/covers/algebraic_groups.png"
+image = "/website/assets/images/covers/algebraic_groups.png"
 title = "Gille: G-torsors over affine curves"
 tags = [ "Algebraic Geometry", "Motivic",]
 category = "talk"
@@ -605,7 +605,7 @@ href = "https://dzackgarza.com/rawnotes/Class_Notes/2021/Summer/PCMI/2_Gille/Gil
 
 
 [[items]]
-image = "https://dzackgarza.com/assets/images/covers/categorification.png"
+image = "/website/assets/images/covers/categorification.png"
 title = "Déglise: Motivic categories"
 tags = [ "Category Theory", "Motivic",]
 category = "talk"
@@ -620,7 +620,7 @@ href = "https://dzackgarza.com/rawnotes/Class_Notes/2021/Summer/PCMI/3_Deglise/D
 
 
 [[items]]
-image = "https://dzackgarza.com/assets/images/covers/algebraic_topology.png"
+image = "/website/assets/images/covers/algebraic_topology.png"
 title = "Wickelgren: An introduction to A¹ homotopy theory using enumerative examples"
 tags = [ "Topology", "Motivic",]
 category = "talk"
@@ -635,7 +635,7 @@ href = "https://dzackgarza.com/rawnotes/Class_Notes/2021/Summer/PCMI/4_Wickelgre
 
 
 [[items]]
-image = "https://dzackgarza.com/assets/images/covers/etale_cohomology.png"
+image = "/website/assets/images/covers/etale_cohomology.png"
 title = "Morrow: Aspects of motivic cohomology"
 tags = [ "Arithmetic Geometry", "Motivic",]
 category = "talk"
@@ -650,7 +650,7 @@ href = "https://dzackgarza.com/rawnotes/Class_Notes/2021/Summer/PCMI/5_Morrow/Mo
 
 
 [[items]]
-image = "https://dzackgarza.com/assets/images/covers/floer_homology.png"
+image = "/website/assets/images/covers/floer_homology.png"
 title = "Gromov–Witten Invariants & Regularity"
 tags = [ "Topology", "Symplectic",]
 category = "talk"
@@ -665,7 +665,7 @@ href = "https://dzackgarza.com/assets/pdfs/expository/GW_Talk_June_26.pdf"
 
 
 [[items]]
-image = "https://dzackgarza.com/assets/images/covers/under_construction.png"
+image = "/website/assets/images/covers/under_construction.png"
 title = "Tilings and Translation Surfaces"
 tags = [ "Geometry", "Dynamics",]
 category = "talk"
@@ -676,7 +676,7 @@ href = "https://dzackgarza.com/assets/notes/Tilings.pdf"
 
 
 [[items]]
-image = "https://dzackgarza.com/assets/images/covers/algebraic_NT.png"
+image = "/website/assets/images/covers/algebraic_NT.png"
 title = "Wickelgren: A¹ Enumerative Geometry"
 tags = [ "Arithmetic Geometry", "Motivic",]
 category = "talk"
@@ -691,7 +691,7 @@ href = "https://dzackgarza.com/assets/pdfs/AWS2019_Wickelgren.pdf"
 
 
 [[items]]
-image = "https://dzackgarza.com/assets/images/covers/homological_algebra.png"
+image = "/website/assets/images/covers/homological_algebra.png"
 title = "Morrow: Topological Hochschild Homology in Arithmetic Geometry"
 tags = [ "Arithmetic Geometry", "Homological Algebra",]
 category = "talk"
@@ -702,7 +702,7 @@ href = "https://dzackgarza.com/rawnotes/Obsidian/Archive/AWS2019/Typeset/Morrow/
 
 
 [[items]]
-image = "https://dzackgarza.com/assets/images/covers/algebraic_geometry.png"
+image = "/website/assets/images/covers/algebraic_geometry.png"
 title = "UCSD Algebraic Geometry Conference, 2019"
 tags = [ "Algebraic Geometry",]
 category = "talk"
@@ -713,7 +713,7 @@ href = "https://dzackgarza.com/_pages/UCSD-Algebraic-Geometry-Conference-2019.ht
 
 
 [[items]]
-image = "https://dzackgarza.com/assets/images/covers/algebra.png"
+image = "/website/assets/images/covers/algebra.png"
 title = "Classifying groups of order pq via semidirect products"
 tags = [ "Algebra", "Group Theory",]
 category = "expository"
@@ -724,7 +724,7 @@ href = "https://dzackgarza.com/_pages/PQ%20Classification.html"
 
 
 [[items]]
-image = "https://dzackgarza.com/assets/images/covers/algebraic_geometry.png"
+image = "/website/assets/images/covers/algebraic_geometry.png"
 title = "A History of Modern Algebraic Geometry"
 tags = [ "Algebraic Geometry", "History",]
 category = "expository"
@@ -735,7 +735,7 @@ href = "https://dzackgarza.com/rawnotes/Class_Notes/2016%20and%20Earlier/Geometr
 
 
 [[items]]
-image = "https://dzackgarza.com/assets/images/covers/undergraduate_compendium.png"
+image = "/website/assets/images/covers/undergraduate_compendium.png"
 title = "Notes on the Math GRE"
 tags = [ "Undergrad", "GRE",]
 category = "expository"
