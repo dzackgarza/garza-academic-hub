@@ -19,6 +19,12 @@ interface ContentCollectionProps {
   rows?: 2 | 3;
 }
 
+const GRID_FLOW: Record<2 | 3, string> = { 2: 'grid-rows-2', 3: 'grid-rows-3' };
+const GRID_COLS: Record<2 | 3, string> = {
+  2: 'sm:grid-cols-2',
+  3: 'sm:grid-cols-2 lg:grid-cols-3',
+};
+
 const ContentCollection = ({
   items,
   types,
@@ -28,8 +34,6 @@ const ContentCollection = ({
   rows = 3,
 }: ContentCollectionProps) => {
   const filterItems = items.map((item) => ({ ...item, type: item.category }));
-  const gridCols: Record<2 | 3, string> = { 2: 'grid-cols-2', 3: 'grid-cols-3' };
-  const pageSize = columns * rows;
 
   return (
     <FilterControls items={filterItems} types={types} filterable={filterable}>
@@ -47,7 +51,7 @@ const ContentCollection = ({
           return (
             <div
               key={filterKey}
-              className={`grid gap-4 ${columns === 3 ? 'sm:grid-cols-2 lg:grid-cols-3' : 'sm:grid-cols-2'}`}
+              className={`not-prose grid gap-4 ${GRID_COLS[columns]}`}
             >
               {cards.map((item, i) => (
                 <PaperCard
@@ -63,68 +67,20 @@ const ContentCollection = ({
           );
         }
 
-        // Scroller: chunk into pages, each page as a carousel-item with grid inside
-        const scrollerPages: CollectionItem[][] = [];
-        for (let i = 0; i < cards.length; i += pageSize) {
-          scrollerPages.push(cards.slice(i, i + pageSize));
-        }
-        const showNav = scrollerPages.length > 1;
-        const safeKey = filterKey
-          .replace(/[^a-z0-9-]/gi, '-')
-          .replace(/-+/g, '-')
-          .slice(0, 30);
-
         return (
-          <div key={filterKey}>
-            <div className="carousel w-full">
-              {scrollerPages.map((page, pi) => (
-                <div
-                  key={pi}
-                  id={`cs-${safeKey}-${pi}`}
-                  className="carousel-item relative w-full"
-                >
-                  <div
-                    className={`grid ${gridCols[columns] ?? 'grid-cols-3'} gap-4 w-full`}
-                  >
-                    {page.map((item, i) => (
-                      <PaperCard
-                        key={i}
-                        title={item.title}
-                        description={item.description}
-                        image={item.image}
-                        tags={item.tags}
-                        links={item.links}
-                      />
-                    ))}
-                  </div>
-                  {showNav && (
-                    <div className="absolute left-5 right-5 top-1/2 flex -translate-y-1/2 transform justify-between">
-                      <a
-                        href={`#cs-${safeKey}-${pi === 0 ? scrollerPages.length - 1 : pi - 1}`}
-                        className="btn btn-circle"
-                      >
-                        ❮
-                      </a>
-                      <a
-                        href={`#cs-${safeKey}-${pi === scrollerPages.length - 1 ? 0 : pi + 1}`}
-                        className="btn btn-circle"
-                      >
-                        ❯
-                      </a>
-                    </div>
-                  )}
-                </div>
+          <div key={filterKey} className="not-prose overflow-x-auto pb-2">
+            <div className={`grid grid-flow-col ${GRID_FLOW[rows]} gap-4 w-max`}>
+              {cards.map((item, i) => (
+                <PaperCard
+                  key={i}
+                  title={item.title}
+                  description={item.description}
+                  image={item.image}
+                  tags={item.tags}
+                  links={item.links}
+                />
               ))}
             </div>
-            {showNav && (
-              <div className="flex w-full justify-center gap-2 py-2">
-                {scrollerPages.map((_, pi) => (
-                  <a key={pi} href={`#cs-${safeKey}-${pi}`} className="btn btn-xs">
-                    {pi + 1}
-                  </a>
-                ))}
-              </div>
-            )}
           </div>
         );
       }}

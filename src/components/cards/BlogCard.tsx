@@ -1,4 +1,5 @@
 import { Clock } from 'lucide-react';
+import Tag from '@/components/Tag';
 
 export interface BlogPost {
   title: string;
@@ -39,27 +40,22 @@ const BlogCard = ({ post, basePath, onCategoryClick, onTagClick }: BlogCardProps
         {post.categories &&
           post.categories.length > 0 &&
           post.categories.map((c) => (
-            <button
+            <Tag
               key={c}
-              onClick={() => onCategoryClick?.(c)}
-              className="badge badge-sm"
-            >
-              {c}
-            </button>
+              label={c}
+              onClick={onCategoryClick ? () => onCategoryClick(c) : undefined}
+            />
           ))}
       </div>
 
       {post.tags && post.tags.length > 0 && (
         <div className="card-actions justify-end">
           {post.tags.map((tag) => (
-            <button
+            <Tag
               key={tag}
-              onClick={() => onTagClick?.(tag)}
-              disabled={!onTagClick}
-              className="badge badge-sm"
-            >
-              #{tag}
-            </button>
+              label={tag}
+              onClick={onTagClick ? () => onTagClick(tag) : undefined}
+            />
           ))}
         </div>
       )}

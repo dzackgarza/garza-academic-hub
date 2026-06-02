@@ -4,6 +4,7 @@ import { X, Filter, Search, Tag, SlidersHorizontal } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
+import { TAG_CLASS, TAG_SELECTED, TAG_DEFAULT } from '@/components/Tag';
 
 // ---------------------------------------------------------------------------
 // Types
@@ -534,12 +535,7 @@ function FilterControls<T extends FilterItem>({
                 <button
                   key={tag}
                   onClick={() => toggleTag(tag)}
-                  className={cn(
-                    'badge badge-sm border transition-all',
-                    isSelected
-                      ? 'badge-primary font-semibold shadow-sm'
-                      : 'badge-ghost hover:bg-base-300 hover:text-base-content',
-                  )}
+                  className={cn(TAG_CLASS, isSelected ? TAG_SELECTED : TAG_DEFAULT)}
                 >
                   #{tag}
                 </button>

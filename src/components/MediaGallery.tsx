@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import FilterControls, { type FilterItem } from '@/components/FilterControls';
 import MediaCard from '@/components/cards/MediaCard';
-import PaginatedScroller from '@/components/PaginatedScroller';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 
 // ---------------------------------------------------------------------------
@@ -100,29 +99,26 @@ const MediaGallery = ({ items, filterable = true }: MediaGalleryProps) => {
       >
         {(filtered) =>
           filtered.length > 0 ? (
-            <PaginatedScroller
-              items={filtered}
-              columns={4}
-              rows={2}
-              pageClass="pr-1"
-              gridClass="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"
-              renderItem={(item, idx) =>
-                item.type === 'Video' ? (
-                  <MediaCard
-                    key={item.url ?? idx}
-                    type="Video"
-                    url={item.url!}
-                    caption={item.caption}
-                  />
-                ) : (
-                  <ImageTile
-                    key={item.src ?? idx}
-                    item={item}
-                    onOpen={setLightboxItem}
-                  />
-                )
-              }
-            />
+            <div className="overflow-x-auto pb-2">
+              <div className="grid grid-flow-col grid-rows-2 gap-3 w-max">
+                {filtered.map((item, idx) =>
+                  item.type === 'Video' ? (
+                    <MediaCard
+                      key={item.url ?? idx}
+                      type="Video"
+                      url={item.url!}
+                      caption={item.caption}
+                    />
+                  ) : (
+                    <ImageTile
+                      key={item.src ?? idx}
+                      item={item}
+                      onOpen={setLightboxItem}
+                    />
+                  ),
+                )}
+              </div>
+            </div>
           ) : (
             <p className="text-sm text-muted-foreground">
               No media matches your current filters.

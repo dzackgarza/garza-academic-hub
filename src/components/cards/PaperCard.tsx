@@ -1,4 +1,5 @@
 import { ExternalLink } from 'lucide-react';
+import Tag from '@/components/Tag';
 
 export interface PaperCardProps {
   title: string;
@@ -9,28 +10,28 @@ export interface PaperCardProps {
 }
 
 const PaperCard = ({ title, description, image, tags, links }: PaperCardProps) => (
-  <div className="card bg-base-100 shadow-sm">
+  <div className="card bg-base-100 w-64 shadow-sm">
     <figure>
       <img src={image} alt={title} loading="lazy" />
     </figure>
     <div className="card-body">
       <h2 className="card-title">{title}</h2>
       <p>{description}</p>
-      <div className="card-actions justify-end">
+      <div className="card-actions justify-start">
         {tags.map((tag) => (
-          <span key={tag} className="badge badge-outline">
-            {tag}
-          </span>
+          <Tag key={tag} label={tag} />
         ))}
+      </div>
+      <div className="card-actions justify-end">
         {links.map((link) => (
           <a
             key={link.label}
             href={link.href}
             target="_blank"
             rel="noopener noreferrer"
-            className="link link-hover"
+            className="link link-hover inline-flex items-center gap-1"
           >
-            <ExternalLink className="w-3 h-3" />
+            <ExternalLink className="w-3 h-3 shrink-0" />
             {link.label}
           </a>
         ))}
