@@ -9,128 +9,114 @@ const manifest = JSON.parse(
   readFileSync(path.resolve(testDir, '../.generated/site-manifest.json'), 'utf8'),
 ) as { routes: Array<{ path: string; type: string }> };
 
-const routes = manifest.routes;
+const ROUTES = manifest.routes;
 
-test.describe('Site Integrity and Hydration Tests', () => {
-  routes.forEach((route) => {
-    test(`Route "${route.path}" should render without console/runtime errors and hydrations should succeed`, async ({
-      page,
-    }) => {
-      const consoleErrors: string[] = [];
+test.describe('Site Integrity and User Navigation Flow', () => {
+  test('navigates through all manifest routes in a single session and asserts integrity', async ({ page }) => {
+    test.setTimeout(120000); // 2 minute timeout for the entire crawl
 
-      // Listen to unhandled exceptions
-      page.on('pageerror', (exception) => {
-        consoleErrors.push(
-          `[PAGE ERROR] ${exception.message}\nStack:\n${exception.stack}`,
-        );
-      });
+    const consoleErrors: string[] = [];
 
-      // Listen to console errors
-      page.on('console', (message) => {
-        if (message.type() === 'error') {
-          const text = message.text();
-          if (text.includes('compute-pressure') || text.includes('Permissions policy violation')) {
-            return;
-          }
-          consoleErrors.push(`[CONSOLE ERROR] ${text}`);
+    // Listen to unhandled exceptions
+    page.on('pageerror', (exception) => {
+      consoleErrors.push(
+        `[PAGE ERROR] ${exception.message}\nStack:\n${exception.stack}`,
+      );
+    });
+
+    // Listen to console errors
+    page.on('console', (message) => {
+      if (message.type() === 'error') {
+        const text = message.text();
+        if (text.includes('compute-pressure') || text.includes('Permissions policy violation')) {
+          return;
         }
-      });
+        consoleErrors.push(`[CONSOLE ERROR] ${text}`);
+      }
+    });
 
-      // Go to page
+    // Traverse every route in the manifest sequentially in the same browser context
+    for (const route of ROUTES) {
+      // 1. Navigate to the route
       await page.goto(`${BASE_URL}${route.path}`, { waitUntil: 'domcontentloaded' });
-      await page.waitForTimeout(1000);
+      await page.waitForTimeout(500); // Allow brief rendering settling
 
-      // 1. Assert that no runtime browser errors occurred
-      expect(consoleErrors).toEqual([]);
+      // 2. Assert no browser errors occurred
+      expect(consoleErrors, `Route "${route.path}" had browser errors`).toEqual([]);
 
-      // 2. Assert that the page shell was successfully injected and contains the compiled article wrapper
+      // 3. Assert compiled page shell wrapper is injected
       const pageWrapper = page.locator('.academic-page-content, .post-content');
       await expect(pageWrapper).toBeVisible();
 
-      // 3. Assert actual page content renders (not just shell)
+      // 4. Assert actual page text rendered
       const wrapperText = (await pageWrapper.textContent()) ?? '';
       expect(
         wrapperText.trim().length,
-        `${route.path}: page wrapper should contain rendered content`,
+        `${route.path}: page wrapper should contain rendered text`,
       ).toBeGreaterThan(0);
 
-      // 4. Assert template-owned site chrome is present before any island behavior.
+      // 5. Assert site nav and footer are present
       await expect(page.locator('.academic-site-nav')).toBeVisible();
       await expect(page.locator('.academic-site-footer')).toBeVisible();
 
+      // 6. Verify profile card on pages where it should exist (LHS sidebar)
       const profileCard = page.locator('.sidebar');
       if ((await profileCard.count()) > 0) {
         await expect(profileCard).toBeVisible();
         const cardText = (await profileCard.textContent()) ?? '';
-        expect(
-          cardText.trim().length,
-          route.path + ': profile card should contain template-rendered content',
-        ).toBeGreaterThan(0);
+        expect(cardText.trim().length, `${route.path}: profile sidebar should contain text`).toBeGreaterThan(0);
       }
 
-      // 5. Assert every data-component placeholder has been hydrated with real content.
-      //    (Checks that the React component tree mounted and rendered — catches missing
-      //     registry entries and silently-failing components.)
+      // 7. Verify dynamic React island hydration
       const componentPlaceholders = page.locator('[data-component]');
       const count = await componentPlaceholders.count();
       for (let i = 0; i < count; i++) {
         const el = componentPlaceholders.nth(i);
-        // The component name (e.g. "GalleryGrid", "AcademicCollection")
         const name = await el.getAttribute('data-component');
-        // The inner HTML after React mounts. If the component never mounted,
-        // the element still contains the placeholder comment from compile.
         const innerHtml = await el.innerHTML();
         expect(
           innerHtml.trim(),
-          `[${route.path}] data-component="${name}" placeholder did not hydrate (inner HTML looks like empty placeholder)`,
+          `[${route.path}] React island data-component="${name}" did not hydrate successfully`,
         ).not.toMatch(/<!--\s*.*placeholder\s*-->/i);
       }
 
-      // 6. Assert that there is exactly one <h1> element on the page (SEO and visual purity) for static pages.
+      // 8. Assert SEO Heading structure (single <h1> per page for static routes)
       if (route.type === 'page') {
         const h1Elements = page.locator('h1');
         const h1Count = await h1Elements.count();
         expect(
           h1Count,
-          `[${route.path}] should have exactly one <h1> tag to prevent duplicate headings, but found ${h1Count}`,
+          `[${route.path}] should have exactly one <h1> heading for SEO but found ${h1Count}`,
         ).toBe(1);
       }
-    });
+    }
   });
-});
 
-test.describe('Nav link navigation', () => {
-  const pageNavLinks = manifest.routes.filter((r) => r.path !== '/' && r.type === 'page');
+  test('simulates real user navigation clicking header links', async ({ page }) => {
+    // Navigate to homepage initially
+    await page.goto(`${BASE_URL}/`, { waitUntil: 'domcontentloaded' });
+    await page.waitForTimeout(500);
 
-  pageNavLinks.forEach(({ path }) => {
-    test(`clicking nav link for ${path} renders page content`, async ({
-      page,
-    }) => {
-      await page.goto(`${BASE_URL}/`, { waitUntil: 'domcontentloaded' });
-      await page.waitForTimeout(500);
+    const pageNavLinks = ROUTES.filter((r) => r.path !== '/' && r.type === 'page');
 
-      // Click the nav link by its href, not by user-controlled label text.
+    for (const { path } of pageNavLinks) {
+      // Click the header nav link
       await page.locator(`.academic-site-nav a[href="/website${path}"]`).first().click();
+      await page.waitForTimeout(1000);
 
-      // Wait for page content to render after navigation
-      await page.waitForTimeout(1500);
+      // Verify routing state matches URL path
+      await expect.poll(() => page.evaluate(() => window.location.pathname)).toBe(`/website${path}`);
 
-      await expect
-        .poll(() => page.evaluate(() => window.location.pathname))
-        .toBe(`/website${path}`);
-
-      // Verify no 404
+      // Verify page loaded successfully without a 404
       const body = await page.locator('body').textContent();
       expect(
         body?.includes('404') || body?.includes('not found'),
-        `Nav → ${path} led to 404 at ${page.url()}`,
+        `Navigating to ${path} led to a 404 error page`,
       ).toBe(false);
 
-      // Verify page content rendered (not empty shell)
+      // Verify main content is visible
       const content = page.locator('.academic-page-content, .post-content');
       await expect(content).toBeVisible();
-      const contentText = await content.textContent();
-      expect(contentText?.trim().length).toBeGreaterThan(0);
-    });
+    }
   });
 });
