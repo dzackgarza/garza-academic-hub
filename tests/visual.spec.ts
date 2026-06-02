@@ -110,7 +110,7 @@ test.describe('Nav link navigation', () => {
       await page.waitForTimeout(500);
 
       // Click the nav link by its href, not by user-controlled label text.
-      await page.locator(`.academic-site-nav a[href="/website${path}"]`).click();
+      await page.locator(`.academic-site-nav a[href="/website${path}"]`).first().click();
 
       // Wait for page content to render after navigation
       await page.waitForTimeout(1500);

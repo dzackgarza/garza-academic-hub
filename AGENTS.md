@@ -127,3 +127,9 @@ content-specific logic under `src/`.
    * **Evidence**: Cite which React component files were checked (glob or specific
      paths), what was searched for (e.g. hardcoded heading strings, inline content), and
      the confirmation that no violations were found.
+
+6. **Visual Baseline Purity vs. Auditable Build Gallery**
+   * **Golden Snapshots** (located under `tests/screenshots.spec.ts-snapshots/`) are static visual regression baselines. They represent approved past layouts and must never be altered or consulted to diagnose active styling bugs.
+   * **Spot-Check Gallery** (located under `test-results/spot-checks/`) is generated automatically by `tests/spot-checks.spec.ts` on every test execution. This is a mandatory, non-optional gallery of the current build across three key viewports (`mobile`, `laptop-half`, `desktop`).
+   * **Behavior**: Agents must audit layout changes *only* by inspecting the dynamically generated snapshots in `test-results/spot-checks/` or running visual inspections on the active local server. They must never use golden baseline directories to debug active layout regression.
+   * **Evidence**: Cite the path to the audited current-build spot-check image (`test-results/spot-checks/[route]-[viewport].png`) or verified live browser output.

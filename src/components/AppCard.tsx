@@ -201,40 +201,43 @@ export const AppCard = ({
           </div>
         )}
 
-        {/* Tags Row */}
-        {tags && tags.length > 0 && (
-          <div className="flex flex-wrap gap-1 mt-auto pt-1">
-            {tags.map((tag) => (
-              <button
-                key={tag}
-                onClick={() => onTagClick?.(tag)}
-                disabled={!onTagClick}
-                className={cn(
-                  'badge badge-sm',
-                  onTagClick && 'hover:bg-base-300 cursor-pointer',
-                )}
-              >
-                #{tag}
-              </button>
-            ))}
-          </div>
-        )}
+        {/* Footer Container (resolves mt-auto split margin vertical alignment bug) */}
+        {((tags && tags.length > 0) || (links && links.length > 0)) && (
+          <div className="mt-auto pt-2 flex flex-col gap-2">
+            {tags && tags.length > 0 && (
+              <div className="flex flex-wrap gap-1">
+                {tags.map((tag) => (
+                  <button
+                    key={tag}
+                    onClick={() => onTagClick?.(tag)}
+                    disabled={!onTagClick}
+                    className={cn(
+                      'badge badge-sm',
+                      onTagClick && 'hover:bg-base-300 cursor-pointer',
+                    )}
+                  >
+                    #{tag}
+                  </button>
+                ))}
+              </div>
+            )}
 
-        {/* Links Row (Academic specific) */}
-        {links && links.length > 0 && (
-          <div className="flex flex-wrap gap-3 mt-auto pt-1">
-            {links.map((link) => (
-              <a
-                key={link.label}
-                href={link.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:text-link-hover hover:underline"
-              >
-                <ExternalLink className="w-3 h-3" />
-                {link.label}
-              </a>
-            ))}
+            {links && links.length > 0 && (
+              <div className="flex flex-wrap gap-3">
+                {links.map((link) => (
+                  <a
+                    key={link.label}
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:text-link-hover hover:underline"
+                  >
+                    <ExternalLink className="w-3 h-3" />
+                    {link.label}
+                  </a>
+                ))}
+              </div>
+            )}
           </div>
         )}
       </div>

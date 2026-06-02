@@ -1,5 +1,6 @@
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react-swc';
+import tailwindcss from '@tailwindcss/vite';
 import path from 'path';
 import fs from 'fs';
 import { spawnSync } from 'child_process';
@@ -55,6 +56,7 @@ export default defineConfig({
   base: '/website/',
   publicDir: path.resolve(__dirname, 'content/public'),
   plugins: [
+    tailwindcss(),
     react(),
     contentWatcher(),
     sitemap({

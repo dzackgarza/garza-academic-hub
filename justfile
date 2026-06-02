@@ -65,6 +65,18 @@ _browser-tests:
 test: _deploy-site _unit-tests _browser-tests
     @echo "Proof loop passed; screenshots written to test-results/spot-checks/"
 
+# Run golden visual regression tests (compares against committed baselines)
+[private]
+_test-goldens:
+    @echo "Running Golden Visual Regression Tests..."
+    RUN_VISUAL=true npx playwright test tests/screenshots.spec.ts
+
+# Update golden snapshots explicitly (only run when visual layout changes are manually approved)
+[private]
+_rebaseline-goldens:
+    @echo "Updating Golden Visual Regression Snapshots..."
+    RUN_VISUAL=true npx playwright test tests/screenshots.spec.ts --update-snapshots --timeout=20000
+
 build: test
     @:
 
@@ -469,10 +481,41 @@ _check-hygiene:
 
     assert(brokenLinks.length === 0, `Broken links found in markdown files:\n${brokenLinks.map((bl) => `  - ${bl.file}: "${bl.link}" -> target "${bl.target}" is unresolved`).join('\n')}`);
 
+    // ─── QC CHECK 14: Bespoke CSS Footprint Audit ────────────────────────────────
+    console.log('Running Check 14: Bespoke CSS Footprint Audit...');
+    const cssFiles = walkFiles(path.join(repoRoot, 'src'), (f) => f.endsWith('.css'));
+    let totalBespokeLines = 0;
+    const fileStats = [];
+
+    for (const file of cssFiles) {
+      const relPath = path.relative(repoRoot, file);
+      const content = fs.readFileSync(file, 'utf8');
+      const lines = content.split('\n').filter((l) => l.trim() !== '');
+      const codeLines = lines.filter((l) => !l.trim().startsWith('/*') && !l.trim().startsWith('*') && !l.trim().endsWith('*/'));
+      totalBespokeLines += codeLines.length;
+      fileStats.push({ path: relPath, count: codeLines.length });
+    }
+
+    console.log('\n\x1b[33m┌────────────────────────────────────────────────────────────────────────┐\x1b[0m');
+    console.log('\x1b[33m│ ⚠️  BESPOKE CSS FOOTPRINT AUDIT WARNING                                │\x1b[0m');
+    console.log('\x1b[33m├────────────────────────────────────────────────────────────────────────┤\x1b[0m');
+    console.log(`\x1b[33m│ Total Bespoke CSS Footprint: ${String(totalBespokeLines).padEnd(5)} code lines                          │\x1b[0m`);
+    console.log('\x1b[33m│                                                                        │\x1b[0m');
+    for (const stat of fileStats) {
+      const lineStr = `${stat.count} lines`.padStart(10);
+      const pathStr = stat.path.padEnd(50);
+      console.log(`\x1b[33m│   - ${pathStr} : ${lineStr} │\x1b[0m`);
+    }
+    console.log('\x1b[33m│                                                                        │\x1b[0m');
+    console.log('\x1b[33m│ WARNING: Review custom/bespoke CSS rules against component-owned      │\x1b[0m');
+    console.log('\x1b[33m│ concerns. Standardize layout styles inside HTML templates and React    │\x1b[0m');
+    console.log('\x1b[33m│ components using DaisyUI/Tailwind rather than adding custom CSS files. │\x1b[0m');
+    console.log('\x1b[33m└────────────────────────────────────────────────────────────────────────┘\x1b[0m\n');
+
     // ─── Finish QC Execution ─────────────────────────────────────────────────────
     console.log('\n=======================================');
     if (exitCode === 0) {
-      console.log('\x1b[32m[PASS]\x1b[0m All 13 repository hygiene constraints passed successfully!');
+      console.log('\x1b[32m[PASS]\x1b[0m All 14 repository hygiene constraints passed successfully!');
     } else {
       console.error(`\x1b[31m[FAIL]\x1b[0m Repository hygiene check failed with ${failures.length} violation(s).`);
     }

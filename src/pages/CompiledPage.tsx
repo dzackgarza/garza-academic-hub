@@ -1,5 +1,4 @@
 import { useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
 import { useComponentMount } from '@/components/ComponentMount';
 import '@/styles/academic-content.css';
 
@@ -58,8 +57,19 @@ export const NotFound = () => (
   </main>
 );
 
+const getCleanPathname = () => {
+  let path = window.location.pathname;
+  if (path.startsWith('/website')) {
+    path = path.slice('/website'.length);
+  }
+  if (path === '') {
+    path = '/';
+  }
+  return path;
+};
+
 const CompiledPage = () => {
-  const { pathname } = useLocation();
+  const pathname = getCleanPathname();
   const route = siteManifest.routes.find((entry) => entry.path === pathname);
   const moduleKey = route ? `../../${route.output}` : null;
   const html = moduleKey ? htmlModules[moduleKey] : null;
