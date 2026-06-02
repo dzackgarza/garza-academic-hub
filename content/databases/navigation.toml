@@ -2,17 +2,25 @@
 # Order determines display order in the navbar.
 
 [[items]]
+label = "CV"
+path = "/cv"
+
+[[items]]
+label = "Papers"
+path = "/papers"
+
+[[items]]
+label = "Notes"
+path = "/notes"
+
+[[items]]
 label = "Teaching"
 path = "/teaching"
 
 [[items]]
-label = "Activities"
-path = "/activities"
-
-[[items]]
-label = "Media"
-path = "/media"
-
-[[items]]
 label = "Blog"
 path = "/blog"
+
+[[items]]
+label = "About"
+path = "/about"

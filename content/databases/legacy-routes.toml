@@ -86,7 +86,7 @@ new_route = "/activities"
 
 [[mapped]]
 legacy_source = "_pages/gallery.md"
-new_route = "/media"
+new_route = "/about"
 
 
 [[mapped]]
