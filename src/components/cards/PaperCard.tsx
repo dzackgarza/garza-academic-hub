@@ -9,21 +9,19 @@ export interface PaperCardProps {
 }
 
 const PaperCard = ({ title, description, image, tags, links }: PaperCardProps) => (
-  <div className="card bg-base-100 image-full shadow-sm not-prose">
+  <div className="card bg-base-100 shadow-sm">
     <figure>
       <img src={image} alt={title} loading="lazy" />
     </figure>
     <div className="card-body">
       <h2 className="card-title">{title}</h2>
       <p>{description}</p>
-
-      {tags.map((tag) => (
-        <span key={tag} className="badge badge-sm">
-          #{tag}
-        </span>
-      ))}
-
       <div className="card-actions justify-end">
+        {tags.map((tag) => (
+          <span key={tag} className="badge badge-outline">
+            {tag}
+          </span>
+        ))}
         {links.map((link) => (
           <a
             key={link.label}
