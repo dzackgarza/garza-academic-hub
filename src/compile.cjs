@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const { spawnSync } = require('child_process');
+const { spawn } = require('child_process');
 const { z } = require('zod');
 const TOML = require('smol-toml');
 
@@ -62,23 +62,38 @@ function validateMetadata(schema, filePath, metadata) {
   return parsed.data;
 }
 
-function runPandoc(filePath, args, input, options = {}) {
-  const pandocProcess = spawnSync('pandoc', args, {
-    input: Buffer.from(input, 'utf8'),
-    env: { ...process.env, ...(options.env ?? {}) },
+// ASYNC PANDOC SPAWNER
+function runPandocAsync(filePath, args, input, options = {}) {
+  return new Promise((resolve, reject) => {
+    const processEnv = { ...process.env, ...(options.env ?? {}) };
+    const child = spawn('pandoc', args, { env: processEnv });
+
+    let stdout = '';
+    let stderr = '';
+
+    child.stdout.on('data', (data) => { stdout += data; });
+    child.stderr.on('data', (data) => { stderr += data; });
+
+    child.on('close', (code) => {
+      if (code !== 0) {
+        reject(new Error(`${toRepoPath(filePath)}: Pandoc compilation failed\n${stderr}`));
+      } else {
+        resolve(stdout);
+      }
+    });
+
+    child.on('error', (err) => {
+      reject(new Error(`${toRepoPath(filePath)}: Failed to start Pandoc process: ${err.message}`));
+    });
+
+    child.stdin.write(input, 'utf8');
+    child.stdin.end();
   });
-
-  if (pandocProcess.status !== 0) {
-    throw new Error(
-      `${toRepoPath(filePath)}: Pandoc compilation failed\n${pandocProcess.stderr.toString()}`,
-    );
-  }
-
-  return pandocProcess.stdout.toString('utf8');
 }
 
-function readPandocDocument(filePath, rawContent) {
-  return JSON.parse(runPandoc(filePath, ['--from=markdown', '--to=json'], rawContent));
+async function readPandocDocumentAsync(filePath, rawContent) {
+  const json = await runPandocAsync(filePath, ['--from=markdown', '--to=json'], rawContent);
+  return JSON.parse(json);
 }
 
 function stringifyInlines(inlines) {
@@ -167,11 +182,6 @@ function metadataFromPandocDocument(filePath, document, required) {
   return metadata;
 }
 
-function firstHeadingFromPandocDocument(document) {
-  const heading = document.blocks.find((block) => block.t === 'Header');
-  return heading ? stringifyInlines(heading.c[2]) : undefined;
-}
-
 function yamlScalar(value) {
   return JSON.stringify(value ?? '');
 }
@@ -232,7 +242,7 @@ function writeDatabaseData() {
   }
 }
 
-function writePostsData() {
+function writePostsData(postsMetadata) {
   fs.writeFileSync(
     path.join(dataDir, 'posts.json'),
     JSON.stringify(postsMetadata, null, 2),
@@ -243,9 +253,6 @@ function writePostsData() {
 const manifest = { routes: [] };
 
 function assertNoComponentPlaceholders(filePath, html) {
-  // Check for unfiltered .component divs that the Pandoc filter missed.
-  // Filtered components are replaced with data-component placeholders for
-  // React to mount into — those are intentional.
   if (/<div[^>]*\bclass="[^"]*\bcomponent\b[^"]*"/.test(html)) {
     throw new Error(
       `${toRepoPath(filePath)}: component slot survived Pandoc filter rendering`,
@@ -286,8 +293,8 @@ function defaultsPathFor(filePath, template, templates) {
   return path.join(defaultsDir, defaultsFile);
 }
 
-function compileWithDefaults(filePath, template, templates, rawContent) {
-  return runPandoc(
+function compileWithDefaultsAsync(filePath, template, templates, rawContent) {
+  return runPandocAsync(
     filePath,
     [`--defaults=${defaultsPathFor(filePath, template, templates)}`],
     rawContent,
@@ -348,7 +355,7 @@ function validateComponentDeclarations(filePath, document) {
   walkPandocBlocks(document.blocks, (block) => validateComponentBlock(filePath, block));
 }
 
-function validateCategoryTagOverlap() {
+function validateCategoryTagOverlap(postsMetadata) {
   const categoryNames = new Set();
   const tags = new Set();
 
@@ -405,7 +412,7 @@ function generateSitemap() {
   );
 }
 
-function previewContent(fileArg) {
+async function previewContent(fileArg) {
   if (!fileArg) {
     throw new Error('preview requires a content file');
   }
@@ -414,57 +421,45 @@ function previewContent(fileArg) {
   writeDatabaseData();
   writeSiteMetadata();
   if (filePath.startsWith(blogPostsDir)) {
-    process.stdout.write(compileWithDefaults(filePath, 'post', postTemplates, rawContent));
+    const html = await runPandocAsync(filePath, [`--defaults=${defaultsPathFor(filePath, 'post', postTemplates)}`], rawContent);
+    process.stdout.write(html);
     return;
   }
-  const document = readPandocDocument(filePath, rawContent);
+  const document = await readPandocDocumentAsync(filePath, rawContent);
   const metadata = validateMetadata(
     pageMetadataSchema,
     filePath,
     metadataFromPandocDocument(filePath, document, true),
   );
-  process.stdout.write(
-    compileWithDefaults(filePath, metadata.template ?? 'page', pageTemplates, rawContent),
+  const html = await runPandocAsync(
+    filePath,
+    [`--defaults=${defaultsPathFor(filePath, metadata.template ?? 'page', pageTemplates)}`],
+    rawContent,
   );
+  process.stdout.write(html);
 }
-
-if (process.argv[2] === '--preview') {
-  try {
-    previewContent(process.argv[3]);
-  } catch (err) {
-    console.error(`Error: ${err.message}`);
-    process.exit(1);
-  }
-  process.exit(0);
-}
-
-const blogFiles = fs.readdirSync(blogPostsDir).filter((file) => file.endsWith('.md'));
-const postsMetadata = [];
-const pageFiles = fs.readdirSync(staticPagesDir).filter((file) => file.endsWith('.md'));
 
 function formatDate(dateStr) {
   if (!dateStr) return '';
   const cleaned = dateStr.trim().split(/\s+/)[0];
   const date = new Date(cleaned);
   if (isNaN(date.getTime())) return dateStr;
-  
+
   const options = { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' };
   return date.toLocaleDateString('en-US', options);
 }
 
-function prepareBlogEntry(file) {
+async function prepareBlogEntry(file, postsMetadata) {
   const slug = path.basename(file, '.md');
   const filePath = path.join(blogPostsDir, file);
   const rawContent = fs.readFileSync(filePath, 'utf8');
-  const document = readPandocDocument(filePath, rawContent);
+  const document = await readPandocDocumentAsync(filePath, rawContent);
   const baseMetadata = metadataFromPandocDocument(filePath, document, true);
 
-  // Dynamic reading time (200 words per minute)
   if (baseMetadata.readMinutes === undefined || baseMetadata.readMinutes === null) {
     const wordCount = rawContent.split(/\s+/).filter(Boolean).length;
     baseMetadata.readMinutes = Math.max(1, Math.round(wordCount / 200));
   }
-
 
   const metadata = validateMetadata(
     blogMetadataSchema,
@@ -485,11 +480,11 @@ function prepareBlogEntry(file) {
   return { slug, filePath, rawContent, output, template, entry, metadata };
 }
 
-function preparePageEntry(file) {
+async function preparePageEntry(file) {
   const slug = path.basename(file, '.md');
   const filePath = path.join(staticPagesDir, file);
   const rawContent = fs.readFileSync(filePath, 'utf8');
-  const document = readPandocDocument(filePath, rawContent);
+  const document = await readPandocDocumentAsync(filePath, rawContent);
   const metadata = validateMetadata(
     pageMetadataSchema,
     filePath,
@@ -508,92 +503,113 @@ function failWithPath(err) {
   process.exit(1);
 }
 
-let blogEntries;
-let pageEntries;
-try {
-  blogEntries = blogFiles.map(prepareBlogEntry);
-  pageEntries = pageFiles.map(preparePageEntry);
-  validateCategoryTagOverlap();
-} catch (err) {
-  failWithPath(err);
-}
+// MAIN CONCURRENT RUNNER
+async function main() {
+  if (process.argv[2] === '--preview') {
+    try {
+      await previewContent(process.argv[3]);
+    } catch (err) {
+      console.error(`Error: ${err.message}`);
+      process.exit(1);
+    }
+    process.exit(0);
+  }
 
-// Ensure compiled target directories exist
-if (!fs.existsSync(compiledBlogDir)) {
-  fs.mkdirSync(compiledBlogDir, { recursive: true });
-}
-if (!fs.existsSync(compiledPagesDir)) {
-  fs.mkdirSync(compiledPagesDir, { recursive: true });
-}
-fs.mkdirSync(dataDir, { recursive: true });
-writeDatabaseData();
-writeSiteMetadata();
+  const blogFiles = fs.readdirSync(blogPostsDir).filter((file) => file.endsWith('.md') && !file.startsWith('_'));
+  const postsMetadata = [];
+  const pageFiles = fs.readdirSync(staticPagesDir).filter((file) => file.endsWith('.md') && !file.startsWith('_'));
 
-// 1. Compile Blog Posts
-console.log('Compiling blog posts...');
-for (const file of blogFiles) {
-  const blogEntry = blogEntries.find((entry) => entry.slug === path.basename(file, '.md'));
-
+  let blogEntries;
+  let pageEntries;
   try {
-    console.log(`- Compiling blog post ${blogEntry.slug} using pandoc...`);
-    const formattedDate = formatDate(blogEntry.metadata.date);
-    const formattedUpdatedDate = blogEntry.metadata.updatedDate ? formatDate(blogEntry.metadata.updatedDate) : '';
-    const html = runPandoc(
-      blogEntry.filePath,
-      [
-        `--defaults=${defaultsPathFor(blogEntry.filePath, blogEntry.template, postTemplates)}`,
-        `--toc`,
-        `--metadata=pg_slug:${blogEntry.slug}`,
-        `--metadata=pg_title:${blogEntry.entry.title.replace(/"/g, '\\"')}`,
-        `--metadata=formattedDate:${formattedDate}`,
-        `--metadata=formattedUpdatedDate:${formattedUpdatedDate}`,
-      ],
-      blogEntry.rawContent,
-      { env: { PANDOC_SITE_DATA_DIR: dataDir, BASE_URL: process.env.BASE_URL ?? '' } },
-    );
-    fs.writeFileSync(blogEntry.output, html, 'utf8');
+    // Concurrent parsing of metadata
+    blogEntries = await Promise.all(blogFiles.map((file) => prepareBlogEntry(file, postsMetadata)));
+    pageEntries = await Promise.all(pageFiles.map(preparePageEntry));
+    validateCategoryTagOverlap(postsMetadata);
   } catch (err) {
     failWithPath(err);
   }
-}
 
-postsMetadata.sort((a, b) => new Date(b.date) - new Date(a.date));
-fs.writeFileSync(
-  path.join(compiledBlogDir, 'posts.json'),
-  JSON.stringify(postsMetadata, null, 2),
-  'utf8',
-);
-console.log(
-  `Successfully compiled ${postsMetadata.length} blog posts to ${compiledBlogDir}/!\n`,
-);
-
-writePostsData();
-
-// 2. Compile Static Pages (with component Lua filter)
-console.log('Compiling static pages...');
-for (const file of pageFiles) {
-  const pageEntry = pageEntries.find((entry) => entry.slug === path.basename(file, '.md'));
-
-  try {
-    console.log(`- Compiling static page ${pageEntry.slug} using pandoc...`);
-    const html = compileWithDefaults(
-      pageEntry.filePath,
-      pageEntry.template,
-      pageTemplates,
-      pageEntry.rawContent,
-    );
-    assertNoComponentPlaceholders(pageEntry.filePath, html);
-    fs.writeFileSync(pageEntry.output, html, 'utf8');
-  } catch (err) {
-    failWithPath(err);
+  if (!fs.existsSync(compiledBlogDir)) {
+    fs.mkdirSync(compiledBlogDir, { recursive: true });
   }
+  if (!fs.existsSync(compiledPagesDir)) {
+    fs.mkdirSync(compiledPagesDir, { recursive: true });
+  }
+  fs.mkdirSync(dataDir, { recursive: true });
+  writeDatabaseData();
+  writeSiteMetadata();
+
+  // Concurrent compilation of blog posts
+  console.log('Compiling blog posts concurrently...');
+  const blogCompilations = blogFiles.map(async (file) => {
+    const blogEntry = blogEntries.find((entry) => entry.slug === path.basename(file, '.md'));
+    try {
+      console.log(`- Compiling blog post ${blogEntry.slug} using pandoc...`);
+      const formattedDate = formatDate(blogEntry.metadata.date);
+      const formattedUpdatedDate = blogEntry.metadata.updatedDate ? formatDate(blogEntry.metadata.updatedDate) : '';
+      const html = await runPandocAsync(
+        blogEntry.filePath,
+        [
+          `--defaults=${defaultsPathFor(blogEntry.filePath, blogEntry.template, postTemplates)}`,
+          `--toc`,
+          `--metadata=pg_slug:${blogEntry.slug}`,
+          `--metadata=pg_title:${blogEntry.entry.title.replace(/"/g, '\\"')}`,
+          `--metadata=formattedDate:${formattedDate}`,
+          `--metadata=formattedUpdatedDate:${formattedUpdatedDate}`,
+        ],
+        blogEntry.rawContent,
+        { env: { PANDOC_SITE_DATA_DIR: dataDir, BASE_URL: process.env.BASE_URL ?? '' } },
+      );
+      fs.writeFileSync(blogEntry.output, html, 'utf8');
+    } catch (err) {
+      failWithPath(err);
+    }
+  });
+
+  await Promise.all(blogCompilations);
+
+  postsMetadata.sort((a, b) => new Date(b.date) - new Date(a.date));
+  fs.writeFileSync(
+    path.join(compiledBlogDir, 'posts.json'),
+    JSON.stringify(postsMetadata, null, 2),
+    'utf8',
+  );
+  console.log(
+    `Successfully compiled ${postsMetadata.length} blog posts to ${compiledBlogDir}/!\n`,
+  );
+
+  writePostsData(postsMetadata);
+
+  // Concurrent compilation of static pages
+  console.log('Compiling static pages concurrently...');
+  const pageCompilations = pageFiles.map(async (file) => {
+    const pageEntry = pageEntries.find((entry) => entry.slug === path.basename(file, '.md'));
+    try {
+      console.log(`- Compiling static page ${pageEntry.slug} using pandoc...`);
+      const html = await compileWithDefaultsAsync(
+        pageEntry.filePath,
+        pageEntry.template,
+        pageTemplates,
+        pageEntry.rawContent,
+      );
+      assertNoComponentPlaceholders(pageEntry.filePath, html);
+      fs.writeFileSync(pageEntry.output, html, 'utf8');
+    } catch (err) {
+      failWithPath(err);
+    }
+  });
+
+  await Promise.all(pageCompilations);
+
+  console.log(
+    `Successfully compiled ${pageFiles.length} static pages to ${compiledPagesDir}/!`,
+  );
+
+  manifest.routes.sort((a, b) => a.path.localeCompare(b.path));
+  fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2), 'utf8');
+  generateSitemap();
+  console.log(`Wrote site manifest to ${manifestPath}`);
 }
 
-console.log(
-  `Successfully compiled ${pageFiles.length} static pages to ${compiledPagesDir}/!`,
-);
-
-manifest.routes.sort((a, b) => a.path.localeCompare(b.path));
-fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2), 'utf8');
-generateSitemap();
-console.log(`Wrote site manifest to ${manifestPath}`);
+main().catch(failWithPath);
