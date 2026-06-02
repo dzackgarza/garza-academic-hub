@@ -1,6 +1,5 @@
 import { useEffect } from 'react';
 import { useComponentMount } from '@/components/ComponentMount';
-import '@/styles/academic-content.css';
 
 import manifest from '../../.generated/site-manifest.json?raw';
 
