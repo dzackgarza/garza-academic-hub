@@ -1,34 +1,25 @@
 
 ---
-geometry: margin=1in
-
 title: "Math 1113: Precalculus"
 author: D. Zack Garza
-date: "Fall 2020"
-
+date: "Spring 2023"
 email: "zack@uga.edu"
-web: "dzackgarza.com/courses/2020/1113/"
-officehours: "TBA"
-office: " 427H Boyd"
-classroom: "29598"
-classhours: "Tu/Th 08:00 AM -- 09:15 AM, Boyd 304"
-
+web: "/website/courses/2023/Fall/1113/"
 fontfamily: mathpazo
 fontsize: 11pt
+geometry: margin=1in
 ---
 
 
 # Intro and Basic Logistics
 
-
-Welcome to the Fall 2020 section of Math 1113, *Precalculus*. 
+Welcome to Math 1113, *Precalculus*. 
 The course is designed to offer a broad introduction to the topics necessary to succeed in calculus. 
 The central theme in this course the idea of a *function*, and how we can reason about the most common ones.
 
 :::{.warning title="Please read this document carefully."}
 There is a great deal of uncertainty due to Coronavirus, and both course and university policies are subject to change throughout the semester. 
 We may have to shift the entire course to an online format on short notice.
-
 **This syllabus is a general plan for the course; deviations may be necessary as the semester progresses.
 If this is the case, any changes will be announced to the class.**
 :::
@@ -36,44 +27,25 @@ If this is the case, any changes will be announced to the class.**
 ## About Me and Contact
 
 - My pronouns: He/Him/His
+
 - Email/Contact Etiquette:
   - In emails, please take advantage of this opportunity to practice professional etiquette.
-    If you have not emailed in a professional context before, please research this very important skill!
-    I personally find the advice here quite complete (and a fun read): 
+    If you have not emailed in a professional context before, I find the advice here quite complete (and a fun read): 
 
     [How to Email Your Professors](https://medium.com/@lportwoodstacer/how-to-email-your-professor-without-being-annoying-af-cf64ae0e4087)
 
+  - I am a graduate student instructor, so I do not have the title of "Doctor" or "Professor".
+    Please feel free to just address me as "Zack", although if you are more comfortable with "Professor Garza", that is fine despite being incorrect.
 
-  - I am a graduate student instructor, so I do not have the title of "Dr.". 
-    I am perfectly content to be addressed as "Professor Garza" or "Zack" (whatever you feel more comfortable with).
+- **Communication**: announcements will frequently be sent out through ELC. 
+  These should forward to your UGA email, be sure to check it frequently!
 
-- Asynchronous Contact:
-  - We will collectively organize some kind of group chat that everyone is willing to use regularly.
-    
-    - Examples: GroupMe, Facebook Messenger, Discord, Whatsapp, etc.
-  - If anyone sets one up, let me know so we can make sure that *everyone* in the class is included! You can choose whether you'd like me to join or not.
-
-
-## Website
-
-- The website for this section can be found at
-  
-  <https://dzackgarza.com/courses/2020/1113/>.
-
-- The department maintains a special web page for this course on the departmental website. 
-  - At this time it is out of date, and the information is not consistent with the practices for this semester.
-  - Info in this document supersedes anything on the departmental website.
-
+- **Class calendar**: see ELC.
 
 ## Office Hours
 
-- Math 1113 collective office hours: TBD
-  - These will be Zoom sessions where other PreCalculus instructors will be available to help.
-  - You can attend any and stay however long you'd like.
-- My personal office hours: TBD
-  - To be held via Zoom.
+- My personal office hours: TBD.
 - Meetings can also be arranged by appointment. 
-  - Can be held via Zoom or in-person outside.
   - Email to arrange specific times, at least 48 hours in advance.
   - Include several potential days/times when you are available.
 
@@ -81,37 +53,15 @@ If this is the case, any changes will be announced to the class.**
 The format for this course will be a *flipped* and we will use a *hybrid online and face-to-face* model for meeting.
 
 - **Flipped**: 
-  This means that you will be able to watch recorded lectures for this class on your own time, which includes an optional worksheet. These include the easier/more mechanical topics so we can focus on difficult concepts in class.
+This means that you will be able to watch recorded lectures for this class on your own time, which includes an optional worksheet. These include the easier/more mechanical topics so we can focus on difficult concepts in class.
 
   The time we spend meeting will primarily be short reviews of lecture material and problem sessions where we will work and discuss specific problems together.
 
-- **Hybrid Online and Face-to-Face**:
-  This means that there will be at in-person classes held at least once per week during the scheduled class time, and the remainder will be held during synchronous online meetings.
-
-  Around half of the class will physically attend each on-campus session, which will be recorded and simulcast on Zoom to the remaining students.
-
-
 ### Classroom Experience
 
-- The class will be divided into two halves, each half meeting physically once per week.
-
-- Physical Sessions:
-  - The classroom sessions will primarily be question and answer sessions. 
-  - There may be additional examples discussed if time allows.
-  - These sessions are not mandatory, 
-    - Note: if you have tested positive for Coronavirus and/or are under personal quarantine, please do **not** attend any physical sessions.
-    - Please email me ASAP if this happens so we can work together to find alternative options for you. 
-
-- We may have to convert to a fully online experience on short notice. 
-  - This may occur due to local conditions changing or because the instructor has to engage in a personal quarantine.
-  - Please actively monitor your email and ELC as changes may occur with little warning.
-
-- After the Thanksgiving break all meetings will be moved online. 
-
-- There is a strong chance that we will change how we conduct our assessments (exams, quizzes, etc).
-  - We may have to switch away from the group projects and have you take part in more traditional testing. 
-  - **Note**: If this happens *there will be additional charges* associated with remote proctoring.
-    We hope to avoid this, but it is a possibility.
+- General classes:
+  - The classroom sessions involve a short lecture followed by group work.
+  - I do not take attendance, but you must be in class to receive credit for various homework assignments.
 
 # Classwork Logistics
 
@@ -144,7 +94,7 @@ There are two types of homework: **ALEKS** and **Worksheets**.
 
   - (When you click through the first time, your account on ALEKS will be initiated.)
 
-:::{.warning title="Please pay close attention to the due dates posted on ALEKS."}
+:::{.warning title="Please pay close attention to the due dates posted on ALEKS"}
 If you have an existing ALEKS account, do not use it:
 
 - Make sure to create your account by following the link on ELC. 
@@ -158,61 +108,42 @@ Regarding other technical issues:
 
 ### Worksheets
 
-There are (usually) two graded worksheets per section:
+There are two graded worksheets per section:
 
 - **Pre-class Assignments**:
-  - These cover basic skills to test your knowledge of the material in the video.
+  - These test your understanding of the preclass videos. 
   - Complete and turn these in *before* you come to class.
-  - Graded for accuracy.
+  - Graded for accuracy and **mathematical writing style**.
+  - Includes a lot of feedback: very important to read and act upon!
+  - Graded more strictly, but you're allowed to rework and resubmit to try to reclaim points.
 
 - **"In-class" Worksheets**:
   - You can start these as soon as you complete the pre-class assignment.
   - Begin before class, and bring your questions.
   - Due end-of-day, graded for attempting (i.e. they do not have to be complete!)
 
-#### Gradescope
-
-All worksheets are submitted through [gradescope.com](https://www.gradescope.com/)
-
-- The entry code is **9DB4VY**.
-
-- For each section, you should complete and submit the worksheets as images or PDF files.
-
-- Options for completing worksheets:
-  - Annotate a PDF on your tablet/phone.
-  - Print, fill out by hand, and scan or take a picture.
 
 ## Quizzes and Exams
 
 There are two types of quizzes: **take-homes** and **basic skills tests**.
 
-> Note: all quizzes should be taken and completed alone.
-
-- There will be **take-home quizzes** (approximately weekly on Fridays).
+- There will be **in-class or take-home quizzes** approximately weekly on Fridays.
   - Generally announced beforehand (i.e. not a "pop quiz")
-  - There may be other, unannounced quizzes throughout the semester.
 
-- There will be **basic skills tests** (weekly). 
+- There will be **online basic skills tests** (weekly).
  - Taken at home with a locked down browser, using the ALEKS system
-
-- Usual midterms and finals are replaced with **three projects**.
-  - The projects will be done in pre-assigned groups and submitted via Gradescope.
-  - See the calendar for due dates.
-
 
 ## Grading
 
 Final grades will be calculated using the following distribution:
 
 -----   --------------------------------
-  35%   3 Projects (equally weighted)
-  15%   Final Project
-  10%   Homework (ALEKS)
-  10%   Basic skills tests (ALEKS)
-  10%   Pre-Class Worksheets
-  10%   At home quizzes
+  35%   3 Midterms (equally weighted)
+  25%   Final Exam 
+  20%   Pre-Class Worksheets and ALEKS Completion
+  10%   In-Class Quizzes 
   5%    In-Class Worksheets
-  5%    Participation
+  5%    Basic Skills Tests (ALEKS) 
 -----   --------------------------------
 
 And final letter grades are assigned as follows: 
@@ -337,67 +268,5 @@ Outreach:
   <https://uga-advocate.symplicity.com/care_report/index.php/pid837919?>.
 
 
-\newpage
-
-# Calendar
-
-:::{.warning title="All dates are currently tentative."}
-Due to Coronavirus, everything is subject to change on short notice!
-:::
-
-**Projects:**
-
-- Project 1: Due **September 28th**.
-- Project 2: Due **October 22nd**.
-- Project 3: Due **December 8th**.
-- Final Project: Due **December 17th**.
-
-\begin{center}
-\begin{calendar}{08/17/2020}{17} 
-\setlength{\calboxdepth}{.1in}
-\renewcommand{\calprintclass}{}
-\TRClass
-% schedule
-
-%\caltext{8/20/2020}{Syllabus}
-\caltexton{1}{}
-\caltextnext{Syllabus, \S 1.1}
-\caltextnext{\S 1.3}
-\caltextnext{\S 1.4}
-\caltextnext{\S 1.5}
-\caltextnext{\S 1.6}
-\caltextnext{\S 1.7}
-\caltextnext{$\cdots$}
-\caltextnext{\S 1.8}
-\caltextnext{$\cdots$}
-\caltextnext{\S 2.1}
-\caltextnext{$\cdots$}
-\caltextnext{\S 3.1}
-\caltextnext{\S 3.2}
-\caltextnext{\S 3.3}
-\caltextnext{\S 3.4}
-\caltextnext{\S 3.5}
-\caltextnext{$\cdots$}
-\caltextnext{\S 3.6}
-\caltextnext{\S 4.1}
-\caltextnext{\S 4.2}
-\caltextnext{$\cdots$}
-% November
-\caltextnext{\S 4.3}
-\caltextnext{$\cdots$}
-\caltextnext{\S 4.4}
-\caltextnext{\S 4.5}
-\caltextnext{\S 4.7}
-\caltextnext{$\cdots$}
-\caltextnext{\S 5.1}
-\caltextnext{Holiday}
-
-% December
-\caltextnext{$\cdots$}
-\caltextnext{\S 5.2}
-\caltextnext{$\cdots$}
-
-\end{calendar}
-\end{center}
 
 

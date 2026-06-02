@@ -26,8 +26,8 @@ implement, or just import them into your favorite PDF annotation software and pr
 using a stylus.
 
 If you just want to take a direct look,
-[here is a sample PDF](https://dzackgarza.com/assets/pdfs/handwriting.pdf) and
-[here is raw tex code](https://dzackgarza.com/assets/pdfs/handwriting.tex).
+[here is a sample PDF](/website/assets/pdfs/handwriting.pdf) and
+[here is raw tex code](/website/assets/pdfs/handwriting.tex).
 
 The code is fairly simple:
 

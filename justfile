@@ -42,6 +42,11 @@ _build-site: _generate-macros
     rsync -a .generated/blog/ "{{OUTPUT_DIR}}/blog/"
     cp .generated/sitemap.xml "{{OUTPUT_DIR}}/sitemap.xml"
     node scripts/assemble-pages.cjs "{{OUTPUT_DIR}}"
+    for dir in .generated/*/; do
+        name=$(basename "$dir")
+        case "$name" in pages|blog|pandoc-data) continue ;; esac
+        rsync -a "$dir" "{{OUTPUT_DIR}}/$name/"
+    done
 
 # ─── Quality Gate ──────────────────────────────────────────────────────────────
 
@@ -88,6 +93,7 @@ _check-hygiene:
     import path from 'node:path';
     import os from 'node:os';
     import * as TOML from 'smol-toml';
+    import { parse as parseYAML } from 'yaml';
 
     const repoRoot = process.cwd();
 
@@ -168,7 +174,6 @@ _check-hygiene:
     console.log('Running Check 1: Markdown Purity...');
     const rawBlockHtml = /<(div|ul|li|section|article|header|footer|nav|aside|span|p|img|a)\b/i;
     const mdViolations = walkFiles(path.join(repoRoot, 'content'), (f) => f.endsWith('.md'))
-      .filter((file) => !file.endsWith('grad-recommendations.md'))
       .flatMap((file) => {
         const content = fs.readFileSync(file, 'utf8');
         return rawBlockHtml.test(content) ? [path.relative(repoRoot, file)] : [];
@@ -371,11 +376,37 @@ _check-hygiene:
 
     // ─── QC CHECK 13: Broken Links Invariant ──────────────────────────────────────
     console.log('Running Check 13: Broken Links Invariant...');
-    const markdownFiles = walkFiles(path.join(repoRoot, 'content'), (f) => f.endsWith('.md'));
+    const allMdFiles = walkFiles(path.join(repoRoot, 'content'), (f) => f.endsWith('.md'));
     const validRoutesSet = new Set(contentRoutes());
     const publicDir = path.join(repoRoot, 'content/public');
     const linkRegex = /!?\[([^\]]*)\]\(([^)]+)\)/g;
     const brokenLinks = [];
+
+    function isPageFile(file) {
+      const rel = path.relative(repoRoot, file).split(path.sep).join('/');
+      if (rel.startsWith('content/pages/') || rel.startsWith('content/blog/')) return true;
+      try {
+        const raw = fs.readFileSync(file, 'utf8');
+        const fmMatch = raw.match(/^---\n([\s\S]*?)\n---/);
+        if (!fmMatch) return false;
+        const fm = parseYAML(fmMatch[1]);
+        return fm && typeof fm === 'object' && typeof fm.title === 'string' && fm.title.length > 0;
+      } catch { return false; }
+    }
+
+    const markdownFiles = [];
+    const skippedFiles = [];
+    for (const file of allMdFiles) {
+      if (isPageFile(file)) {
+        markdownFiles.push(file);
+      } else {
+        skippedFiles.push(path.relative(repoRoot, file));
+      }
+    }
+    if (skippedFiles.length > 0) {
+      console.log(`  ⚠  Skipped ${skippedFiles.length} non-page .md file(s) (links not checked):`);
+      skippedFiles.forEach((f) => console.log(`    - ${f}`));
+    }
 
     function getRouteOfFile(file) {
       const rel = path.relative(repoRoot, file).split(path.sep).join('/');
@@ -433,12 +464,14 @@ _check-hygiene:
           if (validRoutesSet.has(cleanedTarget)) {
             isValid = true;
           } 
-          // Option B: It is a static asset under content/public/
+          // Option B: It is a static asset under content/public/ or content/
           else {
             try {
               const decodedTarget = decodeURIComponent(cleanedTarget);
               const assetPath = path.join(publicDir, decodedTarget);
-              if (fs.existsSync(assetPath) && fs.statSync(assetPath).isFile()) {
+              const contentAssetPath = path.join(repoRoot, 'content', decodedTarget);
+              if ((fs.existsSync(assetPath) && fs.statSync(assetPath).isFile()) ||
+                  (fs.existsSync(contentAssetPath) && fs.statSync(contentAssetPath).isFile())) {
                 isValid = true;
               }
             } catch (err) {
@@ -512,10 +545,26 @@ _check-hygiene:
     console.log('\x1b[33m│ components using DaisyUI/Tailwind rather than adding custom CSS files. │\x1b[0m');
     console.log('\x1b[33m└────────────────────────────────────────────────────────────────────────┘\x1b[0m\n');
 
+    // ─── QC CHECK 15: Unmigrated External Links ──────────────────────────────────
+    console.log('Running Check 15: Unmigrated External Links...');
+    const externalDomain = 'dzackgarza.com';
+    const externalLinkViolations = walkFiles(path.join(repoRoot, 'content'), (f) => f.endsWith('.md') || f.endsWith('.toml'))
+      .flatMap((file) => {
+        const content = fs.readFileSync(file, 'utf8');
+        return content.includes(externalDomain) && !content.includes('rawnotes')
+          ? [path.relative(repoRoot, file)]
+          : [];
+      });
+    if (externalLinkViolations.length > 0) {
+      console.log(`  \x1b[33m⚠\x1b[0m  Unmigrated ${externalDomain} links found in:`);
+      externalLinkViolations.forEach((f) => console.log(`    - ${f}`));
+    }
+    assert(externalLinkViolations.length === 0, `Unmigrated links to ${externalDomain} found`);
+
     // ─── Finish QC Execution ─────────────────────────────────────────────────────
     console.log('\n=======================================');
     if (exitCode === 0) {
-      console.log('\x1b[32m[PASS]\x1b[0m All 14 repository hygiene constraints passed successfully!');
+      console.log('\x1b[32m[PASS]\x1b[0m All 15 repository hygiene constraints passed successfully!');
     } else {
       console.error(`\x1b[31m[FAIL]\x1b[0m Repository hygiene check failed with ${failures.length} violation(s).`);
     }

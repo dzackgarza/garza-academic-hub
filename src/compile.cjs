@@ -19,7 +19,7 @@ const sitemapPath = path.join(__dirname, '../.generated/sitemap.xml');
 const dataDir = path.join(__dirname, '../.generated/pandoc-data');
 const siteMetadataPath = path.join(dataDir, 'site.yaml');
 
-const pageTemplates = new Map([['page', 'page.yaml']]);
+const pageTemplates = new Map([['page', 'page.yaml'], ['course', 'course.yaml']]);
 const postTemplates = new Map([['post', 'post.yaml']]);
 
 const routeSchema = z
@@ -309,6 +309,9 @@ const componentTypes = new Set([
   'blog-listing',
   'media-gallery',
   'timeline',
+  'collapse',
+  'teaching-timeline',
+  'tweet',
 ]);
 
 function attrsToObject(attrs) {
@@ -615,6 +618,72 @@ async function main() {
   console.log(
     `Successfully compiled ${pageFiles.length} static pages to ${compiledPagesDir}/!`,
   );
+
+  // Compile any other markdown files under content/ (e.g. courses/)
+  const walkDir = (dir) => {
+    let results = [];
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory() && entry.name !== 'pages' && entry.name !== 'blog' && entry.name !== 'databases' && entry.name !== 'defaults' && entry.name !== 'filters' && entry.name !== 'public' && entry.name !== 'templates' && !entry.name.startsWith('.')) {
+        results = results.concat(walkDir(full));
+      } else if (entry.isFile() && entry.name.endsWith('.md') && !entry.name.startsWith('_')) {
+        results.push(full);
+      }
+    }
+    return results;
+  };
+
+  const contentMdFiles = walkDir(contentDir);
+  const compilableFiles = [];
+  const skippedFiles = [];
+  for (const filePath of contentMdFiles) {
+    const rawContent = fs.readFileSync(filePath, 'utf8');
+    try {
+      const document = await readPandocDocumentAsync(filePath, rawContent);
+      const baseMetadata = metadataFromPandocDocument(filePath, document, false);
+      validateMetadata(pageMetadataSchema, filePath, baseMetadata);
+      compilableFiles.push(filePath);
+    } catch {
+      skippedFiles.push(path.relative(contentDir, filePath));
+    }
+  }
+
+  if (skippedFiles.length > 0) {
+    console.log(`Skipping ${skippedFiles.length} non-page .md file(s) (invalid page metadata):`);
+    skippedFiles.forEach((f) => console.log(`  - ${f}`));
+  }
+
+  if (compilableFiles.length > 0) {
+    console.log('Compiling additional content files concurrently...');
+    const contentCompilations = compilableFiles.map(async (filePath) => {
+      const relPath = path.relative(contentDir, filePath);
+      const outPath = path.join(repoRoot, '.generated', relPath.replace(/\.md$/, '.html'));
+      const outDir = path.dirname(outPath);
+      fs.mkdirSync(outDir, { recursive: true });
+      const rawContent = fs.readFileSync(filePath, 'utf8');
+      const html = await runPandocAsync(
+        filePath,
+        [`--defaults=${defaultsPathFor(filePath, 'course', pageTemplates)}`],
+        rawContent,
+      );
+      fs.writeFileSync(outPath, html, 'utf8');
+
+      // Register as a route for link checking (not an assemble-managed page)
+      const route = '/' + relPath.replace(/\.md$/, '');
+      manifest.routes.push({
+        path: route,
+        source: toRepoPath(filePath),
+        output: toRepoPath(outPath),
+        type: 'static',
+        title: relPath,
+        template: 'course',
+        sitemap: false,
+        islands: [],
+      });
+    });
+    await Promise.all(contentCompilations);
+    console.log(`Successfully compiled ${compilableFiles.length} additional content files!`);
+  }
 
   manifest.routes.sort((a, b) => a.path.localeCompare(b.path));
   fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2), 'utf8');

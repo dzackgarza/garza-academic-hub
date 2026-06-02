@@ -85,7 +85,7 @@ category = "notes"
 description = "Phil Engel, Spring 2023"
 [[items.links]]
 label = "PDF"
-href = "https://dzackgarza.com/rawnotes/Class_Notes/2023/Spring/k3surfaces/k3surfaces.pdf"
+href = "/website/rawnotes/Class_Notes/2023/Spring/k3surfaces/k3surfaces.pdf"
 
 
 [[items]]
@@ -96,11 +96,11 @@ category = "notes"
 description = "Tekin Karadag, Spring 2023"
 [[items.links]]
 label = "PDF"
-href = "https://dzackgarza.com/rawnotes/Class_Notes/2023/Spring/hochschild/hochschild.pdf"
+href = "/website/rawnotes/Class_Notes/2023/Spring/hochschild/hochschild.pdf"
 
 [[items.links]]
 label = "HTML"
-href = "https://dzackgarza.com/rawnotes/Class_Notes/2023/Spring/hochschild/hochschild.html"
+href = "/website/rawnotes/Class_Notes/2023/Spring/hochschild/hochschild.html"
 
 
 [[items]]
@@ -111,11 +111,11 @@ category = "notes"
 description = "Brian Boe, Fall 2022"
 [[items.links]]
 label = "PDF"
-href = "https://dzackgarza.com/rawnotes/Class_Notes/2022/Fall/LieAlgebras/LieAlgebraF22.pdf"
+href = "/website/rawnotes/Class_Notes/2022/Fall/LieAlgebras/LieAlgebraF22.pdf"
 
 [[items.links]]
 label = "HTML"
-href = "https://dzackgarza.com/rawnotes/Class_Notes/2022/Fall/LieAlgebras/LieAlgebraF22.html"
+href = "/website/rawnotes/Class_Notes/2022/Fall/LieAlgebras/LieAlgebraF22.html"
 
 
 [[items]]
@@ -126,11 +126,11 @@ category = "notes"
 description = "Valery Alexeev, Fall 2022"
 [[items.links]]
 label = "PDF"
-href = "https://dzackgarza.com/rawnotes/Class_Notes/2022/Fall/Moduli/Moduli.pdf"
+href = "/website/rawnotes/Class_Notes/2022/Fall/Moduli/Moduli.pdf"
 
 [[items.links]]
 label = "HTML"
-href = "https://dzackgarza.com/rawnotes/Class_Notes/2022/Fall/Moduli/Moduli.html"
+href = "/website/rawnotes/Class_Notes/2022/Fall/Moduli/Moduli.html"
 
 
 [[items]]
@@ -141,11 +141,11 @@ category = "notes"
 description = "Dan Nakano, Spring 2022"
 [[items.links]]
 label = "PDF"
-href = "https://dzackgarza.com/rawnotes/Class_Notes/2022/Spring/CohomologyRepTheory/CohomologyRepTheory.pdf"
+href = "/website/rawnotes/Class_Notes/2022/Spring/CohomologyRepTheory/CohomologyRepTheory.pdf"
 
 [[items.links]]
 label = "HTML"
-href = "https://dzackgarza.com/rawnotes/Class_Notes/2022/Spring/CohomologyRepTheory/CohomologyRepTheory.html"
+href = "/website/rawnotes/Class_Notes/2022/Spring/CohomologyRepTheory/CohomologyRepTheory.html"
 
 
 [[items]]
@@ -156,11 +156,11 @@ category = "notes"
 description = "Daniel Litt, Spring 2022"
 [[items.links]]
 label = "PDF"
-href = "https://dzackgarza.com/rawnotes/Class_Notes/2022/Spring/CommutativeAlgebra/CommutativeAlgebra.pdf"
+href = "/website/rawnotes/Class_Notes/2022/Spring/CommutativeAlgebra/CommutativeAlgebra.pdf"
 
 [[items.links]]
 label = "HTML"
-href = "https://dzackgarza.com/rawnotes/Class_Notes/2022/Spring/CommutativeAlgebra/CommutativeAlgebra.html"
+href = "/website/rawnotes/Class_Notes/2022/Spring/CommutativeAlgebra/CommutativeAlgebra.html"
 
 
 [[items]]
@@ -171,11 +171,11 @@ category = "notes"
 description = "Valery Alexeev, Spring 2022"
 [[items.links]]
 label = "PDF"
-href = "https://dzackgarza.com/rawnotes/Class_Notes/2022/Spring/SheafCohomology/SheafCohomology.pdf"
+href = "/website/rawnotes/Class_Notes/2022/Spring/SheafCohomology/SheafCohomology.pdf"
 
 [[items.links]]
 label = "HTML"
-href = "https://dzackgarza.com/rawnotes/Class_Notes/2022/Spring/SheafCohomology/SheafCohomology.html"
+href = "/website/rawnotes/Class_Notes/2022/Spring/SheafCohomology/SheafCohomology.html"
 
 
 [[items]]
@@ -186,11 +186,11 @@ category = "notes"
 description = "Peter Lambert Colne, Spring 2022"
 [[items.links]]
 label = "PDF"
-href = "https://dzackgarza.com/rawnotes/Class_Notes/2022/Spring/ContactTopology/Contact.pdf"
+href = "/website/rawnotes/Class_Notes/2022/Spring/ContactTopology/Contact.pdf"
 
 [[items.links]]
 label = "HTML"
-href = "https://dzackgarza.com/rawnotes/Class_Notes/2022/Spring/ContactTopology/Contact.html"
+href = "/website/rawnotes/Class_Notes/2022/Spring/ContactTopology/Contact.html"
 
 
 [[items]]
@@ -201,11 +201,11 @@ category = "notes"
 description = "Phil Engel, Fall 2021"
 [[items.links]]
 label = "PDF"
-href = "https://dzackgarza.com/rawnotes/Class_Notes/2021/Fall/Schemes/Schemes.pdf"
+href = "/website/rawnotes/Class_Notes/2021/Fall/Schemes/Schemes.pdf"
 
 [[items.links]]
 label = "HTML"
-href = "https://dzackgarza.com/rawnotes/Class_Notes/2021/Fall/Schemes/Schemes.html"
+href = "/website/rawnotes/Class_Notes/2021/Fall/Schemes/Schemes.html"
 
 
 [[items]]
@@ -216,11 +216,11 @@ category = "notes"
 description = "Daniel Litt, Fall 2021"
 [[items.links]]
 label = "PDF"
-href = "https://dzackgarza.com/rawnotes/Class_Notes/2021/Fall/RationalPoints/RationalPoints.pdf"
+href = "/website/rawnotes/Class_Notes/2021/Fall/RationalPoints/RationalPoints.pdf"
 
 [[items.links]]
 label = "HTML"
-href = "https://dzackgarza.com/rawnotes/Class_Notes/2021/Fall/RationalPoints/RationalPoints.html"
+href = "/website/rawnotes/Class_Notes/2021/Fall/RationalPoints/RationalPoints.html"
 
 
 [[items]]
@@ -231,11 +231,11 @@ category = "notes"
 description = "Akram Alishahi, Fall 2021"
 [[items.links]]
 label = "PDF"
-href = "https://dzackgarza.com/rawnotes/Class_Notes/2021/Fall/CharacteristicClasses/CharacteristicClasses.pdf"
+href = "/website/rawnotes/Class_Notes/2021/Fall/CharacteristicClasses/CharacteristicClasses.pdf"
 
 [[items.links]]
 label = "HTML"
-href = "https://dzackgarza.com/rawnotes/Class_Notes/2021/Fall/CharacteristicClasses/CharacteristicClasses.html"
+href = "/website/rawnotes/Class_Notes/2021/Fall/CharacteristicClasses/CharacteristicClasses.html"
 
 
 [[items]]
@@ -246,11 +246,11 @@ category = "notes"
 description = "Scott Larson, Fall 2021"
 [[items.links]]
 label = "PDF"
-href = "https://dzackgarza.com/rawnotes/Class_Notes/2021/Fall/FlagVarieties/FlagVarieties.pdf"
+href = "/website/rawnotes/Class_Notes/2021/Fall/FlagVarieties/FlagVarieties.pdf"
 
 [[items.links]]
 label = "HTML"
-href = "https://dzackgarza.com/rawnotes/Class_Notes/2021/Fall/FlagVarieties/FlagVarieties.html"
+href = "/website/rawnotes/Class_Notes/2021/Fall/FlagVarieties/FlagVarieties.html"
 
 
 [[items]]
@@ -261,11 +261,11 @@ category = "notes"
 description = "Brian Boe, Spring 2021"
 [[items.links]]
 label = "PDF"
-href = "https://dzackgarza.com/rawnotes/Class_Notes/2021/Spring/HomologicalAlgebra/HomologicalAlgebra.pdf"
+href = "/website/rawnotes/Class_Notes/2021/Spring/HomologicalAlgebra/HomologicalAlgebra.pdf"
 
 [[items.links]]
 label = "HTML"
-href = "https://dzackgarza.com/rawnotes/Class_Notes/2021/Spring/HomologicalAlgebra/HomologicalAlgebra.html"
+href = "/website/rawnotes/Class_Notes/2021/Spring/HomologicalAlgebra/HomologicalAlgebra.html"
 
 
 [[items]]
@@ -276,7 +276,7 @@ category = "notes"
 description = "Akram Alishahi, Spring 2021"
 [[items.links]]
 label = "PDF"
-href = "https://dzackgarza.com/rawnotes/Class_Notes/2021/Spring/FloerHomology/FloerHomology.pdf"
+href = "/website/rawnotes/Class_Notes/2021/Spring/FloerHomology/FloerHomology.pdf"
 
 
 [[items]]
@@ -287,11 +287,11 @@ category = "notes"
 description = "Paul Pollack, Spring 2021"
 [[items.links]]
 label = "PDF"
-href = "https://dzackgarza.com/rawnotes/Class_Notes/2021/Spring/NumberTheory/NumberTheory.pdf"
+href = "/website/rawnotes/Class_Notes/2021/Spring/NumberTheory/NumberTheory.pdf"
 
 [[items.links]]
 label = "HTML"
-href = "https://dzackgarza.com/rawnotes/Class_Notes/2021/Spring/NumberTheory/NumberTheory.html"
+href = "/website/rawnotes/Class_Notes/2021/Spring/NumberTheory/NumberTheory.html"
 
 
 [[items]]
@@ -302,11 +302,11 @@ category = "notes"
 description = "Phil Engel, Spring 2021"
 [[items.links]]
 label = "PDF"
-href = "https://dzackgarza.com/rawnotes/Class_Notes/2021/Spring/FourManifolds/FourManifolds.pdf"
+href = "/website/rawnotes/Class_Notes/2021/Spring/FourManifolds/FourManifolds.pdf"
 
 [[items.links]]
 label = "HTML"
-href = "https://dzackgarza.com/rawnotes/Class_Notes/2021/Spring/FourManifolds/FourManifolds.html"
+href = "/website/rawnotes/Class_Notes/2021/Spring/FourManifolds/FourManifolds.html"
 
 
 [[items]]
@@ -317,7 +317,7 @@ category = "notes"
 description = "Pete Clark, Spring 2021"
 [[items.links]]
 label = "Read More"
-href = "https://dzackgarza.com/writing"
+href = "/website/writing"
 
 
 [[items]]
@@ -328,11 +328,11 @@ category = "notes"
 description = "Dan Nakano, Fall 2020"
 [[items.links]]
 label = "PDF"
-href = "https://dzackgarza.com/rawnotes/Class_Notes/2020/Fall/Algebraic%20Groups/AlgebraicGroups.pdf"
+href = "/website/rawnotes/Class_Notes/2020/Fall/Algebraic%20Groups/AlgebraicGroups.pdf"
 
 [[items.links]]
 label = "HTML"
-href = "https://dzackgarza.com/rawnotes/Class_Notes/2020/Fall/Algebraic%20Groups/AlgebraicGroups.html"
+href = "/website/rawnotes/Class_Notes/2020/Fall/Algebraic%20Groups/AlgebraicGroups.html"
 
 
 [[items]]
@@ -343,11 +343,11 @@ category = "notes"
 description = "Philip Engel, Fall 2020"
 [[items.links]]
 label = "PDF"
-href = "https://dzackgarza.com/rawnotes/Class_Notes/2020/Fall/Algebraic%20Geometry/AlgebraicGeometry.pdf"
+href = "/website/rawnotes/Class_Notes/2020/Fall/Algebraic%20Geometry/AlgebraicGeometry.pdf"
 
 [[items.links]]
 label = "HTML"
-href = "https://dzackgarza.com/rawnotes/Class_Notes/2020/Fall/Algebraic%20Geometry/AlgebraicGeometry.html"
+href = "/website/rawnotes/Class_Notes/2020/Fall/Algebraic%20Geometry/AlgebraicGeometry.html"
 
 
 [[items]]
@@ -358,11 +358,11 @@ category = "notes"
 description = "Pete Clark, Fall 2020"
 [[items.links]]
 label = "PDF"
-href = "https://dzackgarza.com/rawnotes/Class_Notes/2020/Fall/Algebraic%20Curves/AlgebraicCurves.pdf"
+href = "/website/rawnotes/Class_Notes/2020/Fall/Algebraic%20Curves/AlgebraicCurves.pdf"
 
 [[items.links]]
 label = "HTML"
-href = "https://dzackgarza.com/rawnotes/Class_Notes/2020/Fall/Algebraic%20Curves/AlgebraicCurves.html"
+href = "/website/rawnotes/Class_Notes/2020/Fall/Algebraic%20Curves/AlgebraicCurves.html"
 
 
 [[items]]
@@ -373,11 +373,11 @@ category = "notes"
 description = "Daniel Litt, Fall 2020"
 [[items.links]]
 label = "PDF"
-href = "https://dzackgarza.com/rawnotes/Class_Notes/2020/Fall/Etale%20Cohomology/EtaleCohomology.pdf"
+href = "/website/rawnotes/Class_Notes/2020/Fall/Etale%20Cohomology/EtaleCohomology.pdf"
 
 [[items.links]]
 label = "HTML"
-href = "https://dzackgarza.com/rawnotes/Class_Notes/2020/Fall/Etale%20Cohomology/EtaleCohomology.html"
+href = "/website/rawnotes/Class_Notes/2020/Fall/Etale%20Cohomology/EtaleCohomology.html"
 
 
 [[items]]
@@ -388,11 +388,11 @@ category = "notes"
 description = "Arik Wilbert, Summer 2020"
 [[items.links]]
 label = "PDF"
-href = "https://dzackgarza.com/rawnotes/Class_Notes/2020/Summer/Categorification/Categorification.pdf"
+href = "/website/rawnotes/Class_Notes/2020/Summer/Categorification/Categorification.pdf"
 
 [[items.links]]
 label = "HTML"
-href = "https://dzackgarza.com/rawnotes/Class_Notes/2020/Summer/Categorification/Categorification.html"
+href = "/website/rawnotes/Class_Notes/2020/Summer/Categorification/Categorification.html"
 
 
 [[items]]
@@ -403,11 +403,11 @@ category = "notes"
 description = "Brian Boe, Spring 2020"
 [[items.links]]
 label = "PDF"
-href = "https://dzackgarza.com/rawnotes/Class_Notes/2020/Spring/CategoryO/CategoryO.pdf"
+href = "/website/rawnotes/Class_Notes/2020/Spring/CategoryO/CategoryO.pdf"
 
 [[items.links]]
 label = "HTML"
-href = "https://dzackgarza.com/rawnotes/Class_Notes/2020/Spring/CategoryO/CategoryO.html"
+href = "/website/rawnotes/Class_Notes/2020/Spring/CategoryO/CategoryO.html"
 
 
 [[items]]
@@ -418,7 +418,7 @@ category = "notes"
 description = "Pete Clark, Spring 2020"
 [[items.links]]
 label = "PDF"
-href = "https://dzackgarza.com/rawnotes/Class_Notes/2020/Spring/Commutative%20Algebra/Commutative_Algebra_Notes.pdf"
+href = "/website/rawnotes/Class_Notes/2020/Spring/Commutative%20Algebra/Commutative_Algebra_Notes.pdf"
 
 
 [[items]]
@@ -429,11 +429,11 @@ category = "notes"
 description = "Ben Bakker, Spring 2020"
 [[items.links]]
 label = "PDF"
-href = "https://dzackgarza.com/rawnotes/Class_Notes/2020/Spring/Moduli%20Spaces/ModuliSpaces.pdf"
+href = "/website/rawnotes/Class_Notes/2020/Spring/Moduli%20Spaces/ModuliSpaces.pdf"
 
 [[items.links]]
 label = "HTML"
-href = "https://dzackgarza.com/rawnotes/Class_Notes/2020/Spring/Moduli%20Spaces/ModuliSpaces.html"
+href = "/website/rawnotes/Class_Notes/2020/Spring/Moduli%20Spaces/ModuliSpaces.html"
 
 
 [[items]]
@@ -444,7 +444,7 @@ category = "notes"
 description = "Akram Alishahi, Spring 2020"
 [[items.links]]
 label = "PDF"
-href = "https://dzackgarza.com/rawnotes/Class_Notes/2020/Spring/Morse%20Theory/FullNotes.pdf"
+href = "/website/rawnotes/Class_Notes/2020/Spring/Morse%20Theory/FullNotes.pdf"
 
 
 [[items]]
@@ -455,11 +455,11 @@ category = "notes"
 description = "Jingzhi Tie, Spring 2020"
 [[items.links]]
 label = "PDF"
-href = "https://dzackgarza.com/rawnotes/Class_Notes/2020/Spring/Complex%20Analysis/ComplexAnalysis.pdf"
+href = "/website/rawnotes/Class_Notes/2020/Spring/Complex%20Analysis/ComplexAnalysis.pdf"
 
 [[items.links]]
 label = "HTML"
-href = "https://dzackgarza.com/rawnotes/Class_Notes/2020/Spring/Complex%20Analysis/ComplexAnalysis.html"
+href = "/website/rawnotes/Class_Notes/2020/Spring/Complex%20Analysis/ComplexAnalysis.html"
 
 
 [[items]]
@@ -470,11 +470,11 @@ category = "notes"
 description = "Dan Nakano, Fall 2019"
 [[items.links]]
 label = "PDF"
-href = "https://dzackgarza.com/rawnotes/Class_Notes/2019/Algebra/Algebra.pdf"
+href = "/website/rawnotes/Class_Notes/2019/Algebra/Algebra.pdf"
 
 [[items.links]]
 label = "HTML"
-href = "https://dzackgarza.com/rawnotes/Class_Notes/2019/Algebra/Algebra.html"
+href = "/website/rawnotes/Class_Notes/2019/Algebra/Algebra.html"
 
 
 [[items]]
@@ -485,7 +485,7 @@ category = "notes"
 description = "Chun-Ju Lai, Fall 2019"
 [[items.links]]
 label = "PDF"
-href = "https://dzackgarza.com/rawnotes/Class_Notes/2019/Lie%20Algebras/CourseNotes.pdf"
+href = "/website/rawnotes/Class_Notes/2019/Lie%20Algebras/CourseNotes.pdf"
 
 
 [[items]]
@@ -496,7 +496,7 @@ category = "notes"
 description = "Neil Lyall, Fall 2019"
 [[items.links]]
 label = "PDF"
-href = "https://dzackgarza.com/rawnotes/Class_Notes/2019/Real%20Analysis/CourseNotes.pdf"
+href = "/website/rawnotes/Class_Notes/2019/Real%20Analysis/CourseNotes.pdf"
 
 
 [[items]]
@@ -507,11 +507,11 @@ category = "notes"
 description = "Justin Roberts, 2017–2018"
 [[items.links]]
 label = "PDF"
-href = "https://dzackgarza.com/rawnotes/Class_Notes/Independent/Algebraic%20Topology/Algebraic_Topology.pdf"
+href = "/website/rawnotes/Class_Notes/Independent/Algebraic%20Topology/Algebraic_Topology.pdf"
 
 [[items.links]]
 label = "HTML"
-href = "https://dzackgarza.com/rawnotes/Class_Notes/Independent/Algebraic%20Topology/Algebraic_Topology.html"
+href = "/website/rawnotes/Class_Notes/Independent/Algebraic%20Topology/Algebraic_Topology.html"
 
 
 [[items]]
@@ -522,11 +522,11 @@ category = "notes"
 description = "Notes on Lee's Smooth Manifolds"
 [[items.links]]
 label = "PDF"
-href = "https://dzackgarza.com/rawnotes/Class_Notes/Independent/LeeManifolds/Manifolds.pdf"
+href = "/website/rawnotes/Class_Notes/Independent/LeeManifolds/Manifolds.pdf"
 
 [[items.links]]
 label = "HTML"
-href = "https://dzackgarza.com/rawnotes/Class_Notes/Independent/LeeManifolds/Manifolds.html"
+href = "/website/rawnotes/Class_Notes/Independent/LeeManifolds/Manifolds.html"
 
 
 [[items]]
@@ -537,11 +537,11 @@ category = "notes"
 description = "A study guide of undergraduate topics, written while studying for the Mathematics Subject GRE.. Self study, Spring 2017"
 [[items.links]]
 label = "PDF"
-href = "https://dzackgarza.com/rawnotes/Class_Notes/2016%20and%20Earlier/UndergradCompendium/UndergraduateCompendium.pdf"
+href = "/website/rawnotes/Class_Notes/2016%20and%20Earlier/UndergradCompendium/UndergraduateCompendium.pdf"
 
 [[items.links]]
 label = "HTML"
-href = "https://dzackgarza.com/rawnotes/Class_Notes/2016%20and%20Earlier/UndergradCompendium/UndergraduateCompendium.html"
+href = "/website/rawnotes/Class_Notes/2016%20and%20Earlier/UndergradCompendium/UndergraduateCompendium.html"
 
 
 [[items]]
@@ -552,11 +552,11 @@ category = "notes"
 description = "A study guide for undergraduate combinatorics.. Self study"
 [[items.links]]
 label = "PDF"
-href = "https://dzackgarza.com/rawnotes/Class_Notes/2016%20and%20Earlier/Combinatorics/Combinatorics.pdf"
+href = "/website/rawnotes/Class_Notes/2016%20and%20Earlier/Combinatorics/Combinatorics.pdf"
 
 [[items.links]]
 label = "HTML"
-href = "https://dzackgarza.com/rawnotes/Class_Notes/2016%20and%20Earlier/Combinatorics/Combinatorics.html"
+href = "/website/rawnotes/Class_Notes/2016%20and%20Earlier/Combinatorics/Combinatorics.html"
 
 
 [[items]]
@@ -567,11 +567,11 @@ category = "talk"
 description = "IAS/PCMI Graduate Summer School, Summer 2021"
 [[items.links]]
 label = "PDF"
-href = "https://dzackgarza.com/rawnotes/Class_Notes/2021/Summer/PCMI/6_Combined/Combined_Talks.pdf"
+href = "/website/rawnotes/Class_Notes/2021/Summer/PCMI/6_Combined/Combined_Talks.pdf"
 
 [[items.links]]
 label = "HTML"
-href = "https://dzackgarza.com/rawnotes/Class_Notes/2021/Summer/PCMI/6_Combined/Combined_Talks.html"
+href = "/website/rawnotes/Class_Notes/2021/Summer/PCMI/6_Combined/Combined_Talks.html"
 
 
 [[items]]
@@ -582,11 +582,11 @@ category = "talk"
 description = "PCMI 2021"
 [[items.links]]
 label = "PDF"
-href = "https://dzackgarza.com/rawnotes/Class_Notes/2021/Summer/PCMI/1_Krashen/Krashen_Talks.pdf"
+href = "/website/rawnotes/Class_Notes/2021/Summer/PCMI/1_Krashen/Krashen_Talks.pdf"
 
 [[items.links]]
 label = "HTML"
-href = "https://dzackgarza.com/rawnotes/Class_Notes/2021/Summer/PCMI/1_Krashen/Krashen_Talks.html"
+href = "/website/rawnotes/Class_Notes/2021/Summer/PCMI/1_Krashen/Krashen_Talks.html"
 
 
 [[items]]
@@ -597,11 +597,11 @@ category = "talk"
 description = "PCMI 2021"
 [[items.links]]
 label = "PDF"
-href = "https://dzackgarza.com/rawnotes/Class_Notes/2021/Summer/PCMI/2_Gille/Gille_Talks.pdf"
+href = "/website/rawnotes/Class_Notes/2021/Summer/PCMI/2_Gille/Gille_Talks.pdf"
 
 [[items.links]]
 label = "HTML"
-href = "https://dzackgarza.com/rawnotes/Class_Notes/2021/Summer/PCMI/2_Gille/Gille_Talks.html"
+href = "/website/rawnotes/Class_Notes/2021/Summer/PCMI/2_Gille/Gille_Talks.html"
 
 
 [[items]]
@@ -612,11 +612,11 @@ category = "talk"
 description = "PCMI 2021"
 [[items.links]]
 label = "PDF"
-href = "https://dzackgarza.com/rawnotes/Class_Notes/2021/Summer/PCMI/3_Deglise/Deglise_Talks.pdf"
+href = "/website/rawnotes/Class_Notes/2021/Summer/PCMI/3_Deglise/Deglise_Talks.pdf"
 
 [[items.links]]
 label = "HTML"
-href = "https://dzackgarza.com/rawnotes/Class_Notes/2021/Summer/PCMI/3_Deglise/Deglise_Talks.html"
+href = "/website/rawnotes/Class_Notes/2021/Summer/PCMI/3_Deglise/Deglise_Talks.html"
 
 
 [[items]]
@@ -627,11 +627,11 @@ category = "talk"
 description = "PCMI 2021"
 [[items.links]]
 label = "PDF"
-href = "https://dzackgarza.com/rawnotes/Class_Notes/2021/Summer/PCMI/4_Wickelgren/Wickelgren_Talks.pdf"
+href = "/website/rawnotes/Class_Notes/2021/Summer/PCMI/4_Wickelgren/Wickelgren_Talks.pdf"
 
 [[items.links]]
 label = "HTML"
-href = "https://dzackgarza.com/rawnotes/Class_Notes/2021/Summer/PCMI/4_Wickelgren/Wickelgren_Talks.html"
+href = "/website/rawnotes/Class_Notes/2021/Summer/PCMI/4_Wickelgren/Wickelgren_Talks.html"
 
 
 [[items]]
@@ -642,11 +642,11 @@ category = "talk"
 description = "PCMI 2021"
 [[items.links]]
 label = "PDF"
-href = "https://dzackgarza.com/rawnotes/Class_Notes/2021/Summer/PCMI/5_Morrow/Morrow_Talks.pdf"
+href = "/website/rawnotes/Class_Notes/2021/Summer/PCMI/5_Morrow/Morrow_Talks.pdf"
 
 [[items.links]]
 label = "HTML"
-href = "https://dzackgarza.com/rawnotes/Class_Notes/2021/Summer/PCMI/5_Morrow/Morrow_Talks.html"
+href = "/website/rawnotes/Class_Notes/2021/Summer/PCMI/5_Morrow/Morrow_Talks.html"
 
 
 [[items]]
@@ -657,11 +657,11 @@ category = "talk"
 description = "Salamon–McDuff Reading Seminar, June 2020"
 [[items.links]]
 label = "Typeset Notes"
-href = "https://dzackgarza.com/assets/pdfs/expository/GW_Notes_June_26.pdf"
+href = "/website/assets/pdfs/expository/GW_Notes_June_26.pdf"
 
 [[items.links]]
 label = "Slides"
-href = "https://dzackgarza.com/assets/pdfs/expository/GW_Talk_June_26.pdf"
+href = "/website/assets/pdfs/expository/GW_Talk_June_26.pdf"
 
 
 [[items]]
@@ -672,7 +672,7 @@ category = "talk"
 description = "VRG Notes"
 [[items.links]]
 label = "PDF"
-href = "https://dzackgarza.com/assets/notes/Tilings.pdf"
+href = "/website/assets/notes/Tilings.pdf"
 
 
 [[items]]
@@ -683,11 +683,11 @@ category = "talk"
 description = "Arizona Winter School, 2019"
 [[items.links]]
 label = "PDF"
-href = "https://dzackgarza.com/rawnotes/Obsidian/Archive/AWS2019/Typeset/Wickelgren/AWS2019_Wickelgren.pdf"
+href = "/website/rawnotes/Obsidian/Archive/AWS2019/Typeset/Wickelgren/AWS2019_Wickelgren.pdf"
 
 [[items.links]]
 label = "Old version"
-href = "https://dzackgarza.com/assets/pdfs/AWS2019_Wickelgren.pdf"
+href = "/website/assets/pdfs/AWS2019_Wickelgren.pdf"
 
 
 [[items]]
@@ -698,7 +698,7 @@ category = "talk"
 description = "Arizona Winter School, 2019"
 [[items.links]]
 label = "PDF"
-href = "https://dzackgarza.com/rawnotes/Obsidian/Archive/AWS2019/Typeset/Morrow/ASS2019_Morrow.pdf"
+href = "/website/rawnotes/Obsidian/Archive/AWS2019/Typeset/Morrow/ASS2019_Morrow.pdf"
 
 
 [[items]]
@@ -709,7 +709,7 @@ category = "talk"
 description = "Talk notes"
 [[items.links]]
 label = "Notes"
-href = "https://dzackgarza.com/_pages/UCSD-Algebraic-Geometry-Conference-2019.html"
+href = "/website/_pages/UCSD-Algebraic-Geometry-Conference-2019.html"
 
 
 [[items]]
@@ -720,7 +720,7 @@ category = "expository"
 description = "Classifying groups of order pq via semidirect products"
 [[items.links]]
 label = "Read"
-href = "https://dzackgarza.com/_pages/PQ%20Classification.html"
+href = "/website/_pages/PQ%20Classification.html"
 
 
 [[items]]
@@ -731,7 +731,7 @@ category = "expository"
 description = "Expository paper, 2017"
 [[items.links]]
 label = "PDF"
-href = "https://dzackgarza.com/rawnotes/Class_Notes/2016%20and%20Earlier/GeometryFinalVersion.pdf"
+href = "/website/rawnotes/Class_Notes/2016%20and%20Earlier/GeometryFinalVersion.pdf"
 
 
 [[items]]
@@ -742,14 +742,14 @@ category = "expository"
 description = "GRE Workshop, Feb 2019"
 [[items.links]]
 label = "Notes"
-href = "https://dzackgarza.com/assets/talks/02-22-2019-GRE-Workshop/General%20Notes.html"
+href = "/website/assets/talks/02-22-2019-GRE-Workshop/General%20Notes.html"
 
 [[items.links]]
 label = "Slides (HTML)"
-href = "https://dzackgarza.com/assets/talks/02-22-2019-GRE-Workshop/Slides.html"
+href = "/website/assets/talks/02-22-2019-GRE-Workshop/Slides.html"
 
 [[items.links]]
 label = "Slides (PDF)"
-href = "https://dzackgarza.com/assets/talks/02-22-2019-GRE-Workshop/Slides.pdf"
+href = "/website/assets/talks/02-22-2019-GRE-Workshop/Slides.pdf"
 
 

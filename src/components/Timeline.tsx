@@ -4,7 +4,7 @@ import FilterControls, { type FilterItem } from '@/components/FilterControls';
 export interface TimelineEvent {
   date: string;
   title: string;
-  description: string;
+  description?: string;
   category: string;
   tags?: string[];
   links?: { label: string; href: string }[];
@@ -14,9 +14,15 @@ interface TimelineProps {
   events: TimelineEvent[];
   filterable?: boolean;
   types?: { key: string; label: string; icon?: string }[];
+  variant?: 'snap' | 'vertical';
 }
 
-const Timeline = ({ events, filterable = false, types }: TimelineProps) => {
+const Timeline = ({
+  events,
+  filterable = false,
+  types,
+  variant = 'snap',
+}: TimelineProps) => {
   const items: (TimelineEvent & FilterItem)[] = events.map((e) => ({
     ...e,
     type: e.category,
@@ -34,6 +40,41 @@ const Timeline = ({ events, filterable = false, types }: TimelineProps) => {
             </p>
           );
         }
+
+        if (variant === 'vertical') {
+          return (
+            <ul className="timeline timeline-vertical">
+              {filteredEvents.map((event, i) => {
+                const isLast = i === filteredEvents.length - 1;
+                return (
+                  <li key={i}>
+                    {i > 0 && <hr />}
+                    <div className="timeline-start">{event.date}</div>
+                    <div className="timeline-middle">
+                      <CheckCircle className="h-5 w-5" />
+                    </div>
+                    <div className="timeline-end timeline-box">
+                      {event.links && event.links.length > 0 ? (
+                        <a
+                          href={event.links[0].href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="link link-hover"
+                        >
+                          {event.title}
+                        </a>
+                      ) : (
+                        event.title
+                      )}
+                    </div>
+                    {!isLast && <hr />}
+                  </li>
+                );
+              })}
+            </ul>
+          );
+        }
+
         return (
           <ul className="timeline timeline-snap-icon max-md:timeline-compact timeline-vertical">
             {filteredEvents.map((event, i) => {

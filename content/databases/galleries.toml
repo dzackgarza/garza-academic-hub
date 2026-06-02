@@ -7,247 +7,247 @@
 [[items]]
 type = "Image"
 tags = ["hand-drawn", "topology"]
-src = "https://dzackgarza.com/assets/images/sphere-v-ball-correct.png"
+src = "/website/assets/images/sphere-v-ball-correct.png"
 caption = "Low-dimensional variants of the sphere and ball."
 
 [[items]]
 type = "Image"
 tags = ["hand-drawn", "topology"]
-src = "https://dzackgarza.com/assets/images/mobius-band.png"
+src = "/website/assets/images/mobius-band.png"
 caption = "The classic Möbius band."
 
 [[items]]
 type = "Image"
 tags = ["hand-drawn", "topology"]
-src = "https://dzackgarza.com/assets/images/klein-bottle.png"
+src = "/website/assets/images/klein-bottle.png"
 caption = "The classic Klein bottle."
 
 [[items]]
 type = "Image"
 tags = ["hand-drawn", "topology", "fiber-bundles"]
-src = "https://dzackgarza.com/assets/images/foliation-diagram.png"
+src = "/website/assets/images/foliation-diagram.png"
 caption = "Fibers of a fiber bundle foliating the total space."
 
 [[items]]
 type = "Image"
 tags = ["hand-drawn", "algebra"]
-src = "https://dzackgarza.com/assets/images/group-swarm.png"
+src = "/website/assets/images/group-swarm.png"
 caption = "Group swarm."
 
 [[items]]
 type = "Image"
 tags = ["hand-drawn", "symplectic-geometry"]
-src = "https://dzackgarza.com/assets/images/drawings/J_Holo_Curve.png"
+src = "/website/assets/images/drawings/J_Holo_Curve.png"
 caption = "Embedded J-holomorphic curve."
 
 [[items]]
 type = "Image"
 tags = ["hand-drawn", "algebraic-geometry"]
-src = "https://dzackgarza.com/assets/images/drawings/Embedded_Blowup.png"
+src = "/website/assets/images/drawings/Embedded_Blowup.png"
 caption = "Intersecting curves on a hyperplane."
 
 [[items]]
 type = "Image"
 tags = ["hand-drawn", "symplectic-geometry"]
-src = "https://dzackgarza.com/assets/images/drawings/Embedded_J_holo_curve.png"
+src = "/website/assets/images/drawings/Embedded_J_holo_curve.png"
 caption = "An embedded curve with marked points."
 
 [[items]]
 type = "Image"
 tags = ["hand-drawn", "topology", "cell-complexes"]
-src = "https://dzackgarza.com/assets/images/drawings/cell_complex_gluing.png"
+src = "/website/assets/images/drawings/cell_complex_gluing.png"
 caption = "Building a cell complex."
 
 [[items]]
 type = "Image"
 tags = ["hand-drawn", "lie-groups"]
-src = "https://dzackgarza.com/assets/images/drawings/tangent_space_lie_group.png"
+src = "/website/assets/images/drawings/tangent_space_lie_group.png"
 caption = "Tangent space at the identity."
 
 [[items]]
 type = "Image"
 tags = ["hand-drawn", "homological-algebra", "category-theory"]
-src = "https://dzackgarza.com/assets/images/drawings/derived_yoga.png"
+src = "/website/assets/images/drawings/derived_yoga.png"
 caption = "Embedding a category into a graded category."
 
 [[items]]
 type = "Image"
 tags = ["hand-drawn", "algebraic-geometry", "moduli"]
-src = "https://dzackgarza.com/assets/images/drawings/moduli_of_curves.png"
+src = "/website/assets/images/drawings/moduli_of_curves.png"
 caption = "Moduli of curves."
 
 [[items]]
 type = "Image"
 tags = ["hand-drawn", "4-manifolds"]
-src = "https://dzackgarza.com/assets/images/drawings/handle_slide.png"
+src = "/website/assets/images/drawings/handle_slide.png"
 caption = "Handle slides."
 
 [[items]]
 type = "Image"
 tags = ["hand-drawn", "4-manifolds"]
-src = "https://dzackgarza.com/assets/images/drawings/finger_moves.png"
+src = "/website/assets/images/drawings/finger_moves.png"
 caption = "Finger moves."
 
 [[items]]
 type = "Image"
 tags = ["hand-drawn", "algebraic-geometry"]
-src = "https://dzackgarza.com/assets/images/drawings/QuadricChart.png"
+src = "/website/assets/images/drawings/QuadricChart.png"
 caption = "Quadric surfaces."
 
 [[items]]
 type = "Image"
 tags = ["hand-drawn", "topology", "fiber-bundles"]
-src = "https://dzackgarza.com/assets/images/drawings/sphere_bundle.png"
+src = "/website/assets/images/drawings/sphere_bundle.png"
 caption = "A family of spheres over a sphere."
 
 [[items]]
 type = "Image"
 tags = ["hand-drawn", "algebraic-topology", "spectral-sequences"]
-src = "https://dzackgarza.com/assets/images/sseq_colors.jpeg"
+src = "/website/assets/images/sseq_colors.jpeg"
 caption = "Spectral sequence."
 
 [[items]]
 type = "Image"
 tags = ["digital", "differential-geometry"]
-src = "https://dzackgarza.com/assets/images/manifold_charts.png"
+src = "/website/assets/images/manifold_charts.png"
 caption = "Manifold charts."
 
 [[items]]
 type = "Image"
 tags = ["digital", "algebra"]
-src = "https://dzackgarza.com/assets/images/lattice.png"
+src = "/website/assets/images/lattice.png"
 caption = "Lattice."
 
 [[items]]
 type = "Image"
 tags = ["digital", "homological-algebra"]
-src = "https://dzackgarza.com/assets/images/double_complex.png"
+src = "/website/assets/images/double_complex.png"
 caption = "Double complex."
 
 [[items]]
 type = "Image"
 tags = ["digital"]
-src = "https://dzackgarza.com/assets/images/korbi.png"
+src = "/website/assets/images/korbi.png"
 caption = "Korbi."
 
 [[items]]
 type = "Image"
 tags = ["digital", "algebraic-geometry", "fiber-bundles"]
-src = "https://dzackgarza.com/assets/images/bundle_over_pn.png"
+src = "/website/assets/images/bundle_over_pn.png"
 caption = "A bundle over projective space."
 
 [[items]]
 type = "Image"
 tags = ["digital", "lie-groups"]
-src = "https://dzackgarza.com/assets/images/tangent_identity.jpeg"
+src = "/website/assets/images/tangent_identity.jpeg"
 caption = "Tangent at the identity."
 
 [[items]]
 type = "Image"
 tags = ["digital", "morse-theory"]
-src = "https://dzackgarza.com/assets/images/morse_decompose.png"
+src = "/website/assets/images/morse_decompose.png"
 caption = "Morse decomposition."
 
 [[items]]
 type = "Image"
 tags = ["digital", "algebraic-geometry"]
-src = "https://dzackgarza.com/assets/images/blowup_one.png"
+src = "/website/assets/images/blowup_one.png"
 caption = "Blowups."
 
 [[items]]
 type = "Image"
 tags = ["digital", "algebraic-topology", "tikz"]
-src = "https://dzackgarza.com/assets/images/tikz-twisted-sequence.jpg"
+src = "/website/assets/images/tikz-twisted-sequence.jpg"
 caption = "A 'twisted' long exact sequence."
 
 [[items]]
 type = "Image"
 tags = ["digital", "topology", "tikz"]
-src = "https://dzackgarza.com/assets/images/tikz-lift.jpg"
+src = "/website/assets/images/tikz-lift.jpg"
 caption = "Fibers of the exponential map — universal cover of S¹."
 
 [[items]]
 type = "Image"
 tags = ["digital", "topology", "tikz"]
-src = "https://dzackgarza.com/assets/images/tikz-projection.jpg"
+src = "/website/assets/images/tikz-projection.jpg"
 caption = "Stereographic projection from the sphere onto the plane."
 
 [[items]]
 type = "Image"
 tags = ["digital", "algebraic-topology", "spectral-sequences", "tikz"]
-src = "https://dzackgarza.com/assets/images/SSDoubleComplexDifferentialPatternOutOfNode.jpg"
+src = "/website/assets/images/SSDoubleComplexDifferentialPatternOutOfNode.jpg"
 caption = "Differentials in a spectral sequence."
 
 [[items]]
 type = "Image"
 tags = ["digital", "algebraic-geometry"]
-src = "https://dzackgarza.com/assets/images/section_point.png"
+src = "/website/assets/images/section_point.png"
 caption = "Conic section: degenerate case of a point."
 
 [[items]]
 type = "Image"
 tags = ["digital", "algebraic-geometry"]
-src = "https://dzackgarza.com/assets/images/section_lines.png"
+src = "/website/assets/images/section_lines.png"
 caption = "Conic section: degenerate case of two lines."
 
 [[items]]
 type = "Image"
 tags = ["digital", "algebraic-geometry"]
-src = "https://dzackgarza.com/assets/images/section_circle.png"
+src = "/website/assets/images/section_circle.png"
 caption = "Conic section: a circle."
 
 [[items]]
 type = "Image"
 tags = ["digital", "algebraic-geometry"]
-src = "https://dzackgarza.com/assets/images/section_ellipse.png"
+src = "/website/assets/images/section_ellipse.png"
 caption = "Conic section: an ellipse."
 
 [[items]]
 type = "Image"
 tags = ["digital", "algebraic-geometry"]
-src = "https://dzackgarza.com/assets/images/section_hyperbola.png"
+src = "/website/assets/images/section_hyperbola.png"
 caption = "Conic section: a hyperbola."
 
 [[items]]
 type = "Image"
 tags = ["digital", "algebraic-geometry"]
-src = "https://dzackgarza.com/assets/images/section_parabola.png"
+src = "/website/assets/images/section_parabola.png"
 caption = "Conic section: a parabola."
 
 [[items]]
 type = "Image"
 tags = ["digital", "computer-vision"]
-src = "https://dzackgarza.com/assets/images/intersect-cylinder-sphere.jpg"
+src = "/website/assets/images/intersect-cylinder-sphere.jpg"
 caption = "Intersection of a cylinder and a sphere."
 
 [[items]]
 type = "Image"
 tags = ["digital", "computer-vision"]
-src = "https://dzackgarza.com/assets/images/cv-3dfaceplot.jpg"
+src = "/website/assets/images/cv-3dfaceplot.jpg"
 caption = "3D plot of a 2D image, using pixel intensity as height."
 
 [[items]]
 type = "Image"
 tags = ["digital", "computer-vision"]
-src = "https://dzackgarza.com/assets/images/cv-face-normals.jpg"
+src = "/website/assets/images/cv-face-normals.jpg"
 caption = "Dynamically generating face normals from pixel intensity."
 
 [[items]]
 type = "Image"
 tags = ["digital", "computer-vision"]
-src = "https://dzackgarza.com/assets/images/cv-eigenfaces.jpg"
+src = "/website/assets/images/cv-eigenfaces.jpg"
 caption = "'Eigenface' SVD decomposition, sorted by singular value."
 
 [[items]]
 type = "Image"
 tags = ["digital", "computer-vision"]
-src = "https://dzackgarza.com/assets/images/cv-segmentation.jpg"
+src = "/website/assets/images/cv-segmentation.jpg"
 caption = "Image segmentation for classification."
 
 [[items]]
 type = "Image"
 tags = ["digital", "computer-vision"]
-src = "https://dzackgarza.com/assets/images/cv-matching.jpg"
+src = "/website/assets/images/cv-matching.jpg"
 caption = "Matching points via projective and epipolar geometry."
 
 [[items]]

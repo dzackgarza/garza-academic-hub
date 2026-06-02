@@ -21,7 +21,6 @@ asset_roots = [
   "assets/talks",
   "assets/teaching",
   "assets/courses",
-  "courses",
 ]
 
 [[mapped]]
@@ -82,7 +81,7 @@ new_route = "/blog/krantz-mathematicians-survival-guide"
 
 [[mapped]]
 legacy_source = "_pages/activities.md"
-new_route = "/activities"
+new_route = "/about"
 
 [[mapped]]
 legacy_source = "_pages/gallery.md"

@@ -5,6 +5,7 @@ import ContentCollection, { type CollectionItem } from '@/components/ContentGall
 import BlogListing, { type Post } from '@/components/BlogListing';
 import MediaGallery, { type MediaItem } from '@/components/MediaGallery';
 import Timeline, { type TimelineEvent } from '@/components/Timeline';
+import TeachingTimeline, { type TeachingEvent } from '@/components/TeachingTimeline';
 import type { TypeDef } from '@/components/FilterControls';
 
 // ---------------------------------------------------------------------------
@@ -75,10 +76,21 @@ const timelineEventSchema = z.object({
   links: z.array(z.object({ label: z.string(), href: z.string() })).optional(),
 });
 
+const teachingEventSchema = z.object({
+  date: z.string(),
+  title: z.string(),
+  links: z.array(z.object({ label: z.string(), href: z.string() })),
+});
+
+const teachingTimelineSchema = z.object({
+  events: z.array(teachingEventSchema),
+});
+
 const timelineSchema = z.object({
   events: z.array(timelineEventSchema),
   types: z.array(typeDefSchema).optional(),
   filterable: z.boolean().optional(),
+  variant: z.enum(['snap', 'vertical']).optional(),
 });
 
 // ---------------------------------------------------------------------------
@@ -109,6 +121,10 @@ const registry = {
     const props = blogListingSchema.parse(data);
     return <BlogListing posts={props.posts as Post[]} basePath={props.basePath} />;
   },
+  TeachingTimeline: (data: unknown) => {
+    const props = teachingTimelineSchema.parse(data);
+    return <TeachingTimeline events={props.events as TeachingEvent[]} />;
+  },
   Timeline: (data: unknown) => {
     const props = timelineSchema.parse(data);
     return (
@@ -116,6 +132,7 @@ const registry = {
         events={props.events as TimelineEvent[]}
         types={props.types as TypeDef[]}
         filterable={props.filterable}
+        variant={props.variant}
       />
     );
   },
