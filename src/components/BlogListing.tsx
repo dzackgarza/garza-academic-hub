@@ -1,23 +1,12 @@
 import { SlidersHorizontal } from 'lucide-react';
 import SectionHeading from '@/components/SectionHeading';
 import FilterControls from '@/components/FilterControls';
-import AppCard from '@/components/AppCard';
-import config from '../../.generated/pandoc-data/databases/config.json';
+import BlogCard, { type BlogPost } from '@/components/cards/BlogCard';
 
-const BLOG_KEY = config.variants.blog;
-
-interface Post {
-  title: string;
-  slug: string;
-  date: string;
-  tags?: string[];
-  categories?: string[];
-  excerpt?: string;
-  readMinutes?: number;
-}
+export { type BlogPost as Post };
 
 interface BlogListingProps {
-  posts: Post[];
+  posts: BlogPost[];
   basePath: string;
 }
 
@@ -78,16 +67,11 @@ const BlogListing = ({ posts, basePath }: BlogListingProps) => {
                 <ul className="grid grid-cols-1 gap-4">
                   {byYear[year].map((p) => (
                     <li key={p.slug} className="list-none">
-                      <AppCard
-                        variant={BLOG_KEY}
-                        title={p.title}
-                        url={`${basePath}/${p.slug}`}
-                        description={p.excerpt}
-                        tags={p.tags}
-                        categories={p.categories}
-                        readMinutes={p.readMinutes}
-                        onCategoryClick={(c) => actions.setActiveType(c)}
-                        onTagClick={(t) => actions.toggleTag(t)}
+                      <BlogCard
+                        post={p}
+                        basePath={basePath}
+                        onCategoryClick={(c: string) => actions.setActiveType(c)}
+                        onTagClick={(t: string) => actions.toggleTag(t)}
                       />
                     </li>
                   ))}

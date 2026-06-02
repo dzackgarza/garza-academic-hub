@@ -1,8 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { z } from 'zod';
-import AcademicCollection, { type CollectionItem } from '@/components/AcademicCollection';
-import GalleryGrid, { type GalleryImage } from '@/components/GalleryGrid';
+import ContentCollection, { type CollectionItem } from '@/components/ContentGallery';
 import BlogListing, { type Post } from '@/components/BlogListing';
 import MediaGallery, { type MediaItem } from '@/components/MediaGallery';
 import type { TypeDef } from '@/components/FilterControls';
@@ -18,27 +17,12 @@ const typeDefSchema = z.object({
 });
 
 const collectionItemSchema = z.object({
-  type: z.string(),
-  categories: z.array(z.string()).optional(),
-  tags: z.array(z.string()).optional(),
-  date: z.string().optional(),
-  title: z.string().optional(),
-  subtitle: z.string().optional(),
-  description: z.string().optional(),
-  excerpt: z.string().optional(),
-  links: z.array(
-    z.object({
-      label: z.string(),
-      href: z.string(),
-    })
-  ).optional(),
-});
-
-const galleryImageSchema = z.object({
-  src: z.string(),
-  caption: z.string(),
-  type: z.string().optional(),
-  url: z.string().optional(),
+  category: z.string(),
+  title: z.string(),
+  image: z.string(),
+  description: z.string(),
+  tags: z.array(z.string()),
+  links: z.array(z.object({ label: z.string(), href: z.string() })),
 });
 
 const mediaItemSchema = z.object({
@@ -69,11 +53,6 @@ const academicCollectionSchema = z.object({
   filterable: z.boolean().optional(),
 });
 
-const galleryGridSchema = z.object({
-  images: z.array(galleryImageSchema),
-  layout: z.string().optional(),
-});
-
 const mediaGallerySchema = z.object({
   items: z.array(mediaItemSchema),
   filterable: z.boolean().optional(),
@@ -92,7 +71,7 @@ const registry = {
   AcademicCollection: (data: unknown) => {
     const props = academicCollectionSchema.parse(data);
     return (
-      <AcademicCollection
+      <ContentCollection
         items={props.items as CollectionItem[]}
         types={props.types as TypeDef[]}
         columns={props.columns}
@@ -102,13 +81,11 @@ const registry = {
       />
     );
   },
-  GalleryGrid: (data: unknown) => {
-    const props = galleryGridSchema.parse(data);
-    return <GalleryGrid images={props.images as GalleryImage[]} layout={props.layout} />;
-  },
   MediaGallery: (data: unknown) => {
     const props = mediaGallerySchema.parse(data);
-    return <MediaGallery items={props.items as MediaItem[]} filterable={props.filterable} />;
+    return (
+      <MediaGallery items={props.items as MediaItem[]} filterable={props.filterable} />
+    );
   },
   BlogListing: (data: unknown) => {
     const props = blogListingSchema.parse(data);

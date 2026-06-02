@@ -1,12 +1,8 @@
 import { useState } from 'react';
 import FilterControls, { type FilterItem } from '@/components/FilterControls';
-import YouTubeCard from '@/components/YouTubeCard';
+import MediaCard from '@/components/cards/MediaCard';
 import PaginatedScroller from '@/components/PaginatedScroller';
-import {
-  Dialog,
-  DialogContent,
-  DialogTitle,
-} from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 
 // ---------------------------------------------------------------------------
 // Data shapes
@@ -65,7 +61,12 @@ const LightboxDialog = ({
   item: MediaItem | null;
   onClose: () => void;
 }) => (
-  <Dialog open={item !== null} onOpenChange={(open) => { if (!open) onClose(); }}>
+  <Dialog
+    open={item !== null}
+    onOpenChange={(open) => {
+      if (!open) onClose();
+    }}
+  >
     <DialogContent className="max-w-4xl w-full p-2 sm:p-4 bg-black/95 border-0">
       <DialogTitle className="text-sm font-normal text-white/80 px-2 pb-1">
         {item?.caption ?? ''}
@@ -107,8 +108,9 @@ const MediaGallery = ({ items, filterable = true }: MediaGalleryProps) => {
               gridClass="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"
               renderItem={(item, idx) =>
                 item.type === 'Video' ? (
-                  <YouTubeCard
+                  <MediaCard
                     key={item.url ?? idx}
+                    type="Video"
                     url={item.url!}
                     caption={item.caption}
                   />

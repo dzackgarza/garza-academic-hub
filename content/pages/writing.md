@@ -8,7 +8,7 @@ Lecture notes, course notes, talk transcripts, and expository writing. Filter by
 For informal, in-progress writing, see my [notes wiki](http://notes.dzackgarza.com/) and my [math journal](https://notes.dzackgarza.com/Notes/Quick_Notes.html).
 :::
 
-::: {.component type="collection" source="databases/items.toml" layout="scroller" filterable="true" filter="type=talk,type=notes,type=expository" columns="3" rows="3"}
+::: {.component type="collection" source="databases/items.toml" layout="scroller" filterable="true" filter="category=talk,category=notes,category=expository" columns="3" rows="3"}
 :::
 
 ## External Notes & Tools

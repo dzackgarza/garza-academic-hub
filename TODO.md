@@ -16,6 +16,9 @@
 
 ## Active Tasks: DaisyUI Migration & Styling Minimization
 
+### Custom Carousel Slop
+- [ ] **Replace embla carousel with daisyUI native**: `src/components/ui/carousel.tsx` (224 lines) + `PaginatedScroller.tsx` (111 lines) + `CardScroller.tsx` (27 lines) collectively bypass daisyUI's built-in `carousel` component (pure CSS scroll-snap, no JS). The `embla-carousel-react` dependency can be dropped. Grid pagination (columns × rows into pages) and dot navigation are the only custom behavior needed — these can be expressed as Tailwind utilities wrapping the daisyUI `carousel`/`carousel-item` primitives.
+
 ### Phase 2 & 4: Replace Component Visual Classes
 - [ ] **Badges Migration**:
   - Replace legacy `.meta-badge`, `.tag-badge`, `.category-badge` in `site-template.html` with DaisyUI `badge badge-sm badge-secondary` and `badge-outline`.
