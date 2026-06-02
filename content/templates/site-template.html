@@ -45,7 +45,7 @@
             >$site.profile.name$</a
           >
         </div>
-        <div class="navbar-center hidden lg:flex">
+        <div class="navbar-end hidden lg:flex">
           $for(site.nav)$
           <a
             href="$site.nav.path$"
@@ -116,10 +116,15 @@
           $if(title)$
           <header class="post-header">
             <h1>$title$</h1>
-            <div class="mt-3 mb-8 text-xs flex flex-col gap-2 border-b border-border pb-5">
+            <div
+              class="mt-3 mb-8 text-xs flex flex-col gap-2 border-b border-border pb-5"
+            >
               $if(tags)$
               <div class="flex items-center flex-wrap gap-2">
-                <span class="font-bold text-base-content/50 w-24 text-[10px] uppercase tracking-wider">Tags:</span>
+                <span
+                  class="font-bold text-base-content/50 w-24 text-[10px] uppercase tracking-wider"
+                  >Tags:</span
+                >
                 <span class="flex flex-wrap gap-1.5">
                   $for(tags)$
                   <a
@@ -132,7 +137,10 @@
               </div>
               $endif$ $if(categories)$
               <div class="flex items-center flex-wrap gap-2">
-                <span class="font-bold text-base-content/50 w-24 text-[10px] uppercase tracking-wider">Categories:</span>
+                <span
+                  class="font-bold text-base-content/50 w-24 text-[10px] uppercase tracking-wider"
+                  >Categories:</span
+                >
                 <span class="flex flex-wrap gap-1.5">
                   $for(categories)$
                   <a
@@ -146,7 +154,10 @@
               $endif$
 
               <div class="flex items-center flex-wrap gap-2">
-                <span class="font-bold text-base-content/50 w-24 text-[10px] uppercase tracking-wider">Updated:</span>
+                <span
+                  class="font-bold text-base-content/50 w-24 text-[10px] uppercase tracking-wider"
+                  >Updated:</span
+                >
                 <span class="text-base-content/80 font-medium"
                   >$if(formattedUpdatedDate)$$formattedUpdatedDate$$else$$formattedDate$$endif$</span
                 >
@@ -178,7 +189,9 @@
         $endif$
       </main>
 
-      <footer class="academic-site-footer footer footer-center p-4 text-base-content/60 text-sm">
+      <footer
+        class="academic-site-footer footer footer-center p-4 text-base-content/60 text-sm"
+      >
         <p>$site.profile.name$</p>
       </footer>
     </div>

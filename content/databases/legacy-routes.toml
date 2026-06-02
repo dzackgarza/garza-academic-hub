@@ -94,10 +94,6 @@ legacy_source = "_pages/teaching.md"
 new_route = "/teaching"
 
 [[mapped]]
-legacy_source = "_pages/Writing.md"
-new_route = "/writing"
-
-[[mapped]]
 legacy_source = "_pages/year-archive.html"
 new_route = "/blog"
 
@@ -108,6 +104,10 @@ reason = "exported standalone HTML artifact, not a maintained site page"
 [[excluded]]
 excluded_source = "_pages/grad_resources.md"
 reason = "/resources page retired; graduate resource content lives at /blog/grad-recommendations"
+
+[[excluded]]
+excluded_source = "_pages/Writing.md"
+reason = "page retired; academic items gallery now on home page, links moved to /blog/links-and-references"
 
 [[excluded]]
 excluded_source = "_pages/GOATS_2020.md"

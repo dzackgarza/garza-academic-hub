@@ -308,6 +308,7 @@ const componentTypes = new Set([
   'gallery-grid',
   'blog-listing',
   'media-gallery',
+  'timeline',
 ]);
 
 function attrsToObject(attrs) {
@@ -466,6 +467,15 @@ async function prepareBlogEntry(file, postsMetadata) {
     filePath,
     baseMetadata,
   );
+
+  const DEFAULT_POST_IMAGE = '/website/assets/images/covers/blog-placeholder.png';
+  if (!metadata.image) {
+    metadata.image = DEFAULT_POST_IMAGE;
+  }
+  if (metadata.image === DEFAULT_POST_IMAGE) {
+    console.warn(`  \x1b[33m⚠\x1b[0m  ${path.relative(repoRoot, filePath)}: image is the default placeholder — replace with a real square cover image`);
+  }
+
   const template = metadata.template ?? 'post';
   const output = path.join(compiledBlogDir, `${slug}.html`);
   const entry = routeEntry(

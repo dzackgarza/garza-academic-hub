@@ -1,5 +1,4 @@
 import { SlidersHorizontal } from 'lucide-react';
-import SectionHeading from '@/components/SectionHeading';
 import FilterControls from '@/components/FilterControls';
 import BlogCard, { type BlogPost } from '@/components/cards/BlogCard';
 
@@ -11,10 +10,9 @@ interface BlogListingProps {
 }
 
 const BlogListing = ({ posts, basePath }: BlogListingProps) => {
-  // Map posts to match the FilterItem interface in FilterControls
   const items = posts.map((p) => ({
     ...p,
-    type: p.categories?.[0] || 'Uncategorized', // Main category is mapped to 'type'
+    type: p.categories?.[0] || 'Uncategorized',
   }));
 
   return (
@@ -27,7 +25,7 @@ const BlogListing = ({ posts, basePath }: BlogListingProps) => {
       enableYearFilter={true}
       basePath={basePath}
     >
-      {(filtered, filterKey, actions) => {
+      {(filtered, filterKey) => {
         if (filtered.length === 0) {
           return (
             <div
@@ -45,38 +43,13 @@ const BlogListing = ({ posts, basePath }: BlogListingProps) => {
           );
         }
 
-        // Group filtered posts by year
-        const byYear = filtered.reduce<Record<number, (typeof items)[0][]>>(
-          (acc, p) => {
-            const year = new Date(p.date).getFullYear();
-            (acc[year] ??= []).push(p);
-            return acc;
-          },
-          {},
-        );
-
-        const years = Object.keys(byYear)
-          .map(Number)
-          .sort((a, b) => b - a);
-
         return (
-          <div key={filterKey} className="space-y-8 animate-fade-in">
-            {years.map((year) => (
-              <div key={year} className="mb-8">
-                <SectionHeading id={`y-${year}`}>{year}</SectionHeading>
-                <ul className="grid grid-cols-1 gap-4">
-                  {byYear[year].map((p) => (
-                    <li key={p.slug} className="list-none">
-                      <BlogCard
-                        post={p}
-                        basePath={basePath}
-                        onCategoryClick={(c: string) => actions.setActiveType(c)}
-                        onTagClick={(t: string) => actions.toggleTag(t)}
-                      />
-                    </li>
-                  ))}
-                </ul>
-              </div>
+          <div
+            key={filterKey}
+            className="not-prose grid grid-cols-1 gap-4 animate-fade-in"
+          >
+            {filtered.map((p) => (
+              <BlogCard key={p.slug} post={p} basePath={basePath} />
             ))}
           </div>
         );

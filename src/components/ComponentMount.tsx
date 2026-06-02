@@ -4,6 +4,7 @@ import { z } from 'zod';
 import ContentCollection, { type CollectionItem } from '@/components/ContentGallery';
 import BlogListing, { type Post } from '@/components/BlogListing';
 import MediaGallery, { type MediaItem } from '@/components/MediaGallery';
+import Timeline, { type TimelineEvent } from '@/components/Timeline';
 import type { TypeDef } from '@/components/FilterControls';
 
 // ---------------------------------------------------------------------------
@@ -38,6 +39,8 @@ const postSchema = z.object({
   title: z.string(),
   slug: z.string(),
   date: z.string(),
+  updatedDate: z.string().optional(),
+  image: z.string(),
   tags: z.array(z.string()).optional(),
   categories: z.array(z.string()).optional(),
   excerpt: z.string().optional(),
@@ -61,6 +64,21 @@ const mediaGallerySchema = z.object({
 const blogListingSchema = z.object({
   posts: z.array(postSchema),
   basePath: z.string(),
+});
+
+const timelineEventSchema = z.object({
+  date: z.string(),
+  title: z.string(),
+  description: z.string(),
+  category: z.string(),
+  tags: z.array(z.string()).optional(),
+  links: z.array(z.object({ label: z.string(), href: z.string() })).optional(),
+});
+
+const timelineSchema = z.object({
+  events: z.array(timelineEventSchema),
+  types: z.array(typeDefSchema).optional(),
+  filterable: z.boolean().optional(),
 });
 
 // ---------------------------------------------------------------------------
@@ -90,6 +108,16 @@ const registry = {
   BlogListing: (data: unknown) => {
     const props = blogListingSchema.parse(data);
     return <BlogListing posts={props.posts as Post[]} basePath={props.basePath} />;
+  },
+  Timeline: (data: unknown) => {
+    const props = timelineSchema.parse(data);
+    return (
+      <Timeline
+        events={props.events as TimelineEvent[]}
+        types={props.types as TypeDef[]}
+        filterable={props.filterable}
+      />
+    );
   },
 } as const;
 

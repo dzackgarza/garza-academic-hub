@@ -99,25 +99,23 @@ const MediaGallery = ({ items, filterable = true }: MediaGalleryProps) => {
       >
         {(filtered) =>
           filtered.length > 0 ? (
-            <div className="overflow-x-auto pb-2">
-              <div className="grid grid-flow-col grid-rows-2 gap-3 w-max">
-                {filtered.map((item, idx) =>
-                  item.type === 'Video' ? (
-                    <MediaCard
-                      key={item.url ?? idx}
-                      type="Video"
-                      url={item.url!}
-                      caption={item.caption}
-                    />
-                  ) : (
-                    <ImageTile
-                      key={item.src ?? idx}
-                      item={item}
-                      onOpen={setLightboxItem}
-                    />
-                  ),
-                )}
-              </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+              {filtered.map((item, idx) =>
+                item.type === 'Video' ? (
+                  <MediaCard
+                    key={item.url ?? idx}
+                    type="Video"
+                    url={item.url!}
+                    caption={item.caption}
+                  />
+                ) : (
+                  <ImageTile
+                    key={item.src ?? idx}
+                    item={item}
+                    onOpen={setLightboxItem}
+                  />
+                ),
+              )}
             </div>
           ) : (
             <p className="text-sm text-muted-foreground">

@@ -19,19 +19,13 @@ interface ContentCollectionProps {
   rows?: 2 | 3;
 }
 
-const GRID_FLOW: Record<2 | 3, string> = { 2: 'grid-rows-2', 3: 'grid-rows-3' };
-const GRID_COLS: Record<2 | 3, string> = {
-  2: 'sm:grid-cols-2',
-  3: 'sm:grid-cols-2 lg:grid-cols-3',
-};
-
 const ContentCollection = ({
   items,
   types,
   layout = 'grid',
   filterable = false,
-  columns = 3,
-  rows = 3,
+  columns: _columns = 3,
+  rows: _rows = 3,
 }: ContentCollectionProps) => {
   const filterItems = items.map((item) => ({ ...item, type: item.category }));
 
@@ -51,7 +45,7 @@ const ContentCollection = ({
           return (
             <div
               key={filterKey}
-              className={`not-prose grid gap-4 ${GRID_COLS[columns]}`}
+              className="not-prose grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
             >
               {cards.map((item, i) => (
                 <PaperCard
@@ -69,7 +63,7 @@ const ContentCollection = ({
 
         return (
           <div key={filterKey} className="not-prose overflow-x-auto pb-2">
-            <div className={`grid grid-flow-col ${GRID_FLOW[rows]} gap-4 w-max`}>
+            <div className="grid grid-cols-1 sm:grid-cols-none sm:grid-flow-col sm:grid-rows-2 sm:w-max gap-4">
               {cards.map((item, i) => (
                 <PaperCard
                   key={i}

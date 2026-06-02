@@ -1,0 +1,340 @@
+[[types]]
+key = "conference"
+label = "Conferences"
+icon = "talk"
+
+[[types]]
+key = "course"
+label = "Courses"
+icon = "notes"
+
+# ── Conferences & Workshops ─────────────────────────────────────────────
+
+[[events]]
+date = "2021-11"
+title = "Chern–Simons and Other Topological Field Theories"
+description = "Invited Participant — MSRI"
+category = "conference"
+links = [{ label = "Notes (PDF)", href = "https://dzackgarza.com/assets/pdfs/transcribed_notes/MSRI_2021_ChernSimons.pdf" }]
+
+[[events]]
+date = "2021-07"
+title = "Graduate Summer School on Motivic Homotopy"
+description = "Participant — IAS/PCMI"
+category = "conference"
+links = [
+  { label = "Notes (PDF)", href = "https://dzackgarza.com/rawnotes/Class_Notes/2021/Summer/PCMI/6_Combined/Combined_Talks.pdf" },
+  { label = "Notes (HTML)", href = "https://dzackgarza.com/rawnotes/Class_Notes/2021/Summer/PCMI/6_Combined/Combined_Talks.html" },
+]
+
+[[events]]
+date = "2021-06"
+title = "Viva Talbot!"
+description = "Participant / Note-Taker — MIT Talbot"
+category = "conference"
+links = [
+  { label = "Hahn — Ring Spectra (PDF)", href = "https://dzackgarza.com/assets/pdfs/transcribed_notes/Talbot_2021__Methods_and_mysteries_in_the_construction_of_ring_spectra.pdf" },
+  { label = "Moulinos — Nonabelian Hodge (PDF)", href = "https://dzackgarza.com/assets/pdfs/transcribed_notes/Talbot_2021__Perspectives_on_non_abelian_Hodge_theory.pdf" },
+]
+
+[[events]]
+date = "2019-09"
+title = "Mid-Atlantic Topology Seminar"
+description = "Participant"
+category = "conference"
+links = [{ label = "Twitter thread", href = "https://threadreaderapp.com/thread/1188848212767137793.html" }]
+
+[[events]]
+date = "2019-05"
+title = "Georgia Topology Conference"
+description = "Participant"
+category = "conference"
+
+[[events]]
+date = "2019-05"
+title = "Graduate Student Conference in Algebra, Geometry, and Topology"
+description = "Participant — Temple University"
+category = "conference"
+
+[[events]]
+date = "2019-04"
+title = "Redbud Topology Conference"
+description = "Participant — University of Oklahoma"
+category = "conference"
+
+[[events]]
+date = "2019-04"
+title = "Geometry Festival"
+description = "Participant — University of Maryland"
+category = "conference"
+links = [{ label = "Notes (PDF)", href = "https://dzackgarza.com/assets/pdfs/conferences/UMD%20Geometry%20Festival%20Summary.pdf" }]
+
+[[events]]
+date = "2019-03"
+title = "Arizona Winter School: Topology and Arithmetic"
+description = "Participant — University of Arizona"
+category = "conference"
+links = [{ label = "Notes (PDF, WIP)", href = "https://dzackgarza.com/assets/pdfs/AWS2019_Notes.pdf" }]
+
+[[events]]
+date = "2019-01"
+title = "Complex Algebraic Geometry Conference"
+description = "Participant — UC San Diego"
+category = "conference"
+links = [{ label = "Notes (PDF)", href = "https://dzackgarza.com/_pages/UCSD-Algebraic-Geometry-Conference-2019.html" }]
+
+[[events]]
+date = "2018-06"
+title = "Witt Vectors, Deformations, and Absolute Geometry"
+description = "Participant — University of Vermont"
+category = "conference"
+
+[[events]]
+date = "2018-03"
+title = "Latinx in the Mathematical Sciences Conference"
+description = "Participant — IPAM"
+category = "conference"
+
+# ── Graduate Coursework ──────────────────────────────────────────────────
+
+[[events]]
+date = "2021-Fall"
+title = "Characteristic Classes"
+description = "Akram Alishahi"
+category = "course"
+
+[[events]]
+date = "2021-Fall"
+title = "Schemes"
+description = "Phil Engel"
+category = "course"
+
+[[events]]
+date = "2021-Fall"
+title = "Rational Points"
+description = "Daniel Litt"
+category = "course"
+
+[[events]]
+date = "2021-Fall"
+title = "Flag Varieties, Equivariant Cohomology, and K-Theory"
+description = "Scott Larson"
+category = "course"
+
+[[events]]
+date = "2021-Fall"
+title = "Additive Combinatorics"
+description = "Akos Magyar"
+category = "course"
+
+[[events]]
+date = "2021-Summer"
+title = "Modular Forms (minicourse)"
+description = "Akos Magyar"
+category = "course"
+
+[[events]]
+date = "2021-Spring"
+title = "Homological Algebra"
+description = "Brian Boe"
+category = "course"
+links = [{ label = "Notes", href = "https://dzackgarza.com/rawnotes/Class_Notes/2021/Spring/HomologicalAlgebra/HomologicalAlgebra.pdf" }]
+
+[[events]]
+date = "2021-Spring"
+title = "4-Manifolds"
+description = "Philip Engel"
+category = "course"
+links = [{ label = "Notes", href = "https://dzackgarza.com/rawnotes/Class_Notes/2021/Spring/FourManifolds/FourManifolds.pdf" }]
+
+[[events]]
+date = "2021-Spring"
+title = "Floer Homology"
+description = "Akram Alishahi"
+category = "course"
+links = [{ label = "Notes", href = "https://dzackgarza.com/rawnotes/Class_Notes/2021/Spring/FloerHomology/FloerHomology.pdf" }]
+
+[[events]]
+date = "2021-Spring"
+title = "Algebraic Number Theory"
+description = "Paul Pollack"
+category = "course"
+links = [{ label = "Notes", href = "https://dzackgarza.com/rawnotes/Class_Notes/2021/Spring/NumberTheory/NumberTheory.pdf" }]
+
+[[events]]
+date = "2020-Fall"
+title = "Algebraic Curves"
+description = "Pete Clark"
+category = "course"
+links = [{ label = "Notes", href = "https://dzackgarza.com/rawnotes/Class_Notes/2020/Fall/Algebraic%20Curves/AlgebraicCurves.pdf" }]
+
+[[events]]
+date = "2020-Fall"
+title = "Algebraic Geometry"
+description = "Philip Engel"
+category = "course"
+links = [{ label = "Notes", href = "https://dzackgarza.com/rawnotes/Class_Notes/2020/Fall/Algebraic%20Geometry/AlgebraicGeometry.pdf" }]
+
+[[events]]
+date = "2020-Fall"
+title = "Algebraic Groups"
+description = "Dan Nakano"
+category = "course"
+links = [{ label = "Notes", href = "https://dzackgarza.com/rawnotes/Class_Notes/2020/Fall/Algebraic%20Groups/AlgebraicGroups.pdf" }]
+
+[[events]]
+date = "2020-Fall"
+title = "Smooth Manifolds"
+description = "David Gay"
+category = "course"
+
+[[events]]
+date = "2020-Summer"
+title = "Link Invariants, Categorification and Algebraic Geometry"
+description = "Arik Wilbert"
+category = "course"
+links = [{ label = "Notes", href = "https://dzackgarza.com/rawnotes/Class_Notes/2020/Summer/Categorification/Categorification.pdf" }]
+
+[[events]]
+date = "2020-Summer"
+title = "Lee's Introduction to Smooth Manifolds (reading)"
+description = "Mike Usher"
+category = "course"
+links = [{ label = "Notes", href = "https://dzackgarza.com/rawnotes/Class_Notes/2020/Summer/LeeManifolds/Manifolds.pdf" }]
+
+[[events]]
+date = "2020-Spring"
+title = "Commutative Algebra"
+description = "Pete Clark"
+category = "course"
+links = [{ label = "Notes", href = "https://dzackgarza.com/rawnotes/Class_Notes/2020/Spring/Commutative%20Algebra/Commutative_Algebra_Notes.pdf" }]
+
+[[events]]
+date = "2020-Spring"
+title = "Category O"
+description = "Brian Boe"
+category = "course"
+links = [{ label = "Notes", href = "https://dzackgarza.com/rawnotes/Class_Notes/2020/Spring/CategoryO/CategoryO.pdf" }]
+
+[[events]]
+date = "2020-Spring"
+title = "Complex Analysis"
+description = "Jingzhi Tie"
+category = "course"
+links = [{ label = "Notes", href = "https://dzackgarza.com/rawnotes/Class_Notes/2020/Spring/Complex%20Analysis/ComplexAnalysis.pdf" }]
+
+[[events]]
+date = "2020-Spring"
+title = "Moduli Spaces"
+description = "Ben Bakker"
+category = "course"
+links = [{ label = "Notes", href = "https://dzackgarza.com/rawnotes/Class_Notes/2020/Spring/Moduli%20Spaces/ModuliSpaces.pdf" }]
+
+[[events]]
+date = "2020-Spring"
+title = "Morse Theory (partial)"
+description = "Akram Alishahi"
+category = "course"
+links = [{ label = "Notes", href = "https://dzackgarza.com/rawnotes/Class_Notes/2020/Spring/Morse%20Theory/FullNotes.pdf" }]
+
+[[events]]
+date = "2019-Fall"
+title = "Abstract Algebra"
+description = "Daniel Nakano"
+category = "course"
+links = [{ label = "Notes", href = "https://dzackgarza.com/rawnotes/Class_Notes/2019/Algebra/Algebra.pdf" }]
+
+[[events]]
+date = "2019-Fall"
+title = "Real Analysis"
+description = "Neil Lyall"
+category = "course"
+links = [{ label = "Notes", href = "https://dzackgarza.com/rawnotes/Class_Notes/2019/Real%20Analysis/CourseNotes.pdf" }]
+
+[[events]]
+date = "2019-Fall"
+title = "Lie Algebras"
+description = "Chun-Ju Lai"
+category = "course"
+links = [{ label = "Notes", href = "https://dzackgarza.com/rawnotes/Class_Notes/2019/Lie%20Algebras/CourseNotes.pdf" }]
+
+[[events]]
+date = "2019-Fall"
+title = "Differential Topology"
+description = "Weiwei Wu"
+category = "course"
+
+[[types]]
+key = "service"
+label = "Service"
+icon = "paper"
+
+# ── Service ──────────────────────────────────────────────────────────────
+
+[[events]]
+date = "2021-Fall"
+title = "Directed Reading Program Mentor — Diophantine Geometry"
+description = "Mentored an undergraduate in Diophantine geometry and introductory algebraic number theory."
+category = "service"
+tags = ["Mentoring"]
+
+[[events]]
+date = "2021-Summer"
+title = "Directed Reading Program Mentor — L-Functions"
+description = "Mentored an undergraduate in L-functions, complex analysis, and the prime number theorem."
+category = "service"
+tags = ["Mentoring"]
+
+[[events]]
+date = "2021-Fall"
+title = "Co-Organizer — UGA Graduate Student Seminar"
+description = "Co-organized the UGA Graduate Student Seminar series."
+category = "service"
+tags = ["Organization"]
+
+[[events]]
+date = "2021-Summer"
+title = "Organizer — Graduate Online Seminar Series (GOSS)"
+description = "Organized the GOSS seminar series."
+category = "service"
+tags = ["Organization"]
+
+[[events]]
+date = "2021-Summer"
+title = "Co-Organizer — Mock AMS (UGA)"
+description = "Co-organized the Mock AMS conference at UGA."
+category = "service"
+tags = ["Organization"]
+
+[[events]]
+date = "2020-Summer"
+title = "Co-Organizer — Graduate Online Anything Topology and Geometry Series (GOATS)"
+description = "Co-organized GOATS 1–3 with Sarah Blackwell."
+category = "service"
+tags = ["Organization"]
+links = [
+  { label = "GOATS 3", href = "https://dzackgarza.com/GOATS/2020/July/" },
+  { label = "GOATS 2", href = "https://dzackgarza.com/GOATS/2020/June/" },
+  { label = "GOATS 1", href = "https://dzackgarza.com/GOATS/2020/April/" },
+]
+
+[[events]]
+date = "2021-Summer"
+title = "Qualifying Exam Review Organizer — Algebra, Real Analysis, Complex Analysis, Algebraic Topology"
+description = "Organized qualifying exam review sessions for UGA graduate students."
+category = "service"
+tags = ["Courses"]
+
+[[events]]
+date = "2021-Spring"
+title = "Qualifying Exam Review Organizer — Algebra and Real Analysis"
+description = "Organized qualifying exam review sessions for Algebra and Real Analysis."
+category = "service"
+tags = ["Courses"]
+
+[[events]]
+date = "2017-2018"
+title = "President — Society of Undergraduate Mathematics Students (UCSD)"
+description = "Served as president of SUMS at UC San Diego."
+category = "service"
+tags = ["Clubs"]

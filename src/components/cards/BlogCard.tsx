@@ -1,10 +1,12 @@
-import { Clock } from 'lucide-react';
+import { Calendar, Clock } from 'lucide-react';
 import Tag from '@/components/Tag';
 
 export interface BlogPost {
   title: string;
   slug: string;
   date: string;
+  updatedDate?: string;
+  image: string;
   tags?: string[];
   categories?: string[];
   excerpt?: string;
@@ -18,49 +20,52 @@ interface BlogCardProps {
   onTagClick?: (tag: string) => void;
 }
 
-const BlogCard = ({ post, basePath, onCategoryClick, onTagClick }: BlogCardProps) => (
-  <div className="card bg-base-100 shadow-sm">
+const formatDate = (d: string) =>
+  new Date(d).toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  });
+
+const BlogCard = ({ post, basePath }: BlogCardProps) => (
+  <a
+    href={`${basePath}/${post.slug}`}
+    className="card sm:card-side hover:bg-base-200 transition-colors bg-base-100 shadow-sm"
+  >
+    <figure className="w-24 shrink-0">
+      <img src={post.image} alt={post.title} loading="lazy" />
+    </figure>
     <div className="card-body">
-      <h2 className="card-title">
-        <a href={`${basePath}/${post.slug}`} className="link link-hover">
-          {post.title}
-        </a>
-      </h2>
-
+      <h2 className="card-title">{post.title}</h2>
       {post.excerpt && <p>{post.excerpt}</p>}
-
-      <div className="flex items-center gap-2 text-sm">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+        <span className="inline-flex items-center gap-1">
+          <Calendar className="w-3 h-3" />
+          {formatDate(post.date)}
+        </span>
+        {post.updatedDate && post.updatedDate !== post.date && (
+          <span className="inline-flex items-center gap-1">
+            <span className="opacity-50">updated</span>
+            {formatDate(post.updatedDate)}
+          </span>
+        )}
         {post.readMinutes !== undefined && (
-          <span className="flex items-center gap-1">
-            <Clock className="w-3.5 h-3.5" />
+          <span className="inline-flex items-center gap-1">
+            <Clock className="w-3 h-3" />
             {post.readMinutes} min read
           </span>
         )}
-
-        {post.categories &&
-          post.categories.length > 0 &&
-          post.categories.map((c) => (
-            <Tag
-              key={c}
-              label={c}
-              onClick={onCategoryClick ? () => onCategoryClick(c) : undefined}
-            />
-          ))}
       </div>
-
-      {post.tags && post.tags.length > 0 && (
-        <div className="card-actions justify-end">
-          {post.tags.map((tag) => (
-            <Tag
-              key={tag}
-              label={tag}
-              onClick={onTagClick ? () => onTagClick(tag) : undefined}
-            />
-          ))}
-        </div>
-      )}
+      <div className="card-actions justify-end">
+        {post.categories?.map((c) => (
+          <Tag key={c} label={c} />
+        ))}
+        {post.tags?.map((t) => (
+          <Tag key={t} label={t} />
+        ))}
+      </div>
     </div>
-  </div>
+  </a>
 );
 
 export default BlogCard;
