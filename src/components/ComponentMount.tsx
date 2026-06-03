@@ -38,6 +38,8 @@ const paperSchema = z.strictObject({
   image: z.string(),
   tags: z.array(z.string()),
   arxiv: z.string().optional(),
+  journal: z.string().optional(),
+  doi: z.string().optional(),
   links: z.array(z.strictObject({ label: z.string(), href: z.string() })),
 });
 

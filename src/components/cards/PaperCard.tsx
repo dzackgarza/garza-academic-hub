@@ -16,6 +16,8 @@ export interface Paper {
   image: string;
   tags: string[];
   arxiv?: string;
+  journal?: string;
+  doi?: string;
   links: PaperLink[];
 }
 
@@ -41,17 +43,27 @@ const PaperCard = ({ paper }: PaperCardProps) => (
         </span>
       </div>
       <h2 className="card-title text-lg leading-snug">{paper.title}</h2>
+      {paper.journal && (
+        <p className="text-sm font-semibold italic text-base-content/90">
+          Published in: {paper.journal}
+          {paper.doi && (
+            <span className="not-italic font-normal text-muted-foreground ml-2">
+              (DOI: <a href={`https://doi.org/${paper.doi}`} target="_blank" rel="noopener noreferrer" className="link link-hover text-primary">{paper.doi}</a>)
+            </span>
+          )}
+        </p>
+      )}
       <p className="text-sm text-base-content/70">{paper.authors.join(', ')}</p>
       <p className="text-sm leading-relaxed text-base-content/80">{paper.abstract}</p>
-      <div className="card-actions justify-start">
+      <div className="flex flex-wrap items-center gap-4 mt-2">
         {paper.arxiv && (
           <a
             href={`https://arxiv.org/abs/${paper.arxiv}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn btn-primary btn-sm"
+            className="link link-primary inline-flex items-center gap-1.5 text-sm font-semibold"
           >
-            <FileText className="h-3.5 w-3.5" />
+            <FileText className="h-4 w-4" />
             arXiv:{paper.arxiv}
           </a>
         )}
@@ -61,9 +73,9 @@ const PaperCard = ({ paper }: PaperCardProps) => (
             href={link.href}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn btn-outline btn-sm"
+            className="link link-hover inline-flex items-center gap-1.5 text-sm text-base-content/70 hover:text-primary font-medium"
           >
-            <ExternalLink className="h-3.5 w-3.5" />
+            <ExternalLink className="h-4 w-4" />
             {link.label}
           </a>
         ))}
