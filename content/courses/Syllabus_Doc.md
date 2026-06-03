@@ -58,7 +58,7 @@ If this is the case, any changes will be announced to the class.**
 
 - The website for this section can be found at
   
-  [Course website](/website/courses/2020/Fall/1113/1113).
+  [Course website](/website/courses/2020/1113/).
 
 - The department maintains a special web page for this course on the departmental website. 
   - At this time it is out of date, and the information is not consistent with the practices for this semester.

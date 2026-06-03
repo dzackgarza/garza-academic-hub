@@ -1,43 +1,80 @@
-import { ExternalLink } from 'lucide-react';
+import { ExternalLink, FileText } from 'lucide-react';
 import Tag from '@/components/Tag';
 
-export interface PaperCardProps {
-  title: string;
-  description: string;
-  image: string;
-  tags: string[];
-  links: { label: string; href: string }[];
+export interface PaperLink {
+  label: string;
+  href: string;
 }
 
-const PaperCard = ({ title, description, image, tags, links }: PaperCardProps) => (
-  <div className="card bg-base-100 w-64 shadow-sm">
-    <figure>
-      <img src={image} alt={title} loading="lazy" />
+export interface Paper {
+  id: string;
+  title: string;
+  year: number;
+  authors: string[];
+  status: string;
+  abstract: string;
+  image: string;
+  tags: string[];
+  arxiv?: string;
+  links: PaperLink[];
+}
+
+interface PaperCardProps {
+  paper: Paper;
+}
+
+const PaperCard = ({ paper }: PaperCardProps) => (
+  <article className="card lg:card-side bg-base-100 shadow-sm hover:bg-base-200 transition-colors">
+    <figure className="lg:w-36 shrink-0 bg-base-200">
+      <img
+        src={paper.image}
+        alt={paper.title}
+        loading="lazy"
+        className="h-full w-full object-cover"
+      />
     </figure>
-    <div className="card-body">
-      <h2 className="card-title">{title}</h2>
-      <p>{description}</p>
-      <div className="card-actions justify-start">
-        {tags.map((tag) => (
-          <Tag key={tag} label={tag} />
-        ))}
+    <div className="card-body gap-3">
+      <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+        <span>{paper.year}</span>
+        <span className="badge badge-sm badge-outline badge-primary">
+          {paper.status}
+        </span>
       </div>
-      <div className="card-actions justify-end">
-        {links.map((link) => (
+      <h2 className="card-title text-lg leading-snug">{paper.title}</h2>
+      <p className="text-sm text-base-content/70">{paper.authors.join(', ')}</p>
+      <p className="text-sm leading-relaxed text-base-content/80">{paper.abstract}</p>
+      <div className="card-actions justify-start">
+        {paper.arxiv && (
           <a
-            key={link.label}
+            href={`https://arxiv.org/abs/${paper.arxiv}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-primary btn-sm"
+          >
+            <FileText className="h-3.5 w-3.5" />
+            arXiv:{paper.arxiv}
+          </a>
+        )}
+        {paper.links.map((link) => (
+          <a
+            key={`${paper.id}-${link.label}`}
             href={link.href}
             target="_blank"
             rel="noopener noreferrer"
-            className="link link-hover inline-flex items-center gap-1"
+            className="btn btn-outline btn-sm"
           >
-            <ExternalLink className="w-3 h-3 shrink-0" />
+            <ExternalLink className="h-3.5 w-3.5" />
             {link.label}
           </a>
         ))}
       </div>
+      <div className="flex flex-wrap gap-1.5">
+        {paper.tags.map((tag) => (
+          <Tag key={`${paper.id}-${tag}`} label={tag} />
+        ))}
+      </div>
     </div>
-  </div>
+  </article>
 );
 
 export default PaperCard;

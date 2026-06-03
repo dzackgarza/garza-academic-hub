@@ -4,6 +4,7 @@ import { z } from 'zod';
 import ContentCollection, { type CollectionItem } from '@/components/ContentGallery';
 import BlogListing, { type Post } from '@/components/BlogListing';
 import MediaGallery, { type MediaItem } from '@/components/MediaGallery';
+import PapersListing, { type Paper } from '@/components/PapersListing';
 import Timeline, { type TimelineEvent } from '@/components/Timeline';
 import TeachingTimeline, { type TeachingEvent } from '@/components/TeachingTimeline';
 import type { TypeDef } from '@/components/FilterControls';
@@ -12,19 +13,32 @@ import type { TypeDef } from '@/components/FilterControls';
 // Schemas for Fail-Fast Runtime Ingestion Validation
 // ---------------------------------------------------------------------------
 
-const typeDefSchema = z.object({
+const typeDefSchema = z.strictObject({
   key: z.string(),
   label: z.string(),
   icon: z.string().optional(),
 });
 
-const collectionItemSchema = z.object({
+const collectionItemSchema = z.strictObject({
   category: z.string(),
   title: z.string(),
   image: z.string(),
   description: z.string(),
   tags: z.array(z.string()),
-  links: z.array(z.object({ label: z.string(), href: z.string() })),
+  links: z.array(z.strictObject({ label: z.string(), href: z.string() })),
+});
+
+const paperSchema = z.strictObject({
+  id: z.string(),
+  title: z.string(),
+  year: z.number(),
+  authors: z.array(z.string()),
+  status: z.string(),
+  abstract: z.string(),
+  image: z.string(),
+  tags: z.array(z.string()),
+  arxiv: z.string().optional(),
+  links: z.array(z.strictObject({ label: z.string(), href: z.string() })),
 });
 
 const mediaItemSchema = z.object({
@@ -48,12 +62,17 @@ const postSchema = z.object({
   readMinutes: z.number().optional(),
 });
 
-const academicCollectionSchema = z.object({
+const academicCollectionSchema = z.strictObject({
   items: z.array(collectionItemSchema),
   types: z.array(typeDefSchema).optional(),
   columns: z.union([z.literal(2), z.literal(3)]).optional(),
   rows: z.union([z.literal(2), z.literal(3)]).optional(),
   layout: z.enum(['grid', 'scroller']).optional(),
+  filterable: z.boolean().optional(),
+});
+
+const papersListingSchema = z.strictObject({
+  papers: z.array(paperSchema),
   filterable: z.boolean().optional(),
 });
 
@@ -111,6 +130,15 @@ const registry = {
       />
     );
   },
+  PapersListing: (data: unknown) => {
+    const props = papersListingSchema.parse(data);
+    return (
+      <PapersListing
+        papers={props.papers as Paper[]}
+        filterable={props.filterable}
+      />
+    );
+  },
   MediaGallery: (data: unknown) => {
     const props = mediaGallerySchema.parse(data);
     return (
@@ -154,10 +182,17 @@ export function mountComponents(container: HTMLElement): () => void {
 
   container.querySelectorAll<HydratedElement>('[data-component]').forEach((el) => {
     const componentName = el.getAttribute('data-component');
-    if (!componentName || !(componentName in registry)) return;
+    if (!componentName) {
+      throw new Error('data-component placeholder is missing component name');
+    }
+    if (!(componentName in registry)) {
+      throw new Error(`unknown data-component: ${componentName}`);
+    }
 
     const jsonStr = el.getAttribute('data-json');
-    if (!jsonStr) return;
+    if (!jsonStr) {
+      throw new Error(`data-component ${componentName} is missing data-json`);
+    }
 
     // Fail-fast parse and validate
     const rawData = JSON.parse(jsonStr);

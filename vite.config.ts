@@ -4,8 +4,12 @@ import tailwindcss from '@tailwindcss/vite';
 import path from 'path';
 import fs from 'fs';
 import { spawnSync } from 'child_process';
+import { createRequire } from 'module';
 import { componentTagger } from 'lovable-tagger';
 import sitemap from 'vite-plugin-sitemap';
+
+const require = createRequire(import.meta.url);
+const { BASE_PATH } = require('./site.config.cjs') as { BASE_PATH: string };
 
 /** Watches content/**\/*.md and re-runs compile.cjs on changes, then full-reloads. */
 function contentWatcher(): Plugin {
@@ -53,7 +57,7 @@ const sitemapRoutes: string[] = fs.existsSync(manifestPath)
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  base: '/website/',
+  base: BASE_PATH + '/',
   publicDir: path.resolve(__dirname, 'content/public'),
   plugins: [
     tailwindcss(),

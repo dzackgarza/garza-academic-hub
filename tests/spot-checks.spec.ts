@@ -37,11 +37,11 @@ const VIEWPORTS = [
 ];
 
 test.describe('Multi-Viewport Spot-Check Screenshots Generator', () => {
-  test('Generate all spot-checks sequentially in a single session', async ({ page }) => {
-    // Enable longer timeout for the combined generation run
-    test.setTimeout(180000);
+  for (const viewport of VIEWPORTS) {
+    test(`Generate all spot-checks for ${viewport.name} sequentially`, async ({ page }) => {
+      // Enable longer timeout for the generation run
+      test.setTimeout(240000);
 
-    for (const viewport of VIEWPORTS) {
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
 
       for (const route of ROUTES) {
@@ -60,6 +60,6 @@ test.describe('Multi-Viewport Spot-Check Screenshots Generator', () => {
           fullPage: true,
         });
       }
-    }
-  });
+    });
+  }
 });

@@ -1,0 +1,10 @@
+filters:
+- /home/dzack/.pandoc/filters/components.lua
+- content/.meta/filters/base-url.lua
+from: markdown
+html-math-method:
+  method: mathjax
+metadata-files:
+- .generated/pandoc-data/site.yaml
+template: content/.meta/templates/site-template.html
+to: html

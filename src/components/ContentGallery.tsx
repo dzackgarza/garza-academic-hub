@@ -1,5 +1,5 @@
 import FilterControls from '@/components/FilterControls';
-import PaperCard from '@/components/cards/PaperCard';
+import DocumentCard from '@/components/cards/DocumentCard';
 
 export interface CollectionItem {
   category: string;
@@ -48,7 +48,7 @@ const ContentCollection = ({
               className="not-prose grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
             >
               {cards.map((item, i) => (
-                <PaperCard
+                <DocumentCard
                   key={i}
                   title={item.title}
                   description={item.description}
@@ -65,7 +65,7 @@ const ContentCollection = ({
           <div key={filterKey} className="not-prose overflow-x-auto pb-2">
             <div className="grid grid-cols-1 sm:grid-cols-none sm:grid-flow-col sm:grid-rows-2 sm:w-max gap-4">
               {cards.map((item, i) => (
-                <PaperCard
+                <DocumentCard
                   key={i}
                   title={item.title}
                   description={item.description}

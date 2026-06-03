@@ -1,0 +1,18 @@
+[[papers]]
+id = "compact-moduli-enriques-degree-2"
+image = "/website/assets/images/covers/under_construction.png"
+title = "Compact moduli of Enriques surfaces with a numerical polarization of degree 2"
+year = 2023
+authors = ["Valery Alexeev", "Phil Engel", "D. Zack Garza", "Luca Schaffler"]
+status = "Preprint"
+abstract = "Constructs compact moduli spaces for Enriques surfaces with a numerical polarization of degree 2, in joint work with Valery Alexeev, Phil Engel, and Luca Schaffler."
+tags = ["Algebraic Geometry", "Moduli Spaces", "Enriques Surfaces"]
+arxiv = "2312.03638"
+
+[[papers.links]]
+label = "arXiv"
+href = "https://arxiv.org/abs/2312.03638"
+
+[[papers.links]]
+label = "Slides"
+href = "#"

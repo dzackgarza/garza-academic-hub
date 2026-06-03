@@ -32,29 +32,24 @@ if (!outputDir) {
 const repoRoot = process.cwd();
 const manifestPath = path.join(repoRoot, '.generated', 'site-manifest.json');
 const distShellPath = path.join(repoRoot, 'dist', 'index.html');
-const pandocPagesDir = path.join(repoRoot, '.generated', 'pages');
-
-if (!fs.existsSync(manifestPath)) {
-  console.error(`[assemble-pages] Missing manifest: ${manifestPath}`);
-  process.exit(1);
-}
-if (!fs.existsSync(distShellPath)) {
-  console.error(`[assemble-pages] Missing React shell: ${distShellPath}`);
-  process.exit(1);
-}
-
 const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
 const distShell = fs.readFileSync(distShellPath);
 
+function getDestPath(outputDir, routePath) {
+  if (routePath === '/') {
+    return path.join(outputDir, 'index.html');
+  }
+  if (routePath.endsWith('/')) {
+    return path.join(outputDir, routePath, 'index.html');
+  }
+  return path.join(outputDir, `${routePath}.html`);
+}
+
 for (const route of manifest.routes) {
-  if (route.type !== 'page') continue;
+  if (route.type === 'post') continue;
 
-  // Nginx needs `index.html` at the webroot; home compiles to `home.html`.
-  const outSlug = route.path === '/' ? 'index' : route.path.slice(1);
-  const pandocSlug = route.path === '/' ? 'home' : route.path.slice(1);
-
-  const destPath = path.join(outputDir, `${outSlug}.html`);
-  const pandocSource = path.join(pandocPagesDir, `${pandocSlug}.html`);
+  const destPath = getDestPath(outputDir, route.path);
+  const pandocSource = path.join(repoRoot, route.output);
 
   if (!fs.existsSync(pandocSource)) {
     console.error(`[assemble-pages] Missing Pandoc output for route "${route.path}": ${pandocSource}`);
@@ -65,6 +60,8 @@ for (const route of manifest.routes) {
   const islandCount = (pandocContent.match(/data-component=/g) || []).length;
   const needsShell = islandCount > 0;
 
+  fs.mkdirSync(path.dirname(destPath), { recursive: true });
+
   if (needsShell) {
     fs.writeFileSync(destPath, distShell);
   } else {
@@ -72,5 +69,6 @@ for (const route of manifest.routes) {
   }
 
   const strategy = needsShell ? `react-shell (${islandCount} island(s))` : 'pandoc-direct';
-  console.log(`  [assemble] ${route.path.padEnd(16)} → ${outSlug}.html  [${strategy}]`);
+  console.log(`  [assemble] ${route.path.padEnd(24)} → ${path.relative(outputDir, destPath)}  [${strategy}]`);
 }
+

@@ -1,0 +1,17 @@
+filters:
+- /home/dzack/.pandoc/filters/include.lua
+- /home/dzack/.pandoc/filters/convert_math_delimiters.lua
+- /home/dzack/.pandoc/filters/obsidian.lua
+- /home/dzack/.pandoc/filters/youtube.lua
+- /home/dzack/.pandoc/filters/post-navigation.lua
+- /home/dzack/.pandoc/filters/tikzcd.lua
+- content/.meta/filters/base-url.lua
+from: markdown+tex_math_single_backslash
+html-math-method:
+  method: mathjax
+metadata-files:
+- .generated/pandoc-data/site.yaml
+table-of-contents: true
+template: content/.meta/templates/site-template.html
+to: html
+toc-depth: 3

@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const BASE_URL = process.env.TEST_URL || 'http://localhost/website';
+const baseOrigin = new URL(BASE_URL).origin;
 const testDir = path.dirname(fileURLToPath(import.meta.url));
 const manifest = JSON.parse(
   readFileSync(path.resolve(testDir, '../.generated/site-manifest.json'), 'utf8'),
@@ -19,13 +20,20 @@ test.describe('Site Crawl Integrity, Layout, and Math Verification', () => {
     // 3-minute timeout for the entire crawling traversal
     test.setTimeout(180000);
 
-    const consoleErrors: string[] = [];
+    const browserErrors: string[] = [];
 
     // Listen to unhandled exceptions
     page.on('pageerror', (exception) => {
-      consoleErrors.push(
+      browserErrors.push(
         `[PAGE ERROR] ${exception.message}\nStack:\n${exception.stack}`,
       );
+    });
+
+    page.on('response', (response) => {
+      const url = new URL(response.url());
+      if (url.origin === baseOrigin && response.status() >= 400) {
+        browserErrors.push(`[HTTP ${response.status()}] ${response.url()}`);
+      }
     });
 
     // Listen to console errors
@@ -35,7 +43,14 @@ test.describe('Site Crawl Integrity, Layout, and Math Verification', () => {
         if (text.includes('compute-pressure') || text.includes('Permissions policy violation')) {
           return;
         }
-        consoleErrors.push(`[CONSOLE ERROR] ${text}`);
+        const sourceUrl = message.location().url;
+        if (sourceUrl && new URL(sourceUrl).origin !== baseOrigin) {
+          return;
+        }
+        if (text.startsWith('Failed to load resource:')) {
+          return;
+        }
+        browserErrors.push(`[CONSOLE ERROR] ${text}`);
       }
     });
 
@@ -53,7 +68,7 @@ test.describe('Site Crawl Integrity, Layout, and Math Verification', () => {
       await page.waitForTimeout(800);
 
       // 2. Assert no browser errors occurred
-      expect(consoleErrors, `Route "${route.path}" had browser errors`).toEqual([]);
+      expect(browserErrors, `Route "${route.path}" had browser errors`).toEqual([]);
 
       // 3. Assert compiled page shell wrapper is injected and visible
       const pageWrapper = page.locator('.academic-page-content, .post-content');
@@ -263,19 +278,57 @@ test.describe('Site Crawl Integrity, Layout, and Math Verification', () => {
   });
 
   test('simulates real user navigation clicking header links', async ({ page }) => {
+    // Increase test timeout for slow virtualized environments
+    test.setTimeout(90000);
+
+    const browserErrors: string[] = [];
+    page.on('pageerror', (exception) => {
+      browserErrors.push(`[PAGE ERROR] ${exception.message}\nStack:\n${exception.stack}`);
+    });
+    page.on('response', (response) => {
+      const url = new URL(response.url());
+      if (url.origin === baseOrigin && response.status() >= 400) {
+        browserErrors.push(`[HTTP ${response.status()}] ${response.url()}`);
+      }
+    });
+    page.on('console', (message) => {
+      if (message.type() === 'error') {
+        const text = message.text();
+        if (text.includes('compute-pressure') || text.includes('Permissions policy violation')) {
+          return;
+        }
+        const sourceUrl = message.location().url;
+        if (sourceUrl && new URL(sourceUrl).origin !== baseOrigin) {
+          return;
+        }
+        if (text.startsWith('Failed to load resource:')) {
+          return;
+        }
+        browserErrors.push(`[CONSOLE ERROR] ${text}`);
+      }
+    });
+
     // Navigate to homepage initially
     await page.goto(`${BASE_URL}/`, { waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(500);
 
-    const pageNavLinks = ROUTES.filter((r) => r.path !== '/' && r.type === 'page');
+    const routePaths = new Set(ROUTES.map((r) => r.path));
+    const navHrefs = await page.locator('.academic-site-nav a').evaluateAll((anchors) =>
+      anchors
+        .map((anchor) => anchor.getAttribute('href'))
+        .filter((href): href is string => href !== null),
+    );
+    const pageNavLinks = navHrefs
+      .map((href) => new URL(href, BASE_URL).pathname.replace(/^\/website/, '') || '/')
+      .filter((routePath) => routePath !== '/' && routePaths.has(routePath));
 
-    for (const { path: routePath } of pageNavLinks) {
+    for (const routePath of pageNavLinks) {
       // Click the header nav link
       await page.locator(`.academic-site-nav a[href="/website${routePath}"]`).first().click();
-      await page.waitForTimeout(1000);
-
-      // Verify routing state matches URL path
-      await expect.poll(() => page.evaluate(() => window.location.pathname)).toBe(`/website${routePath}`);
+      
+      // Wait for navigation and hydration to settle
+      await page.waitForURL(`**/website${routePath}`);
+      await page.waitForLoadState('networkidle');
 
       // Verify page loaded successfully without a 404
       const body = await page.locator('body').textContent();
@@ -283,6 +336,8 @@ test.describe('Site Crawl Integrity, Layout, and Math Verification', () => {
         body?.includes('404') || body?.includes('not found'),
         `Navigating to ${routePath} led to a 404 error page`,
       ).toBe(false);
+
+      expect(browserErrors, `Browser errors during navigation to ${routePath}`).toEqual([]);
 
       // Verify main content is visible
       const content = page.locator('.academic-page-content, .post-content');

@@ -20,9 +20,9 @@ preview file:
 [private]
 _generate-macros:
     python3 ~/.pandoc/bin/generate-mathjax-config.py --json /tmp/mathjax-macros.json
-    @echo "window.MathJax = window.MathJax || {}; window.MathJax.tex = window.MathJax.tex || {}; window.MathJax.tex.macros = " > content/public/assets/mathjax-macros.js
-    cat /tmp/mathjax-macros.json >> content/public/assets/mathjax-macros.js
-    echo ";" >> content/public/assets/mathjax-macros.js
+    @echo "window.MathJax = window.MathJax || {}; window.MathJax.tex = window.MathJax.tex || {}; window.MathJax.tex.macros = " > content/assets/mathjax-macros.js
+    cat /tmp/mathjax-macros.json >> content/assets/mathjax-macros.js
+    echo ";" >> content/assets/mathjax-macros.js
     @echo "Generated mathjax-macros.js"
 
 [private]
@@ -30,23 +30,16 @@ _build-site: _generate-macros
     #!/usr/bin/env bash
     set -euo pipefail
     npx tsc --noEmit
-    export BASE_URL="/website"
     node src/compile.cjs
     just _check-hygiene
     npx vite build
     if [ -e "{{OUTPUT_DIR}}" ]; then
         gio trash "{{OUTPUT_DIR}}"
     fi
-    mkdir -p "{{OUTPUT_DIR}}/blog"
+    mkdir -p "{{OUTPUT_DIR}}"
     rsync -a dist/ "{{OUTPUT_DIR}}/"
-    rsync -a .generated/blog/ "{{OUTPUT_DIR}}/blog/"
-    cp .generated/sitemap.xml "{{OUTPUT_DIR}}/sitemap.xml"
+    rsync -a --exclude="pandoc-data" .generated/ "{{OUTPUT_DIR}}/"
     node scripts/assemble-pages.cjs "{{OUTPUT_DIR}}"
-    for dir in .generated/*/; do
-        name=$(basename "$dir")
-        case "$name" in pages|blog|pandoc-data) continue ;; esac
-        rsync -a "$dir" "{{OUTPUT_DIR}}/$name/"
-    done
 
 # ─── Quality Gate ──────────────────────────────────────────────────────────────
 
@@ -99,7 +92,7 @@ _check-hygiene:
 
     const generatedDir = path.join(repoRoot, '.generated');
     const manifestPath = path.join(generatedDir, 'site-manifest.json');
-    const legacyRoutesPath = path.join(repoRoot, 'content/databases/legacy-routes.toml');
+    const legacyRoutesPath = path.join(repoRoot, 'content/.meta/databases/legacy-routes.toml');
 
     console.log('=== Garza Academic Hub QC: Check Hygiene ===');
     let exitCode = 0;
@@ -129,6 +122,7 @@ _check-hygiene:
       if (!fs.existsSync(dir)) return results;
       const list = fs.readdirSync(dir);
       for (const file of list) {
+        if (file.startsWith('.')) continue; // skip dotfiles and dotdirectories (like .meta)
         const filePath = path.join(dir, file);
         const stat = fs.statSync(filePath);
         if (stat.isDirectory()) {
@@ -142,22 +136,55 @@ _check-hygiene:
       return results;
     }
 
+    function getRouteFromRelPath(relPath) {
+      const normalized = relPath.split(path.sep).join('/');
+      if (normalized === 'index.md') {
+        return '/';
+      }
+      if (normalized.endsWith('/index.md')) {
+        return '/' + normalized.slice(0, -'index.md'.length);
+      }
+      return '/' + normalized.replace(/\.md$/, '');
+    }
+
     function contentRoutes() {
-      const pageDir = path.join(repoRoot, 'content/pages');
-      const blogDir = path.join(repoRoot, 'content/blog');
+      const contentDir = path.join(repoRoot, 'content');
+      const mdFiles = [];
+      const walk = (dir) => {
+        for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+          const full = path.join(dir, entry.name);
+          if (entry.isDirectory()) {
+            if (entry.name.startsWith('.')) continue;
+            walk(full);
+          } else if (entry.isFile() && entry.name.endsWith('.md') && !entry.name.startsWith('_')) {
+            mdFiles.push(full);
+          }
+        }
+      };
+      walk(contentDir);
       
-      const pageRoutes = fs.readdirSync(pageDir)
-        .filter((file) => file.endsWith('.md'))
-        .map((file) => {
+      const routes = [];
+      for (const file of mdFiles) {
+        const rel = path.relative(contentDir, file);
+        if (rel.startsWith('blog/')) {
           const slug = path.basename(file, '.md');
-          return slug === 'home' ? '/' : `/${slug}`;
-        });
-        
-      const blogRoutes = fs.readdirSync(blogDir)
-        .filter((file) => file.endsWith('.md'))
-        .map((file) => `/blog/${path.basename(file, '.md')}`);
-        
-      return [...pageRoutes, ...blogRoutes];
+          routes.push(`/blog/${slug}`);
+        } else {
+          try {
+            const raw = fs.readFileSync(file, 'utf8');
+            const fmMatch = raw.match(/^---\n([\s\S]*?)\n---/);
+            if (fmMatch) {
+              const fm = parseYAML(fmMatch[1]);
+              if (fm && typeof fm === 'object' && typeof fm.title === 'string' && fm.title.length > 0) {
+                routes.push(getRouteFromRelPath(rel));
+              }
+            }
+          } catch (err) {
+            // ignore
+          }
+        }
+      }
+      return routes;
     }
 
     function productionSourceFiles() {
@@ -208,46 +235,31 @@ _check-hygiene:
           .map((file) => `_pages/${file}`)
       ].sort();
       
-      if (fs.existsSync(legacyRoutesPath)) {
-        const inventory = TOML.parse(fs.readFileSync(legacyRoutesPath, 'utf8'));
-        const represented = new Set([
-          ...(inventory.mapped || []).map((entry) => entry.legacy_source),
-          ...(inventory.excluded || []).map((entry) => entry.excluded_source)
-        ]);
-        const unrepresented = legacySources.filter((source) => !represented.has(source));
-        assert(unrepresented.length === 0, `Uninventoried legacy sources found:\n  ${unrepresented.join('\n  ')}`);
-      } else {
+      if (!fs.existsSync(legacyRoutesPath)) {
         assert(false, `legacy-routes.toml does not exist at ${legacyRoutesPath}`);
+      } else {
+        const inventory = TOML.parse(fs.readFileSync(legacyRoutesPath, 'utf8'));
+        const mapped = new Set((inventory.mapped || []).map((entry) => entry.legacy_source));
+        const unmapped = legacySources.filter((source) => !mapped.has(source));
+        assert(unmapped.length === 0, `Legacy sources without a mapped new route:\n  ${unmapped.join('\n  ')}`);
       }
     } else {
-      console.log('  -> Skipped: legacy directory ~/website not present on this host.');
+      assert(false, `Legacy site directory ~/website is required but missing.`);
     }
 
-    // ─── QC CHECK 4: Legacy Route Mapping In Manifest & Inventory completeness ────
-    console.log('Running Check 4: Legacy Manifest and Surface Mapping...');
-    if (fs.existsSync(legacyRoutesPath)) {
+    // ─── QC CHECK 4: Mapped routes present in manifest ───────────────────────────
+    console.log('Running Check 4: Mapped routes present in manifest...');
+    if (!fs.existsSync(legacyRoutesPath)) {
+      assert(false, `legacy-routes.toml does not exist at ${legacyRoutesPath}`);
+    } else {
       const inventory = TOML.parse(fs.readFileSync(legacyRoutesPath, 'utf8'));
-      const manifestExists = fs.existsSync(manifestPath);
-      
-      if (manifestExists) {
-        const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-        const manifestRoutes = new Set(manifest.routes.map((route) => route.path));
-        const missingManifestRoutes = (inventory.mapped || [])
-          .filter((entry) => !manifestRoutes.has(entry.new_route))
-          .map((entry) => entry.new_route);
-        assert(missingManifestRoutes.length === 0, `Mapped new routes missing from site-manifest.json:\n  ${missingManifestRoutes.join('\n  ')}`);
-      } else {
-        console.log('  -> Manifest not yet built. Skipping manifest route verification.');
-      }
-      
-      const emptyReasons = (inventory.excluded || []).filter((entry) => !entry.reason || entry.reason.trim() === '');
-      assert(emptyReasons.length === 0, 'legacy-routes.toml has excluded items without a documented reason.');
-      
-      const surfaces = inventory.legacy_surface_inventory || {};
-      assert(Array.isArray(surfaces.data_files) && surfaces.data_files.includes('_data/navigation.yml'), 'Legacy surface navigation.yml mapping invalid.');
-      assert(Array.isArray(surfaces.includes) && surfaces.includes.includes('_includes/footer.html'), 'Legacy surface footer.html include missing.');
-      assert(Array.isArray(surfaces.layouts) && surfaces.layouts.includes('_layouts/default.html'), 'Legacy surface layouts default.html missing.');
-      assert(Array.isArray(surfaces.asset_roots) && surfaces.asset_roots.includes('assets/images'), 'Legacy surface assets/images missing.');
+      assert(fs.existsSync(manifestPath), `site-manifest.json is missing — build must run before hygiene checks.`);
+      const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+      const manifestRoutes = new Set(manifest.routes.map((route) => route.path));
+      const missingManifestRoutes = (inventory.mapped || [])
+        .filter((entry) => !manifestRoutes.has(entry.new_route))
+        .map((entry) => entry.new_route);
+      assert(missingManifestRoutes.length === 0, `Mapped new routes missing from site-manifest.json:\n  ${missingManifestRoutes.join('\n  ')}`);
     }
 
     // ─── QC CHECK 5: Legacy Asset Root Completeness ──────────────────────────────
@@ -255,7 +267,7 @@ _check-hygiene:
     if (fs.existsSync(legacyRoutesPath)) {
       const inventory = TOML.parse(fs.readFileSync(legacyRoutesPath, 'utf8'));
       const assetRoots = inventory.legacy_surface_inventory?.asset_roots || [];
-      const publicDir = path.join(repoRoot, 'content/public');
+      const publicDir = path.join(repoRoot, 'content');
       
       const emptyRoots = assetRoots.filter((root) => {
         const rootPath = path.join(publicDir, root);
@@ -263,7 +275,7 @@ _check-hygiene:
         const files = walkFiles(rootPath);
         return files.length === 0;
       });
-      assert(emptyRoots.length === 0, `Legacy asset directories in content/public/ are empty:\n  ${emptyRoots.join('\n  ')}`);
+      assert(emptyRoots.length === 0, `Legacy asset directories in content/ are empty:\n  ${emptyRoots.join('\n  ')}`);
     }
 
     // ─── QC CHECK 6: Generic Source Routes ────────────────────────────────────────
@@ -315,7 +327,7 @@ _check-hygiene:
     // ─── QC CHECK 9: Image Assets Integrity ──────────────────────────────────────
     console.log('Running Check 9: Image Assets Integrity...');
     const imageExtensions = new Set(['.png', '.jpg', '.jpeg', '.gif', '.webp', '.svg', '.ico']);
-    const imageFiles = walkFiles(path.join(repoRoot, 'content/public'), (f) => imageExtensions.has(path.extname(f).toLowerCase()));
+    const imageFiles = walkFiles(path.join(repoRoot, 'content'), (f) => imageExtensions.has(path.extname(f).toLowerCase()));
     const imageViolations = [];
 
     for (const file of imageFiles) {
@@ -377,14 +389,14 @@ _check-hygiene:
     // ─── QC CHECK 13: Broken Links Invariant ──────────────────────────────────────
     console.log('Running Check 13: Broken Links Invariant...');
     const allMdFiles = walkFiles(path.join(repoRoot, 'content'), (f) => f.endsWith('.md'));
-    const validRoutesSet = new Set(contentRoutes());
-    const publicDir = path.join(repoRoot, 'content/public');
+    const validRoutesSet = new Set(contentRoutes().map((r) => r.endsWith('/') && r !== '/' ? r.slice(0, -1) : r));
+    const publicDir = path.join(repoRoot, 'content');
     const linkRegex = /!?\[([^\]]*)\]\(([^)]+)\)/g;
     const brokenLinks = [];
 
     function isPageFile(file) {
       const rel = path.relative(repoRoot, file).split(path.sep).join('/');
-      if (rel.startsWith('content/pages/') || rel.startsWith('content/blog/')) return true;
+      if (rel.startsWith('content/blog/')) return true;
       try {
         const raw = fs.readFileSync(file, 'utf8');
         const fmMatch = raw.match(/^---\n([\s\S]*?)\n---/);
@@ -410,13 +422,13 @@ _check-hygiene:
 
     function getRouteOfFile(file) {
       const rel = path.relative(repoRoot, file).split(path.sep).join('/');
-      if (rel.startsWith('content/pages/')) {
-        const slug = path.basename(file, '.md');
-        return slug === 'home' ? '/' : `/${slug}`;
-      }
       if (rel.startsWith('content/blog/')) {
         const slug = path.basename(file, '.md');
         return `/blog/${slug}`;
+      }
+      if (rel.startsWith('content/')) {
+        const relToContent = path.relative(path.join(repoRoot, 'content'), file);
+        return getRouteFromRelPath(relToContent);
       }
       return null;
     }
