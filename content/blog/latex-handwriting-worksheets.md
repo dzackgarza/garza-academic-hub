@@ -1,4 +1,5 @@
 ---
+image: /website/assets/images/covers/blog-placeholder.png
 title: LaTeX Handwriting Practice Worksheets
 tags:
   - Latex

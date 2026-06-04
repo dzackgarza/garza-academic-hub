@@ -58,7 +58,7 @@ href = "#"
 
 
 [[items]]
-image = "/website/assets/images/covers/under_construction.png"
+image = "/website/assets/images/covers/algebraic_geometry.png"
 title = "K3 Surfaces"
 tags = [ "Algebraic Geometry",]
 category = "notes"
@@ -290,7 +290,7 @@ href = "https://dzackgarza.com/rawnotes/Class_Notes/2021/Spring/FourManifolds/Fo
 
 
 [[items]]
-image = "/website/assets/images/covers/under_construction.png"
+image = "/website/assets/images/covers/rational_points.png"
 title = "Galois Cohomology and Class Field Theory"
 tags = [ "Number Theory",]
 category = "notes"
@@ -645,7 +645,7 @@ href = "/website/assets/pdfs/expository/GW_Talk_June_26.pdf"
 
 
 [[items]]
-image = "/website/assets/images/covers/under_construction.png"
+image = "/website/assets/images/covers/morse_theory.png"
 title = "Tilings and Translation Surfaces"
 tags = [ "Geometry", "Dynamics",]
 category = "talk"

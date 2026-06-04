@@ -1,4 +1,5 @@
 ---
+image: /website/assets/images/covers/blog-placeholder.png
 title: "Links and References"
 slug: "links-and-references"
 date: 2025-06-03

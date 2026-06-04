@@ -1,4 +1,5 @@
 ---
+image: /website/assets/images/covers/blog-placeholder.png
 title: A Brief Introduction to Category Theory
 date: 2017-01-08 00:00:00 -08:00
 categories:

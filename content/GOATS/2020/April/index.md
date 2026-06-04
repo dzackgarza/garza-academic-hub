@@ -1,24 +1,8 @@
 ---
 title: "GOATS 1: April 2020"
-layout: splash
-permalink: /GOATS/2020/April/
-header:
-  overlay_image: /assets/images/GOATS2020_2.png
-  actions:
-    - label: "Participant Registration"
-      url: "https://zoom.us/meeting/register/uJ0qfuuqpzwsTgN2av-s3-PvlvBqUDPLGA"
-    - label: "Contributed Talk Signup (GOATS 2)"
-      url: "https://forms.gle/1uYmPN2bVCAa311v5"
-  caption: "Photo credit: Sarah Blackwell"
-excerpt: "**G**raduate **O**nline **A**nything **T**opology **S**eries 2020: An online mini-conference for graduate students in Geometry and Topology."
-feature_row:
-  - image_path: /assets/images/GOATS2020Poster.png
-    alt: "Conference Poster/Infographic"
-    image_caption: "Poster credit: Sarah Blackwell c/o Piktochart"
-
 ---
 
-The most current iteration of GOATS can be found at [/GOATS_2020/](/GOATS_2020/).
+The most current iteration of GOATS can be found at [/website/GOATS_2020](/GOATS_2020).
 {: .notice--info}
 
 # Information
@@ -45,7 +29,7 @@ We plan to hold these on an ongoing/recurring basis, and will update this page w
 - Title: Partial marked length spectrum rigidity [(Slides)](/assets/pdfs/goats/N_Sawyer 2020 GOATS.pdf)
 - Abstract: The marked length spectrum of a metric on a compact Riemannian manifold records the length of the shortest closed curve in each free homotopy class. It is known that a negatively curved metric on a compact Riemannian manifold is uniquely determined by its marked length spectrum up to isometry. My results show that under certain conditions on the excluded homotopy classes, a partial marked length spectrum also uniquely determines such a metric.
 
-{% include video id="rq3w5W83XVo" provider="youtube" %}
+[▶️ Watch on YouTube](https://www.youtube.com/watch?v=rq3w5W83XVo)
 
 ## 1:00 - 1:10 PM EDT: Break / Social Event
 
@@ -56,14 +40,14 @@ We plan to hold these on an ongoing/recurring basis, and will update this page w
 - Title: Enumeration of Forman Classes of Discrete Morse Functions
 - Abstract: Discrete Morse Theory, pioneered by Robin Forman around the turn of the century, is an analogue of the classic (Smooth) Morse Theory adapted to mimic the results for CW complexes rather than smooth manifolds. Similar to the smooth case, there is a notion of a gradient of a discrete Morse function on a complex. We focus on the one-dimensional case of graphs and provide a novel approach in counting them, then showcase a beautiful connection between these gradients and the graph Laplacian. Lastly, we introduce the notion of the Morse (simplicial) complex associated to a graph and talk about some interesting future directions to continue research.
 
-{% include video id="_Ml8ImDTFWE" provider="youtube" %}
+[▶️ Watch on YouTube](https://www.youtube.com/watch?v=_Ml8ImDTFWE)
 
 ### 1:30 - 1:45 PM EDT: [Hannah Turner](https://sites.google.com/view/hturner/), University of Texas at Austin
   
 - Title: Orderability and branched covers of knots [(Slides)](/assets/pdfs/goats/Hannah_GOATSorderabiltyTalk.pdf)
 - Abstract: Some groups can be given an ordering which is respected by the group operation. The question of when a 3-manifold group is orderable is intimately related to topological properties of the manifold. Three-manifold groups with a $\mathrm{SL}(2,\mathbb{R})$ representation which has trivial Euler class are orderable. We exploit this fact and techniques of Hu and Tran to determine for any branched cyclic cover of a family of hyperbolic knots, whether its fundamental group is orderable.
 
-{% include video id="q_c-GAepjhE" provider="youtube" %}
+[▶️ Watch on YouTube](https://www.youtube.com/watch?v=q_c-GAepjhE)
 
 ### 1:50 - 2:05 PM EDT: [Oğuz Şavk](https://sites.google.com/view/oguzsavk/), Bogazici University, Turkey
   
@@ -71,7 +55,7 @@ We plan to hold these on an ongoing/recurring basis, and will update this page w
 - Abstract: We call an integral homology sphere *non-trivially* bounds a rational homology ball if it is obstructed from bounding an integral homology ball. After Fintushel and Stern's well-known example $\Sigma (2,3,7)$, Akbulut and Larson recently provided the first infinite families of Brieskorn spheres non-trivially bounding rational homology balls: $\Sigma (2,4n+1,12n+5)$ and $\Sigma (3,3n+1,12n+5)$ for odd $n$. Using their technique, we present new such families: $\Sigma (2,4n+3,12n+7)$ and $\Sigma (3,3n+2,12n+7)$ for even $n$.
 
 
-{% include video id="NcxdQjbS4s4" provider="youtube" %}
+[▶️ Watch on YouTube](https://www.youtube.com/watch?v=NcxdQjbS4s4)
 
 ## 2:10 - 2:20 PM EDT:  Break/Social Event
 
@@ -80,7 +64,7 @@ We plan to hold these on an ongoing/recurring basis, and will update this page w
 - Title: What: Bordism groups. Why: Condensed-matter physics. How: The Adams spectral sequence. [(Slides)](/assets/pdfs/goats/ArunGOATS.pdf)
 - Abstract: I'll discuss an application of algebraic topology to theoretical physics: the use of bordism groups to classify symmetry-protected topological (SPT) phases in condensed-matter physics. After introducing both of these concepts, I'll explain how to use the Adams spectral sequence over A(1) to compute some of these bordism groups. Freed-Hopkins propose a generalization of this bordism-theoretic approach to SPTs in the setting of crystalline phases; in the remaining time, I'll discuss my work in progress providing supporting evidence for their ansatz.
 
-{% include video id="D6-Ho9l2gCI" provider="youtube" %}
+[▶️ Watch on YouTube](https://www.youtube.com/watch?v=D6-Ho9l2gCI)
 
 
 # Participant Information

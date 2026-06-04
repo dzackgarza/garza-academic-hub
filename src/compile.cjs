@@ -5,7 +5,9 @@ const { z } = require('zod');
 const TOML = require('smol-toml');
 const { BASE_PATH } = require('../site.config.cjs');
 
-const contentDir = path.join(__dirname, '../content');
+const contentDir = process.env.CONTENT_DIR
+  ? path.resolve(process.env.CONTENT_DIR)
+  : path.join(__dirname, '../content');
 const blogPostsDir = path.join(contentDir, 'blog');
 const templatesDir = path.join(contentDir, '.meta/templates');
 const filtersDir = path.join(contentDir, '.meta/filters');
@@ -13,9 +15,13 @@ const defaultsDir = path.join(contentDir, '.meta/defaults');
 const databasesDir = path.join(contentDir, '.meta/databases');
 const repoRoot = path.join(__dirname, '..');
 
-const manifestPath = path.join(__dirname, '../.generated/site-manifest.json');
-const sitemapPath = path.join(__dirname, '../.generated/sitemap.xml');
-const dataDir = path.join(__dirname, '../.generated/pandoc-data');
+const generatedDir = process.env.GENERATED_DIR
+  ? path.resolve(process.env.GENERATED_DIR)
+  : path.join(__dirname, '../.generated');
+
+const manifestPath = path.join(generatedDir, 'site-manifest.json');
+const sitemapPath = path.join(generatedDir, 'sitemap.xml');
+const dataDir = path.join(generatedDir, 'pandoc-data');
 const siteMetadataPath = path.join(dataDir, 'site.yaml');
 
 const pageTemplates = new Map([['page', 'page.yaml'], ['course', 'course.yaml']]);
@@ -36,7 +42,7 @@ const blogMetadataSchema = z.object({
   readMinutes: z.coerce.number().optional(),
   excerpt: z.string().min(1),
   legacyUrl: z.string().optional(),
-  image: z.string().optional(),
+  image: z.string().min(1),
   template: z.enum(['post']).optional(),
 });
 
@@ -67,20 +73,21 @@ const documentItemSchema = z.strictObject({
   links: z.array(linkSchema),
 });
 
-const paperSchema = z.strictObject({
+const paperBase = {
   id: z.string().min(1),
   title: z.string().min(1),
   year: z.number().int(),
   authors: z.array(z.string().min(1)).min(1),
-  status: z.string().min(1),
   abstract: z.string().min(1),
   image: z.string().min(1),
   tags: z.array(z.string().min(1)),
-  arxiv: z.string().min(1).optional(),
-  journal: z.string().min(1).optional(),
-  doi: z.string().min(1).optional(),
-  links: z.array(linkSchema),
-});
+  extras: z.array(linkSchema).optional(),
+};
+
+const paperSchema = z.discriminatedUnion('status', [
+  z.strictObject({ ...paperBase, status: z.literal('Preprint'), arxiv: z.string().min(1) }),
+  z.strictObject({ ...paperBase, status: z.literal('Published'), arxiv: z.string().min(1).optional(), journal: z.string().min(1), doi: z.string().min(1) }),
+]);
 
 const databaseSchemas = new Map([
   ['config.toml', z.strictObject({
@@ -210,11 +217,10 @@ function readDatabase(fileName) {
   );
 }
 
+
 function warnPlaceholderImage(filePath, recordLabel, imagePath) {
   if (placeholderImagePaths.has(imagePath)) {
-    console.warn(
-      `  \x1b[33m⚠\x1b[0m  ${toRepoPath(filePath)}: ${recordLabel} uses placeholder image ${imagePath}`,
-    );
+    console.warn(`  \x1b[33m⚠\x1b[0m  ${toRepoPath(filePath)}: ${recordLabel} uses placeholder image ${imagePath}`);
   }
 }
 
@@ -628,13 +634,24 @@ async function previewContent(fileArg) {
   if (!fileArg) {
     throw new Error('preview requires a content file');
   }
-  const filePath = path.resolve(repoRoot, fileArg);
+  let filePath = path.resolve(repoRoot, fileArg);
+  if (!fs.existsSync(filePath)) {
+    filePath = path.resolve(contentDir, fileArg);
+  }
+  if (!fs.existsSync(filePath) && fileArg.startsWith('content/')) {
+    filePath = path.resolve(contentDir, fileArg.substring('content/'.length));
+  }
   const rawContent = fs.readFileSync(filePath, 'utf8');
   writeDatabaseData();
   writeSiteMetadata();
   const relPath = path.relative(contentDir, filePath);
   if (relPath.startsWith('blog/')) {
-    const html = await runPandocAsync(filePath, [`--defaults=${defaultsPathFor(filePath, 'post', postTemplates)}`], rawContent);
+    const html = await runPandocAsync(
+      filePath,
+      [`--defaults=${defaultsPathFor(filePath, 'post', postTemplates)}`],
+      rawContent,
+      { env: { PANDOC_SITE_DATA_DIR: dataDir, BASE_URL: BASE_PATH } },
+    );
     process.stdout.write(html);
     return;
   }
@@ -651,6 +668,7 @@ async function previewContent(fileArg) {
     filePath,
     [`--defaults=${defaultsPathFor(filePath, template, pageTemplates)}`],
     rawContent,
+    { env: { PANDOC_SITE_DATA_DIR: dataDir, BASE_URL: BASE_PATH } },
   );
   process.stdout.write(html);
 }
@@ -670,7 +688,6 @@ function failWithPath(err) {
   process.exit(1);
 }
 
-const generatedDir = path.join(__dirname, '../.generated');
 const compiledBlogDir = path.join(generatedDir, 'blog');
 
 async function main() {
@@ -737,12 +754,10 @@ async function main() {
         baseMetadata,
       );
 
-      const DEFAULT_POST_IMAGE = '/website/assets/images/covers/blog-placeholder.png';
-      if (!metadata.image) {
-        metadata.image = DEFAULT_POST_IMAGE;
-      }
-      if (metadata.image === DEFAULT_POST_IMAGE) {
-        console.warn(`  \x1b[33m⚠\x1b[0m  ${path.relative(repoRoot, filePath)}: image is the default placeholder — replace with a real square cover image`);
+
+
+      if (metadata.image) {
+        warnPlaceholderImage(filePath, slug, metadata.image);
       }
 
       const template = metadata.template ?? 'post';

@@ -1,9 +1,9 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useComponentMount } from '@/components/ComponentMount';
 
 import manifest from '../../.generated/site-manifest.json?raw';
 
-interface SiteRoute {
+export interface SiteRoute {
   path: string;
   source: string;
   output: string;
@@ -14,17 +14,17 @@ interface SiteRoute {
   islands: unknown[];
 }
 
-interface SiteManifest {
+export interface SiteManifest {
   routes: SiteRoute[];
 }
 
 const htmlModules = import.meta.glob('../../.generated/**/*.html', {
-  eager: true,
+  eager: false,
   query: 'raw',
   import: 'default',
-}) as Record<string, string>;
+}) as Record<string, () => Promise<string>>;
 
-function parseManifest(rawManifest: string): SiteManifest {
+export function parseManifest(rawManifest: string): SiteManifest {
   const parsed = JSON.parse(rawManifest) as SiteManifest;
   if (!Array.isArray(parsed.routes)) {
     throw new Error('site manifest must define routes');
@@ -67,27 +67,69 @@ const getCleanPathname = () => {
   return path;
 };
 
-const CompiledPage = () => {
+interface CompiledPageContentProps {
+  manifest?: SiteManifest;
+  htmlModules?: Record<string, () => Promise<string>>;
+}
+
+export const CompiledPageContent = ({
+  manifest = siteManifest,
+  htmlModules: modules = htmlModules,
+}: CompiledPageContentProps) => {
   const pathname = getCleanPathname();
-  const route = siteManifest.routes.find((entry) => entry.path === pathname);
+  const route = manifest.routes.find((entry) => entry.path === pathname);
   const moduleKey = route ? `../../${route.output}` : null;
-  const html = moduleKey ? htmlModules[moduleKey] : null;
-  const containerRef = useComponentMount();
+  
+  const [html, setHtml] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  
+  const containerRef = useComponentMount(html);
 
   useEffect(() => {
-    if (!route || !html) return;
+    if (!route || !moduleKey) {
+      setHtml(null);
+      setLoading(false);
+      return;
+    }
+    
     document.title = route.title;
-  }, [html, route]);
+    setLoading(true);
+    setError(null);
+    
+    const loadModule = modules[moduleKey];
+    if (!loadModule) {
+      setError(`Compiled output missing for manifest route ${route.path}`);
+      setLoading(false);
+      return;
+    }
+
+    loadModule()
+      .then((content) => {
+        setHtml(content);
+        setLoading(false);
+      })
+      .catch((err) => {
+        setError(err.message || 'Failed to load page content');
+        setLoading(false);
+      });
+  }, [route, moduleKey, modules]);
 
   if (!route) return <NotFound />;
-  if (!html) {
+  if (loading) return <LoadingSpinner />;
+  if (error || html === null) {
     return (
       <ErrorMessage
-        message={`Compiled output missing for manifest route ${route.path}`}
+        message={error || `Compiled output missing for manifest route ${route.path}`}
       />
     );
   }
   return <div ref={containerRef} dangerouslySetInnerHTML={{ __html: html }} />;
 };
 
+const CompiledPage = () => {
+  return <CompiledPageContent />;
+};
+
 export default CompiledPage;
+

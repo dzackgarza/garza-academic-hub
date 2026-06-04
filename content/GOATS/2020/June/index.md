@@ -1,24 +1,8 @@
 ---
 title: "GOATS 2: June 2020"
-layout: splash
-permalink: /GOATS/2020/June/
-header:
-  overlay_image: /assets/images/GOATS2020_2.png
-  actions:
-    - label: "Participant Registration"
-      url: "https://zoom.us/meeting/register/tJMlfumsqTwsHtQ4MKaMS2-gCBdCCAgljNvY"
-    - label: "Contributed Talk Signup (GOATS 2)"
-      url: "https://forms.gle/1uYmPN2bVCAa311v5"
-  caption: "Photo credit: Sarah Blackwell"
-excerpt: "**G**raduate **O**nline **A**nything **T**opology **S**eries 2020: An online mini-conference for graduate students in Geometry and Topology."
-feature_row:
-  - image_path: /assets/images/GOATS2020Poster2.png
-    alt: "Conference Poster/Infographic"
-    image_caption: "Poster credit: Sarah Blackwell c/o Piktochart"
-
 ---
 
-The most current iteration of GOATS can be found at [/GOATS_2020/](/GOATS_2020/).
+The most current iteration of GOATS can be found at [/website/GOATS_2020](/GOATS_2020).
 {: .notice--info}
 
 # Information
@@ -53,7 +37,7 @@ See also [ResearchSeminars.org](https://researchseminars.org/seminar/GOATS) page
 - **Abstract**: 
     We’ll start with a look at how to trisect trivial surface bundles over surfaces and how to draw the corresponding diagrams. We’ll then move into a discussion of what changes when we shift to trisecting nontrivial surface bundles, and why flatness matters for my diagram construction. 
 
-{% include video id="D8GRbgMVx5U" provider="youtube" %}
+[▶️ Watch on YouTube](https://www.youtube.com/watch?v=D8GRbgMVx5U)
 
 ## 1:00-1:10 PM EDT: Ten Minute Break 
 
@@ -70,7 +54,7 @@ See also [ResearchSeminars.org](https://researchseminars.org/seminar/GOATS) page
     In this talk, we give some characterizations of spaces that are $2\dash$homeomorphic to spaces possessing various topological properties, including compact spaces and discrete spaces.
     We also show that, although many topological properties are not preserved under the $2\dash$homeomorphism relation, the property of having finite Cantor-Bendixson height is preserved.
 
-{% include video id="QuGtPkY7r5w" provider="youtube" %}
+[▶️ Watch on YouTube](https://www.youtube.com/watch?v=QuGtPkY7r5w)
 
 ## 1:30-1:50 PM EDT: Contributed Talk \#2, [Rhea Palak Bakshi](http://rheapalakbakshi.com/), The George Washington University 
 
@@ -114,7 +98,7 @@ Rooms:
     
     Time permitting, we will provide some other applications of our techniques such as a highly homotopy-coherent chain rule for functors of structured ring spectra. 
 
-{% include video id="F6DLOfmfZ5Q" provider="youtube" %}
+[▶️ Watch on YouTube](https://www.youtube.com/watch?v=F6DLOfmfZ5Q)
 
 ## 3:10-3:20 PM EDT: Ten Minute Break 
 
@@ -132,7 +116,7 @@ Rooms:
     The implication of this and similar results is that the geometric structures of certain groups capture their logical structures as well. 
     I will be discussing towers and my recent generalization of Perin’s result to toral relatively hyperbolic groups.
 
-{% include video id="c3Yq_KzoXbU" provider="youtube" %}
+[▶️ Watch on YouTube](https://www.youtube.com/watch?v=c3Yq_KzoXbU)
 
 ## 3:40-4:00 PM EDT: Contributed Talk \#4, [Nikolas Schonsheck](https://people.math.osu.edu/schonsheck.2/), Ohio State University
 
@@ -150,7 +134,7 @@ Rooms:
     The key technical maneuver of their proof involves showing that certain fibration sequences are preserved by completion. 
     In this talk, we will discuss certain types of fibration sequences of $\mathcal{O}\dash$algebras which are preserved by $\mathbf{TQ}\dash$completion, drawing analogies along the way to the case of pointed spaces.
 
-{% include video id="NZ71N1-CUZQ" provider="youtube" %}
+[▶️ Watch on YouTube](https://www.youtube.com/watch?v=NZ71N1-CUZQ)
 
 ## 4:00-4:20 PM EDT: Break / Social Event \#2
 
@@ -173,7 +157,7 @@ Rooms:
     The vertex distortion of a lattice knot is the supremum of the ratio of the distance between a pair of vertices along the knot and their distance in the 1-norm. 
     We show analogous results of Gromov, Pardon and Blair-Campisi-Taylor-Tomova about the distortion of smooth knots hold for vertex distortion, the vertex distortion of a lattice knot is 1 only if it is the unknot, and that there are minimal lattice-stick number knot conformations with arbitrarily high distortion.
 
-{% include video id="1Di1Nzyp1-4" provider="youtube" %}
+[▶️ Watch on YouTube](https://www.youtube.com/watch?v=1Di1Nzyp1-4)
 
 ## 5:20-5:30 PM EDT: Reception
 

@@ -2,11 +2,11 @@ import { test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { BASE_URL } from './utils/test-setup';
+import { waitForPageReady } from './utils/readiness';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-
-const BASE_URL = process.env.TEST_URL || 'http://localhost/website';
 
 interface ManifestRoute {
   path: string;
@@ -36,9 +36,9 @@ const VIEWPORTS = [
   { name: 'desktop', width: 1440, height: 900 },
 ];
 
-test.describe('Multi-Viewport Spot-Check Screenshots Generator', () => {
+test.describe('Spot-Check Artifact Generator (No Assertions / Manual Human Verification Only)', () => {
   for (const viewport of VIEWPORTS) {
-    test(`Generate all spot-checks for ${viewport.name} sequentially`, async ({ page }) => {
+    test(`Generate current-build screenshots for ${viewport.name} viewport`, async ({ page }) => {
       // Enable longer timeout for the generation run
       test.setTimeout(240000);
 
@@ -48,9 +48,9 @@ test.describe('Multi-Viewport Spot-Check Screenshots Generator', () => {
         // Navigate to the route
         await page.goto(`${BASE_URL}${route.path}`, { waitUntil: 'domcontentloaded' });
         
-        // Wait 1.5 seconds for MathJax and layout to fully settle
-        await page.waitForTimeout(1500);
-
+        // Wait for page to be ready (hydration and MathJax complete)
+        await waitForPageReady(page);
+        
         // Save screenshot to test-results/spot-checks/
         const filename = `${route.name}-${viewport.name}.png`;
         const filepath = path.join(__dirname, '..', 'test-results', 'spot-checks', filename);
@@ -63,3 +63,4 @@ test.describe('Multi-Viewport Spot-Check Screenshots Generator', () => {
     });
   }
 });
+

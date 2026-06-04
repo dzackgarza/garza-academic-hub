@@ -1,24 +1,8 @@
 ---
 title: "GOATS 3: July 2020"
-layout: splash
-permalink: /GOATS/2020/July/
-header:
-  overlay_image: /assets/images/GOATS2020_2.png
-  actions:
-    - label: "Participant Registration"
-      url: "https://zoom.us/meeting/register/tJUtcOysrzItG9atMZtjuSG--XyFYH4cZ391"
-    - label: "Contributed Talk Signup (GOATS 3)"
-      url: "https://forms.gle/1uYmPN2bVCAa311v5"
-  caption: "Photo credit: Sarah Blackwell"
-excerpt: "**G**raduate **O**nline **A**nything **T**opology **S**eries 2020: An online mini-conference for graduate students in Geometry and Topology."
-feature_row:
-  - image_path: /assets/images/GOATS2020Poster3.png
-    alt: "Conference Poster/Infographic"
-    image_caption: "Poster credit: Sarah Blackwell c/o Piktochart"
-
 ---
 
-The most current iteration of GOATS can be found at [/GOATS_2020/](/GOATS_2020/).
+The most current iteration of GOATS can be found at [/website/GOATS_2020](/GOATS_2020).
 {: .notice--info}
 
 
@@ -52,7 +36,7 @@ The most current iteration of GOATS can be found at [/GOATS_2020/](/GOATS_2020/)
 ## 1:25 PM - 1:45 PM EDT: [Sam Hughes](https://www.southampton.ac.uk/~sh5n18/) (University of Southampton)
 
 - Title:
-    On the unstable Gromov-Lawson-Rosenberg conjecture [(Slides)](/assets/pdfs/goats/Goats3_SamHughes_Handout.pdf)
+    On the unstable Gromov-Lawson-Rosenberg conjecture [(Slides)](/website/assets/pdfs/goats/Goats3_SamHughes_Handout.pdf)
 
 - Abstract:
     In this talk we will introduce the unstable Gromov-Lawson-Rosenberg conjecture relating a $K$-theoretic invariant of compact spin manifolds to the non-existence of metrics of positive scalar curvature.  If time permits we will discuss a proof of the conjecture for manifolds with fundamental group isomorphic to $\mathrm{PSL}_2(\mathbb{Z}[1/p])$ for $p\equiv 11\pmod{12}$.

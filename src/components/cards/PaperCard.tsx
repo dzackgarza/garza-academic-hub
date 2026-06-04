@@ -1,6 +1,17 @@
 import { ExternalLink, FileText } from 'lucide-react';
 import Tag from '@/components/Tag';
 
+const OWNER_NAME = 'D. Zack Garza';
+
+function formatCoAuthors(authors: string[]): string {
+  const coauthors = authors.filter((a) => a !== OWNER_NAME);
+  if (coauthors.length === 0) return '';
+  if (coauthors.length === 1) return `Joint work with ${coauthors[0]}`;
+  const last = coauthors[coauthors.length - 1];
+  const rest = coauthors.slice(0, -1).join(', ');
+  return `Joint work with ${rest}, and ${last}`;
+}
+
 export interface PaperLink {
   label: string;
   href: string;
@@ -11,14 +22,14 @@ export interface Paper {
   title: string;
   year: number;
   authors: string[];
-  status: string;
+  status: 'Preprint' | 'Published';
   abstract: string;
   image: string;
   tags: string[];
   arxiv?: string;
   journal?: string;
   doi?: string;
-  links: PaperLink[];
+  extras?: PaperLink[];
 }
 
 interface PaperCardProps {
@@ -45,15 +56,10 @@ const PaperCard = ({ paper }: PaperCardProps) => (
       <h2 className="card-title text-lg leading-snug">{paper.title}</h2>
       {paper.journal && (
         <p className="text-sm font-semibold italic text-base-content/90">
-          Published in: {paper.journal}
-          {paper.doi && (
-            <span className="not-italic font-normal text-muted-foreground ml-2">
-              (DOI: <a href={`https://doi.org/${paper.doi}`} target="_blank" rel="noopener noreferrer" className="link link-hover text-primary">{paper.doi}</a>)
-            </span>
-          )}
+          {paper.journal}
         </p>
       )}
-      <p className="text-sm text-base-content/70">{paper.authors.join(', ')}</p>
+      <p className="text-sm text-base-content/70">{formatCoAuthors(paper.authors)}</p>
       <p className="text-sm leading-relaxed text-base-content/80">{paper.abstract}</p>
       <div className="flex flex-wrap items-center gap-4 mt-2">
         {paper.arxiv && (
@@ -67,13 +73,24 @@ const PaperCard = ({ paper }: PaperCardProps) => (
             arXiv:{paper.arxiv}
           </a>
         )}
-        {paper.links.map((link) => (
+        {paper.doi && (
+          <a
+            href={`https://doi.org/${paper.doi}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="link link-primary inline-flex items-center gap-1.5 text-sm font-semibold"
+          >
+            <ExternalLink className="h-4 w-4" />
+            DOI:{paper.doi}
+          </a>
+        )}
+        {paper.extras?.map((link) => (
           <a
             key={`${paper.id}-${link.label}`}
             href={link.href}
             target="_blank"
             rel="noopener noreferrer"
-            className="link link-hover inline-flex items-center gap-1.5 text-sm text-base-content/70 hover:text-primary font-medium"
+            className="link link-primary inline-flex items-center gap-1.5 text-sm font-semibold"
           >
             <ExternalLink className="h-4 w-4" />
             {link.label}

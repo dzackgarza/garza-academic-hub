@@ -1,4 +1,5 @@
 ---
+image: /website/assets/images/covers/blog-placeholder.png
 title: "Some topics to learn for graduate school in Mathematics"
 date: 2020-10-24 17:42 -0700
 tags:

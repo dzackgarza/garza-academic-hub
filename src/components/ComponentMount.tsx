@@ -28,20 +28,21 @@ const collectionItemSchema = z.strictObject({
   links: z.array(z.strictObject({ label: z.string(), href: z.string() })),
 });
 
-const paperSchema = z.strictObject({
+const paperBase = {
   id: z.string(),
   title: z.string(),
   year: z.number(),
   authors: z.array(z.string()),
-  status: z.string(),
   abstract: z.string(),
   image: z.string(),
   tags: z.array(z.string()),
-  arxiv: z.string().optional(),
-  journal: z.string().optional(),
-  doi: z.string().optional(),
-  links: z.array(z.strictObject({ label: z.string(), href: z.string() })),
-});
+  extras: z.array(z.strictObject({ label: z.string(), href: z.string() })).optional(),
+};
+
+const paperSchema = z.discriminatedUnion('status', [
+  z.object({ ...paperBase, status: z.literal('Preprint'), arxiv: z.string() }),
+  z.object({ ...paperBase, status: z.literal('Published'), arxiv: z.string().optional(), journal: z.string(), doi: z.string() }),
+]);
 
 const mediaItemSchema = z.object({
   title: z.string().optional(),
@@ -224,7 +225,7 @@ export function mountComponents(container: HTMLElement): () => void {
 // Hook — call in a component that renders dangerouslySetInnerHTML
 // ---------------------------------------------------------------------------
 
-export function useComponentMount(): React.RefObject<HTMLDivElement | null> {
+export function useComponentMount(dependency?: unknown): React.RefObject<HTMLDivElement | null> {
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -232,7 +233,7 @@ export function useComponentMount(): React.RefObject<HTMLDivElement | null> {
     if (!el) return;
     const cleanup = mountComponents(el);
     return cleanup;
-  }, []);
+  }, [dependency]);
 
   return containerRef;
 }

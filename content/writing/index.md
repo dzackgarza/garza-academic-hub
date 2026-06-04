@@ -13,7 +13,7 @@ layout: single
 classes: wide
  
 feature_row_number_theory1:
-  - image_path: https://dzackgarza.com/assets/images/covers/algebraic_NT.png 
+  - image_path: /website/assets/images/covers/algebraic_NT.png 
     alt: "Algebraic Number Theory"
     title: "Algebraic Number Theory"
     excerpt: |
@@ -24,16 +24,16 @@ feature_row_number_theory1:
         
     url: https://dzackgarza.com/rawnotes/Class_Notes/2021/Spring/NumberTheory/NumberTheory.pdf 
     is_project: true
-  - image_path: https://dzackgarza.com/assets/images/covers/under_construction.png 
+  - image_path: /website/assets/images/covers/under_construction.png 
     alt: "Galois Cohomology and Class Field Theory"
     title: "Galois Cohomology and Class Field Theory"
     excerpt: |
         *Pete Clark, Spring 2021*
-    url: https://dzackgarza.com/writing
+    url: /website/writing
     is_project: true
    
 feature_row_number_theory2:
-  - image_path: https://dzackgarza.com/assets/images/covers/algebraic_curves.png 
+  - image_path: /website/assets/images/covers/algebraic_curves.png 
     alt: "Algebraic Curves"
     title: "Algebraic Curves"
     excerpt: |
@@ -45,7 +45,7 @@ feature_row_number_theory2:
     url: https://dzackgarza.com/rawnotes/Class_Notes/2020/Fall/Algebraic%20Curves/AlgebraicCurves.pdf
     is_project: true
 
-  - image_path: https://dzackgarza.com/assets/images/covers/etale_cohomology.png 
+  - image_path: /website/assets/images/covers/etale_cohomology.png 
     alt: "Étale Cohomology"
     title: "Étale Cohomology"
     excerpt: |
@@ -56,7 +56,7 @@ feature_row_number_theory2:
 
     url: https://dzackgarza.com/rawnotes/Class_Notes/2020/Fall/Etale%20Cohomology/EtaleCohomology.pdf
     is_project: true
-  - image_path: https://dzackgarza.com/assets/images/covers/rational_points.png 
+  - image_path: /website/assets/images/covers/rational_points.png 
     alt: "Rational Points"
     title: "Rational Points"
     excerpt: |
@@ -69,7 +69,7 @@ feature_row_number_theory2:
     is_project: true
 
 feature_row_algebraic_geometry:
-  - image_path: https://dzackgarza.com/assets/images/covers/algebraic_geometry.png 
+  - image_path: /website/assets/images/covers/algebraic_geometry.png 
     alt: "Varieties"
     title: "Varieties"
     excerpt: |
@@ -80,7 +80,7 @@ feature_row_algebraic_geometry:
 
     url: https://dzackgarza.com/rawnotes/Class_Notes/2020/Fall/Algebraic%20Geometry/AlgebraicGeometry.pdf
     is_project: true
-  - image_path: https://dzackgarza.com/assets/images/covers/schemes.png 
+  - image_path: /website/assets/images/covers/schemes.png 
     alt: "Schemes"
     title: "Schemes"
     excerpt: |
@@ -91,7 +91,7 @@ feature_row_algebraic_geometry:
       
     url: https://dzackgarza.com/rawnotes/Class_Notes/2021/Fall/Schemes/Schemes.pdf
     is_project: true
-  - image_path: https://dzackgarza.com/assets/images/covers/sheafcohomology.png
+  - image_path: /website/assets/images/covers/sheafcohomology.png
     alt: "Sheaf Cohomology"
     title: "Sheaf Cohomology"
     excerpt: |
@@ -104,7 +104,7 @@ feature_row_algebraic_geometry:
     is_project: true
 
 feature_row_algebraic_geometry2:
-  - image_path: https://dzackgarza.com/assets/images/covers/four_manifolds.png 
+  - image_path: /website/assets/images/covers/four_manifolds.png 
     alt: "4-Manifolds and Algebraic Surfaces"
     title: "4-Manifolds and Algebraic Surfaces"
     excerpt: |
@@ -115,7 +115,7 @@ feature_row_algebraic_geometry2:
 
     url: '' 
     is_project: true
-  - image_path: https://dzackgarza.com/assets/images/covers/stacks.png 
+  - image_path: /website/assets/images/covers/stacks.png 
     alt: "Moduli: GIT"
     title: "Moduli: GIT"
     excerpt: |
@@ -126,7 +126,7 @@ feature_row_algebraic_geometry2:
       
     url: '' 
     is_project: true
-  - image_path: https://dzackgarza.com/assets/images/covers/moduli_spaces.png 
+  - image_path: /website/assets/images/covers/moduli_spaces.png 
     alt: "Moduli: Deformations"
     title: "Moduli: Deformations"
     excerpt: |
@@ -139,7 +139,7 @@ feature_row_algebraic_geometry2:
     is_project: true
  
 feature_row_rep:
-  - image_path: https://dzackgarza.com/assets/images/covers/lie_algebras.png
+  - image_path: /website/assets/images/covers/lie_algebras.png
     alt: "Lie Algebras"
     title: "Lie Algebras"
     excerpt: |
@@ -153,7 +153,7 @@ feature_row_rep:
       [<i class="fab fa-html5"></i> HTML](https://dzackgarza.com/rawnotes/Class_Notes/2022/Fall/LieAlgebras/LieAlgebraF22.html)
     url: ''
     is_project: true
-  - image_path: https://dzackgarza.com/assets/images/covers/category_o.png 
+  - image_path: /website/assets/images/covers/category_o.png 
     alt: "Category O"
     title: "Category $\\OO$"
     excerpt: |
@@ -163,7 +163,7 @@ feature_row_rep:
       [<i class="fab fa-html5"></i> HTML V2](https://dzackgarza.com/rawnotes/Class_Notes/2020/Spring/CategoryO/CategoryO.html)
     url: https://dzackgarza.com/rawnotes/Class_Notes/2020/Spring/CategoryO/CategoryO.pdf
     is_project: true
-  - image_path: https://dzackgarza.com/assets/images/covers/algebraic_groups.png 
+  - image_path: /website/assets/images/covers/algebraic_groups.png 
     alt: "Algebraic Groups"
     title: "Algebraic Groups"
     excerpt: |
@@ -177,7 +177,7 @@ feature_row_rep:
 
 
 feature_row_rep2:
-  - image_path: https://dzackgarza.com/assets/images/covers/cohomologyreptheory.png
+  - image_path: /website/assets/images/covers/cohomologyreptheory.png
     alt: "Cohomology in Representation Theory"
     title: "Cohomology in Representation Theory"
     excerpt: |
@@ -187,7 +187,7 @@ feature_row_rep2:
       [<i class="fab fa-html5"></i> HTML](https://dzackgarza.com/rawnotes/Class_Notes/2022/Spring/CohomologyRepTheory/CohomologyRepTheory.html)
     url: '' 
     is_project: true
-  - image_path: https://dzackgarza.com/assets/images/covers/categorification.png 
+  - image_path: /website/assets/images/covers/categorification.png 
     alt: "Categorification"
     title: "Categorification"
     excerpt: |
@@ -197,7 +197,7 @@ feature_row_rep2:
       [<i class="fab fa-html5"></i> HTML](https://dzackgarza.com/rawnotes/Class_Notes/2020/Summer/Categorification/Categorification.html)
     url: https://dzackgarza.com/rawnotes/Class_Notes/2020/Summer/Categorification/Categorification.pdf
     is_project: true
-  - image_path: https://dzackgarza.com/assets/images/covers/flagvarieties.png 
+  - image_path: /website/assets/images/covers/flagvarieties.png 
     alt: "Flag Varieties, Equivariant Cohomology, and K Theory"
     title: "Flag Varieties, Equivariant Cohomology, and K Theory"
     excerpt: |
@@ -210,7 +210,7 @@ feature_row_rep2:
     is_project: true
 
 feature_row_top:
-  - image_path: https://dzackgarza.com/assets/images/covers/algebraic_topology.png 
+  - image_path: /website/assets/images/covers/algebraic_topology.png 
     alt: "Algebraic Topology"
     title: "Algebraic Topology"
     excerpt: |
@@ -221,7 +221,7 @@ feature_row_top:
     url: https://dzackgarza.com/rawnotes/Class_Notes/Independent/Algebraic%20Topology/Algebraic_Topology.pdf
     is_project: true
 
-  - image_path: https://dzackgarza.com/assets/images/covers/morse_theory.png 
+  - image_path: /website/assets/images/covers/morse_theory.png 
     alt: "Morse Theory"
     title: "Morse Theory"
     excerpt: |
@@ -231,7 +231,7 @@ feature_row_top:
     url: https://dzackgarza.com/rawnotes/Class_Notes/2020/Spring/Morse%20Theory/FullNotes.pdf 
     is_project: true
 
-  - image_path: https://dzackgarza.com/assets/images/covers/floer_homology.png 
+  - image_path: /website/assets/images/covers/floer_homology.png 
     alt: "Floer Homology"
     title: "Floer Homology"
     excerpt: |
@@ -244,7 +244,7 @@ feature_row_top:
     is_project: true
 
 feature_row_top2:
-  - image_path: https://dzackgarza.com/assets/images/covers/charclasses.png 
+  - image_path: /website/assets/images/covers/charclasses.png 
     alt: "Characteristic Classes"
     title: "Characteristic Classes"
     excerpt: |
@@ -255,7 +255,7 @@ feature_row_top2:
       
     url: https://dzackgarza.com/rawnotes/Class_Notes/2021/Fall/CharacteristicClasses/CharacteristicClasses.pdf 
     is_project: true
-  - image_path: https://dzackgarza.com/assets/images/covers/charclasses.png 
+  - image_path: /website/assets/images/covers/charclasses.png 
     alt: "Contact Topology"
     title: "Contact Topology"
     excerpt: |
@@ -269,7 +269,7 @@ feature_row_top2:
 
   
 feature_row5:
-  - image_path: https://dzackgarza.com/assets/images/covers/real_analysis.png 
+  - image_path: /website/assets/images/covers/real_analysis.png 
     alt: "Real Analysis"
     title: "Real Analysis"
     excerpt: |
@@ -280,7 +280,7 @@ feature_row5:
     url: https://dzackgarza.com/rawnotes/Class_Notes/2019/Real%20Analysis/CourseNotes.pdf
     is_project: true
 
-  - image_path: https://dzackgarza.com/assets/images/covers/complex_analysis.png 
+  - image_path: /website/assets/images/covers/complex_analysis.png 
     alt: "Complex Analysis"
     title: "Complex Analysis"
     excerpt: |
@@ -293,7 +293,7 @@ feature_row5:
 
  
 feature_row_alg:
-  - image_path: https://dzackgarza.com/assets/images/covers/algebra.png 
+  - image_path: /website/assets/images/covers/algebra.png 
     alt: "Abstract Algebra"
     title: "Abstract Algebra"
     excerpt: |
@@ -303,7 +303,7 @@ feature_row_alg:
       [<i class="fab fa-html5"></i> HTML](https://dzackgarza.com/rawnotes/Class_Notes/2019/Algebra/Algebra.html)
     url: https://dzackgarza.com/rawnotes/Class_Notes/2019/Algebra/Algebra.pdf 
     is_project: true
-  - image_path: https://dzackgarza.com/assets/images/covers/commutative_algebra.png 
+  - image_path: /website/assets/images/covers/commutative_algebra.png 
     alt: "Commutative Algebra"
     title: "Commutative Algebra"
     excerpt: |
@@ -318,7 +318,7 @@ feature_row_alg:
 
     url: https://dzackgarza.com/rawnotes/Class_Notes/2020/Spring/Commutative%20Algebra/Commutative_Algebra_Notes.pdf 
     is_project: true
-  - image_path: https://dzackgarza.com/assets/images/covers/homological_algebra.png 
+  - image_path: /website/assets/images/covers/homological_algebra.png 
     alt: "Homological Algebra"
     title: "Homological Algebra"
     excerpt: |
@@ -331,7 +331,7 @@ feature_row_alg:
     is_project: true
 
 feature_row_undergrad:
-  - image_path: https://dzackgarza.com/assets/images/covers/undergraduate_compendium.png 
+  - image_path: /website/assets/images/covers/undergraduate_compendium.png 
     alt: "Undergraduate Compendium"
     title: "Undergraduate Compendium"
     excerpt: |
@@ -345,7 +345,7 @@ feature_row_undergrad:
     url: https://dzackgarza.com/rawnotes/Class_Notes/2016%20and%20Earlier/UndergradCompendium/UndergraduateCompendium.pdf
     is_project: true
 
-  - image_path: https://dzackgarza.com/assets/images/covers/combinatorics.png 
+  - image_path: /website/assets/images/covers/combinatorics.png 
     alt: "Combinatorics"
     title: "Combinatorics"
     excerpt: |
@@ -356,7 +356,7 @@ feature_row_undergrad:
 
     url: https://dzackgarza.com/rawnotes/Class_Notes/2016%20and%20Earlier/Combinatorics/Combinatorics.pdf
     is_project: true
-  - image_path: https://dzackgarza.com/assets/images/covers/lee_manifolds.png 
+  - image_path: /website/assets/images/covers/lee_manifolds.png 
     alt: "Smooth Manifolds"
     title: "Smooth Manifolds"
     excerpt: |
@@ -475,13 +475,13 @@ You can also find my even *less* organized math journal [here](https://notes.dza
 - Reading Seminar: Salamon-McDuff, "J-Holomorphic Curves and Symplectic Topology"
   - Gromov-Witten invariants and regularity theorems:
 
-    [Typeset Notes <i class="fas fa-file-pdf"></i>](https://dzackgarza.com/assets/pdfs/expository/GW_Notes_June_26.pdf), 
-    [Slides and Handwritten Notes <i class="fas fa-file-pdf"></i>](https://dzackgarza.com/assets/pdfs/expository/GW_Talk_June_26.pdf)
+    [Typeset Notes <i class="fas fa-file-pdf"></i>](/website/assets/pdfs/expository/GW_Notes_June_26.pdf), 
+    [Slides and Handwritten Notes <i class="fas fa-file-pdf"></i>](/website/assets/pdfs/expository/GW_Talk_June_26.pdf)
 
 - VRG notes on tilings and translation surfaces:
 
-  [<i class="fas fa-file-pdf"></i> PDF](https://dzackgarza.com/assets/notes/Tilings.pdf), 
-  [<i class="fab fa-html5"></i> HTML](https://dzackgarza.com/assets/notes/Tilings.pdf)
+  [<i class="fas fa-file-pdf"></i> PDF](/website/assets/notes/Tilings.pdf), 
+  [<i class="fab fa-html5"></i> HTML](/website/assets/notes/Tilings.pdf)
 
 - Arizona Winter School, 2019
 
@@ -512,7 +512,7 @@ You can also find my even *less* organized math journal [here](https://notes.dza
 
   [Notes](/assets/talks/02-22-2019-GRE-Workshop/General%20Notes.html), 
   [Slides (HTML)](/assets/talks/02-22-2019-GRE-Workshop/Slides.html), 
-  [Slides (PDF)](https://dzackgarza.com/assets/talks/02-22-2019-GRE-Workshop/Slides.pdf).
+  [Slides (PDF)](/website/assets/talks/02-22-2019-GRE-Workshop/Slides.pdf).
 
 - My math-related Twitter threads on [Thread Reader](https://threadreaderapp.com/user/dzackgarza).
 

@@ -1,44 +1,36 @@
-import { describe, it, expect, afterAll } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { execSync } from 'child_process';
+import os from 'os';
 import path from 'path';
 import fs from 'fs';
-import { JSDOM } from 'jsdom';
 
-// Each test case spawns a full pandoc process (~0.5s). The 5s Vitest default is
-// insufficient under parallel worker contention. Match execSync's own timeout.
 const TEST_TIMEOUT_MS = 15_000;
+const filterPath = path.join(os.homedir(), '.pandoc/filters/obsidian.lua');
 
-const repoRoot = path.resolve(__dirname, '../..');
-const blogDir = path.join(repoRoot, 'content/blog');
-const compileScript = path.join(repoRoot, 'src/compile.cjs');
-const tempFile = path.join(blogDir, '_obsidian-test.md');
+// Pandoc loads user-level defaults from ~/.pandoc/defaults/ which reference
+// .generated/pandoc-data/site.yaml. That file is a build artifact and does not
+// exist in a unit-test context. An empty data dir prevents user defaults from loading.
+let tempDataDir: string;
 
-function compileSnippet(markdownBody: string): string {
-  const frontmatter = `---
-title: Test Post
-date: 2024-01-01
----\n`;
-  const fullContent = frontmatter + markdownBody;
-  fs.writeFileSync(tempFile, fullContent, 'utf8');
-  const html = execSync(
-    `node "${compileScript}" --preview "content/blog/_obsidian-test.md"`,
-    {
-      encoding: 'utf8',
-      timeout: 15000,
-      cwd: repoRoot,
-    },
-  );
-  // Extract the <article> element — the blog post content container
-  const dom = new JSDOM(html);
-  const article = dom.window.document.querySelector('article');
-  return article ? article.innerHTML : '';
-}
+beforeAll(() => {
+  tempDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'pandoc-unit-'));
+});
 
 afterAll(() => {
-  if (fs.existsSync(tempFile)) {
-    fs.unlinkSync(tempFile);
-  }
+  if (tempDataDir) fs.rmSync(tempDataDir, { recursive: true, force: true });
 });
+
+function compileSnippet(markdownBody: string): string {
+  const html = execSync(
+    `pandoc --from=markdown --to=html --data-dir="${tempDataDir}" --lua-filter="${filterPath}"`,
+    {
+      input: markdownBody,
+      encoding: 'utf8',
+      timeout: 5000,
+    }
+  );
+  return html.trim();
+}
 
 describe('obsidian.lua filter — wikilink handling', () => {
   it('strips simple [[wikilink]] to plain text', () => {

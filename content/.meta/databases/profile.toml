@@ -12,12 +12,12 @@ label = "Athens, GA"
 [[links]]
 icon = "graduation-cap"
 label = "Google Scholar"
-href = "https://scholar.google.com"
+href = "https://scholar.google.com/citations?hl=en&user=nvhLEh0AAAAJ"
 
 [[links]]
 icon = "building"
 label = "UGA Profile"
-href = "https://www.math.uga.edu"
+href = "https://www.math.uga.edu/directory/people/d-zack-garza"
 
 [[links]]
 icon = "mail"
@@ -32,4 +32,4 @@ href = "https://github.com/dzackgarza"
 [[links]]
 icon = "youtube"
 label = "YouTube"
-href = "https://youtube.com"
+href = "https://www.youtube.com/channel/UCylNiRztB4_SNqeYJbsKwcQ"

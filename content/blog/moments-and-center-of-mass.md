@@ -1,4 +1,5 @@
 ---
+image: /website/assets/images/covers/blog-placeholder.png
 title: Moments and Center of Mass
 date: 2019-09-13
 tags:

@@ -1,9 +1,10 @@
 default:
     @just --list
 
-# Directory for the assembled static site (complete, deployable artifact)
-OUTPUT_DIR := ".output"
-DEPLOY_DIR := "/var/www/html/website"
+# Canonical paths from site-config.json
+BASE_PATH := shell('node -p "require(\"./site-config.json\").basePath"')
+OUTPUT_DIR := shell('node -p "require(\"./site-config.json\").outputDir"')
+DEPLOY_DIR := shell('node -p "require(\"./site-config.json\").deployDir"')
 
 # ─── Content Preview ───────────────────────────────────────────────────────────
 # Compile a single page or blog post to HTML and print to stdout.
@@ -25,13 +26,13 @@ _generate-macros:
     echo ";" >> content/assets/mathjax-macros.js
     @echo "Generated mathjax-macros.js"
 
+# Generate build artifact
 [private]
 _build-site: _generate-macros
     #!/usr/bin/env bash
     set -euo pipefail
     npx tsc --noEmit
     node src/compile.cjs
-    just _check-hygiene
     npx vite build
     if [ -e "{{OUTPUT_DIR}}" ]; then
         gio trash "{{OUTPUT_DIR}}"
@@ -43,25 +44,33 @@ _build-site: _generate-macros
 
 # ─── Quality Gate ──────────────────────────────────────────────────────────────
 
+# Artifact Directory Validators
 [private]
-_deploy-site: _build-site
-    rsync -av --delete "{{OUTPUT_DIR}}/" "{{DEPLOY_DIR}}/"
+_validate-artifact:
+    node scripts/check-hygiene.mjs
 
+# Unit Tests (Vitest)
 [private]
 _unit-tests:
     npx vitest --run --pool=threads
 
+# Served Correctness Browser Tests (Playwright runs local static server)
 [private]
 _browser-tests:
-    #!/usr/bin/env bash
-    set -euo pipefail
-    export TEST_URL="http://localhost/website"
     npx playwright test
 
-# Single canonical gate: build, deploy to Nginx, run all unit/browser tests,
-# and emit full-page screenshots for every manifest route under test-results/spot-checks.
-test: _deploy-site _unit-tests _browser-tests
-    @echo "Proof loop passed; screenshots written to test-results/spot-checks/"
+# Served Spot-Check Screenshots Generator (Artifact Only)
+[private]
+_spot-check-generation:
+    RUN_SPOT_CHECKS=true npx playwright test tests/spot-checks.spec.ts
+
+# Deploy the generated site to local Nginx
+deploy: _build-site
+    rsync -av --delete "{{OUTPUT_DIR}}/" "{{DEPLOY_DIR}}/"
+
+# Single canonical gate: build, run directory validations, unit tests, served browser tests, and generate spot-check images.
+test: _build-site _validate-artifact _unit-tests _browser-tests _spot-check-generation
+    @echo "All correctness tests and artifact validations passed successfully!"
 
 # Run golden visual regression tests (compares against committed baselines)
 [private]
@@ -80,506 +89,6 @@ build: test
 
 [private]
 _check-hygiene:
-    #!/usr/bin/env bash
-    node --input-type=module <<'EOF'
-    import fs from 'node:fs';
-    import path from 'node:path';
-    import os from 'node:os';
-    import * as TOML from 'smol-toml';
-    import { parse as parseYAML } from 'yaml';
+    node scripts/check-hygiene.mjs
 
-    const repoRoot = process.cwd();
 
-    const generatedDir = path.join(repoRoot, '.generated');
-    const manifestPath = path.join(generatedDir, 'site-manifest.json');
-    const legacyRoutesPath = path.join(repoRoot, 'content/.meta/databases/legacy-routes.toml');
-
-    console.log('=== Garza Academic Hub QC: Check Hygiene ===');
-    let exitCode = 0;
-    const failures = [];
-
-    function assert(condition, message) {
-      if (!condition) {
-        failures.push(message);
-        console.error(`\x1b[31m[FAIL]\x1b[0m ${message}`);
-        exitCode = 1;
-      }
-    }
-
-    // ─── Helpers ─────────────────────────────────────────────────────────────────
-
-    const TEXT_EXTENSIONS = new Set([
-      '.ts', '.tsx', '.js', '.jsx', '.cjs', '.mjs', '.html', '.css',
-      '.json', '.yaml', '.yml', '.toml', '.md'
-    ]);
-
-    function isTextFile(file) {
-      return TEXT_EXTENSIONS.has(path.extname(file).toLowerCase());
-    }
-
-    function walkFiles(dir, filterFn) {
-      let results = [];
-      if (!fs.existsSync(dir)) return results;
-      const list = fs.readdirSync(dir);
-      for (const file of list) {
-        if (file.startsWith('.')) continue; // skip dotfiles and dotdirectories (like .meta)
-        const filePath = path.join(dir, file);
-        const stat = fs.statSync(filePath);
-        if (stat.isDirectory()) {
-          results = results.concat(walkFiles(filePath, filterFn));
-        } else {
-          if (!filterFn || filterFn(filePath)) {
-            results.push(filePath);
-          }
-        }
-      }
-      return results;
-    }
-
-    function getRouteFromRelPath(relPath) {
-      const normalized = relPath.split(path.sep).join('/');
-      if (normalized === 'index.md') {
-        return '/';
-      }
-      if (normalized.endsWith('/index.md')) {
-        return '/' + normalized.slice(0, -'index.md'.length);
-      }
-      return '/' + normalized.replace(/\.md$/, '');
-    }
-
-    function contentRoutes() {
-      const contentDir = path.join(repoRoot, 'content');
-      const mdFiles = [];
-      const walk = (dir) => {
-        for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-          const full = path.join(dir, entry.name);
-          if (entry.isDirectory()) {
-            if (entry.name.startsWith('.')) continue;
-            walk(full);
-          } else if (entry.isFile() && entry.name.endsWith('.md') && !entry.name.startsWith('_')) {
-            mdFiles.push(full);
-          }
-        }
-      };
-      walk(contentDir);
-      
-      const routes = [];
-      for (const file of mdFiles) {
-        const rel = path.relative(contentDir, file);
-        if (rel.startsWith('blog/')) {
-          const slug = path.basename(file, '.md');
-          routes.push(`/blog/${slug}`);
-        } else {
-          try {
-            const raw = fs.readFileSync(file, 'utf8');
-            const fmMatch = raw.match(/^---\n([\s\S]*?)\n---/);
-            if (fmMatch) {
-              const fm = parseYAML(fmMatch[1]);
-              if (fm && typeof fm === 'object' && typeof fm.title === 'string' && fm.title.length > 0) {
-                routes.push(getRouteFromRelPath(rel));
-              }
-            }
-          } catch (err) {
-            // ignore
-          }
-        }
-      }
-      return routes;
-    }
-
-    function productionSourceFiles() {
-      return walkFiles(path.join(repoRoot, 'src'), (f) => {
-        return (
-          (f.endsWith('.ts') || f.endsWith('.tsx') || f.endsWith('.css')) &&
-          !f.includes('.test.') &&
-          !f.includes('/test/')
-        );
-      });
-    }
-
-    // ─── QC CHECK 1: Markdown Purity ─────────────────────────────────────────────
-    console.log('Running Check 1: Markdown Purity...');
-    const rawBlockHtml = /<(div|ul|li|section|article|header|footer|nav|aside|span|p|img|a)\b/i;
-    const mdViolations = walkFiles(path.join(repoRoot, 'content'), (f) => f.endsWith('.md'))
-      .flatMap((file) => {
-        const content = fs.readFileSync(file, 'utf8');
-        return rawBlockHtml.test(content) ? [path.relative(repoRoot, file)] : [];
-      });
-    assert(mdViolations.length === 0, `Markdown files contain forbidden block-level HTML tags:\n  ${mdViolations.join('\n  ')}`);
-
-    // ─── QC CHECK 2: Absolute Path Portability ────────────────────────────────────
-    console.log('Running Check 2: Absolute Path Portability...');
-    const scopedFiles = [
-      ...walkFiles(path.join(repoRoot, 'src'), isTextFile),
-      ...walkFiles(path.join(repoRoot, 'tests'), isTextFile),
-      path.join(repoRoot, 'justfile'),
-      path.join(repoRoot, 'vite.config.ts'),
-      path.join(repoRoot, 'playwright.config.ts')
-    ];
-    const forbiddenLocalRoot = ['', 'home', 'dzack'].join('/');
-    const pathViolations = scopedFiles.flatMap((file) => {
-      if (!fs.existsSync(file)) return [];
-      const content = fs.readFileSync(file, 'utf8');
-      return content.includes(forbiddenLocalRoot) ? [path.relative(repoRoot, file)] : [];
-    });
-    assert(pathViolations.length === 0, `Files contain hardcoded local absolute paths (${forbiddenLocalRoot}):\n  ${pathViolations.join('\n  ')}`);
-
-    // ─── QC CHECK 3: Legacy Post/Page Inventory Mapping ──────────────────────────
-    console.log('Running Check 3: Legacy Post/Page Inventory Mapping...');
-    const legacyRoot = path.join(os.homedir(), 'website');
-    if (fs.existsSync(legacyRoot)) {
-      const legacySources = [
-        ...fs.readdirSync(path.join(legacyRoot, '_posts')).map((file) => `_posts/${file}`),
-        ...fs.readdirSync(path.join(legacyRoot, '_pages'))
-          .filter((file) => file.endsWith('.md') || file.endsWith('.html'))
-          .map((file) => `_pages/${file}`)
-      ].sort();
-      
-      if (!fs.existsSync(legacyRoutesPath)) {
-        assert(false, `legacy-routes.toml does not exist at ${legacyRoutesPath}`);
-      } else {
-        const inventory = TOML.parse(fs.readFileSync(legacyRoutesPath, 'utf8'));
-        const mapped = new Set((inventory.mapped || []).map((entry) => entry.legacy_source));
-        const unmapped = legacySources.filter((source) => !mapped.has(source));
-        assert(unmapped.length === 0, `Legacy sources without a mapped new route:\n  ${unmapped.join('\n  ')}`);
-      }
-    } else {
-      assert(false, `Legacy site directory ~/website is required but missing.`);
-    }
-
-    // ─── QC CHECK 4: Mapped routes present in manifest ───────────────────────────
-    console.log('Running Check 4: Mapped routes present in manifest...');
-    if (!fs.existsSync(legacyRoutesPath)) {
-      assert(false, `legacy-routes.toml does not exist at ${legacyRoutesPath}`);
-    } else {
-      const inventory = TOML.parse(fs.readFileSync(legacyRoutesPath, 'utf8'));
-      assert(fs.existsSync(manifestPath), `site-manifest.json is missing — build must run before hygiene checks.`);
-      const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-      const manifestRoutes = new Set(manifest.routes.map((route) => route.path));
-      const missingManifestRoutes = (inventory.mapped || [])
-        .filter((entry) => !manifestRoutes.has(entry.new_route))
-        .map((entry) => entry.new_route);
-      assert(missingManifestRoutes.length === 0, `Mapped new routes missing from site-manifest.json:\n  ${missingManifestRoutes.join('\n  ')}`);
-    }
-
-    // ─── QC CHECK 5: Legacy Asset Root Completeness ──────────────────────────────
-    console.log('Running Check 5: Legacy Asset Root Completeness...');
-    if (fs.existsSync(legacyRoutesPath)) {
-      const inventory = TOML.parse(fs.readFileSync(legacyRoutesPath, 'utf8'));
-      const assetRoots = inventory.legacy_surface_inventory?.asset_roots || [];
-      const publicDir = path.join(repoRoot, 'content');
-      
-      const emptyRoots = assetRoots.filter((root) => {
-        const rootPath = path.join(publicDir, root);
-        if (!fs.existsSync(rootPath)) return true;
-        const files = walkFiles(rootPath);
-        return files.length === 0;
-      });
-      assert(emptyRoots.length === 0, `Legacy asset directories in content/ are empty:\n  ${emptyRoots.join('\n  ')}`);
-    }
-
-    // ─── QC CHECK 6: Generic Source Routes ────────────────────────────────────────
-    console.log('Running Check 6: Generic Source Routes...');
-    const routes = contentRoutes().filter((route) => route !== '/');
-    const pageSlugs = routes
-      .filter((route) => !route.startsWith('/blog/'))
-      .map((route) => route.slice(1));
-      
-    const routeViolations = productionSourceFiles().flatMap((file) => {
-      const content = fs.readFileSync(file, 'utf8');
-      const hasRouteLiteral = routes.some(
-        (route) =>
-          content.includes(`'${route}'`) ||
-          content.includes(`"${route}"`) ||
-          content.includes(`\`${route}\``)
-      );
-      const hasPageNameLiteral = pageSlugs.some(
-        (slug) =>
-          content.includes(`'${slug}'`) ||
-          content.includes(`"${slug}"`) ||
-          content.includes(`\`${slug}\``)
-      );
-      return (hasRouteLiteral || hasPageNameLiteral) ? [path.relative(repoRoot, file)] : [];
-    });
-    assert(routeViolations.length === 0, `App source files hardcode specific route/page name literals:\n  ${routeViolations.join('\n  ')}`);
-
-    // ─── QC CHECK 7: vite.config.ts Sitemap Route Hardcoding ──────────────────────
-    console.log('Running Check 7: vite.config.ts Sitemap Route Hardcoding...');
-    const pageRoutes = contentRoutes().filter((route) => route !== '/' && !route.startsWith('/blog/'));
-    const viteConfigPath = path.join(repoRoot, 'vite.config.ts');
-    if (fs.existsSync(viteConfigPath)) {
-      const viteConfig = fs.readFileSync(viteConfigPath, 'utf8');
-      const viteViolations = pageRoutes.flatMap((route) =>
-        (viteConfig.includes(`'${route}'`) || viteConfig.includes(`"${route}"`) || viteConfig.includes(`\`${route}\``)) ? [route] : []
-      );
-      assert(viteViolations.length === 0, `vite.config.ts sitemap hardcodes route literals:\n  ${viteViolations.join('\n  ')}`);
-    }
-
-    // ─── QC CHECK 8: content/databases import restrictions ────────────────────────
-    console.log('Running Check 8: content/databases import restrictions...');
-    const forbiddenImportPattern = /@content\/databases|content\/databases|from ['"]@\/content\//;
-    const importViolations = productionSourceFiles().flatMap((file) => {
-      const content = fs.readFileSync(file, 'utf8');
-      return forbiddenImportPattern.test(content) ? [path.relative(repoRoot, file)] : [];
-    });
-    assert(importViolations.length === 0, `Source files import content databases directly:\n  ${importViolations.join('\n  ')}`);
-
-    // ─── QC CHECK 9: Image Assets Integrity ──────────────────────────────────────
-    console.log('Running Check 9: Image Assets Integrity...');
-    const imageExtensions = new Set(['.png', '.jpg', '.jpeg', '.gif', '.webp', '.svg', '.ico']);
-    const imageFiles = walkFiles(path.join(repoRoot, 'content'), (f) => imageExtensions.has(path.extname(f).toLowerCase()));
-    const imageViolations = [];
-
-    for (const file of imageFiles) {
-      const buf = fs.readFileSync(file);
-      const header = buf.subarray(0, Math.min(64, buf.length)).toString('utf8');
-      
-      if (header.startsWith('version https://git-lfs.github.com')) {
-        imageViolations.push(`${path.relative(repoRoot, file)} (Git LFS pointer)`);
-        continue;
-      }
-      
-      const isValidImage =
-        (buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47) || // PNG
-        (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) || // JPEG
-        (buf[0] === 0x47 && buf[1] === 0x49 && buf[2] === 0x46) || // GIF
-        (buf[0] === 0x52 && buf[1] === 0x49 && buf[2] === 0x46 && buf[3] === 0x46) || // WebP (RIFF)
-        header.trimStart().startsWith('<svg') ||
-        header.trimStart().startsWith('<?xml') ||
-        (buf[0] === 0x00 && buf[1] === 0x00 && buf[2] === 0x01 && buf[3] === 0x00); // ICO
-        
-      if (!isValidImage) {
-        imageViolations.push(`${path.relative(repoRoot, file)} (invalid header: ${header.slice(0, 30)})`);
-      }
-    }
-    assert(imageViolations.length === 0, `Corrupt, LFS-pointer, or non-image format files in assets:\n  ${imageViolations.join('\n  ')}`);
-
-    // ─── QC CHECK 10: E2E Tests Dynamic Route Coverage Invariant ──────────────────
-    console.log('Running Check 10: Playwright Route Hardcoding...');
-    const e2eRoutes = contentRoutes().filter((route) => route !== '/');
-    const testFiles = walkFiles(path.join(repoRoot, 'tests'), (f) => f.endsWith('.ts'));
-    const hardcodedTestViolations = testFiles.flatMap((file) => {
-      const content = fs.readFileSync(file, 'utf8');
-      const hardcodedRoutes = e2eRoutes.some(
-        (route) =>
-          content.includes(`'${route}'`) ||
-          content.includes(`"${route}"`) ||
-          content.includes(`\`${route}\``)
-      );
-      return hardcodedRoutes ? [path.relative(repoRoot, file)] : [];
-    });
-    assert(hardcodedTestViolations.length === 0, `E2E tests hardcode specific content route literals:\n  ${hardcodedTestViolations.join('\n  ')}`);
-
-    // ─── QC CHECK 11: Compile Script exists as .cjs (not .js) ─────────────────────
-    console.log('Running Check 11: Compile Script Extension Invariant...');
-    const scriptsDir = path.join(repoRoot, 'src');
-    const hasCjs = fs.existsSync(path.join(scriptsDir, 'compile.cjs'));
-    const hasJs = fs.existsSync(path.join(scriptsDir, 'compile.js'));
-    assert(hasCjs, 'src/compile.cjs does not exist');
-    assert(!hasJs, 'Forbidden file src/compile.js exists');
-
-    // ─── QC CHECK 12: Compile script imports use .cjs ────────────────────────────
-    console.log('Running Check 12: Compile Script Import References...');
-    const viteConfig = fs.readFileSync(viteConfigPath, 'utf8');
-    const jsRefs = viteConfig.match(/compile\.js/g);
-    const cjsRefs = viteConfig.match(/compile\.cjs/g);
-    assert(jsRefs === null, 'vite.config.ts references compile.js instead of compile.cjs');
-    assert(cjsRefs !== null && cjsRefs.length >= 1, 'vite.config.ts should import compile.cjs');
-
-    // ─── QC CHECK 13: Broken Links Invariant ──────────────────────────────────────
-    console.log('Running Check 13: Broken Links Invariant...');
-    const allMdFiles = walkFiles(path.join(repoRoot, 'content'), (f) => f.endsWith('.md'));
-    const validRoutesSet = new Set(contentRoutes().map((r) => r.endsWith('/') && r !== '/' ? r.slice(0, -1) : r));
-    const publicDir = path.join(repoRoot, 'content');
-    const linkRegex = /!?\[([^\]]*)\]\(([^)]+)\)/g;
-    const brokenLinks = [];
-
-    function isPageFile(file) {
-      const rel = path.relative(repoRoot, file).split(path.sep).join('/');
-      if (rel.startsWith('content/blog/')) return true;
-      try {
-        const raw = fs.readFileSync(file, 'utf8');
-        const fmMatch = raw.match(/^---\n([\s\S]*?)\n---/);
-        if (!fmMatch) return false;
-        const fm = parseYAML(fmMatch[1]);
-        return fm && typeof fm === 'object' && typeof fm.title === 'string' && fm.title.length > 0;
-      } catch { return false; }
-    }
-
-    const markdownFiles = [];
-    const skippedFiles = [];
-    for (const file of allMdFiles) {
-      if (isPageFile(file)) {
-        markdownFiles.push(file);
-      } else {
-        skippedFiles.push(path.relative(repoRoot, file));
-      }
-    }
-    if (skippedFiles.length > 0) {
-      console.log(`  ⚠  Skipped ${skippedFiles.length} non-page .md file(s) (links not checked):`);
-      skippedFiles.forEach((f) => console.log(`    - ${f}`));
-    }
-
-    function getRouteOfFile(file) {
-      const rel = path.relative(repoRoot, file).split(path.sep).join('/');
-      if (rel.startsWith('content/blog/')) {
-        const slug = path.basename(file, '.md');
-        return `/blog/${slug}`;
-      }
-      if (rel.startsWith('content/')) {
-        const relToContent = path.relative(path.join(repoRoot, 'content'), file);
-        return getRouteFromRelPath(relToContent);
-      }
-      return null;
-    }
-
-    for (const file of markdownFiles) {
-      const content = fs.readFileSync(file, 'utf8');
-      let match;
-      linkRegex.lastIndex = 0;
-      
-      while ((match = linkRegex.exec(content)) !== null) {
-        const rawTarget = match[2].trim();
-        const target = rawTarget.split('?')[0].split('#')[0].trim();
-        
-        // Skip external absolute links
-        if (
-          target.startsWith('http://') || 
-          target.startsWith('https://') || 
-          target.startsWith('mailto:') || 
-          target.startsWith('tel:') ||
-          target.startsWith('ftp:')
-        ) {
-          continue;
-        }
-        
-        // Skip empty and same-page anchor links
-        if (target === '' || target === '#') {
-          continue;
-        }
-
-        let cleanedTarget = target;
-        if (cleanedTarget.startsWith('/website')) {
-          cleanedTarget = cleanedTarget.slice('/website'.length);
-          if (cleanedTarget === '') {
-            cleanedTarget = '/';
-          }
-        }
-        if (cleanedTarget.endsWith('/') && cleanedTarget !== '/') {
-          cleanedTarget = cleanedTarget.slice(0, -1);
-        }
-
-        let isValid = false;
-
-        if (cleanedTarget.startsWith('/')) {
-          // Option A: It is a valid page route
-          if (validRoutesSet.has(cleanedTarget)) {
-            isValid = true;
-          } 
-          // Option B: It is a static asset under content/public/ or content/
-          else {
-            try {
-              const decodedTarget = decodeURIComponent(cleanedTarget);
-              const assetPath = path.join(publicDir, decodedTarget);
-              const contentAssetPath = path.join(repoRoot, 'content', decodedTarget);
-              if ((fs.existsSync(assetPath) && fs.statSync(assetPath).isFile()) ||
-                  (fs.existsSync(contentAssetPath) && fs.statSync(contentAssetPath).isFile())) {
-                isValid = true;
-              }
-            } catch (err) {
-              // Ignore decode issues, isValid remains false
-            }
-          }
-        } else {
-          // Relative links
-          try {
-            const decodedTarget = decodeURIComponent(cleanedTarget);
-            
-            // Check relative on disk
-            const assetPath = path.resolve(path.dirname(file), decodedTarget);
-            if (fs.existsSync(assetPath) && fs.statSync(assetPath).isFile()) {
-              isValid = true;
-            } else {
-              // Check relative route in sitemap
-              const currentRoute = getRouteOfFile(file);
-              if (currentRoute) {
-                const resolvedRoute = path.posix.resolve(path.posix.dirname(currentRoute), cleanedTarget);
-                if (validRoutesSet.has(resolvedRoute)) {
-                  isValid = true;
-                }
-              }
-            }
-          } catch (err) {
-            // Ignore resolution/decode issues
-          }
-        }
-
-        if (!isValid) {
-          brokenLinks.push({
-            file: path.relative(repoRoot, file),
-            link: match[0],
-            target: rawTarget,
-          });
-        }
-      }
-    }
-
-    assert(brokenLinks.length === 0, `Broken links found in markdown files:\n${brokenLinks.map((bl) => `  - ${bl.file}: "${bl.link}" -> target "${bl.target}" is unresolved`).join('\n')}`);
-
-    // ─── QC CHECK 14: Bespoke CSS Footprint Audit ────────────────────────────────
-    console.log('Running Check 14: Bespoke CSS Footprint Audit...');
-    const cssFiles = walkFiles(path.join(repoRoot, 'src'), (f) => f.endsWith('.css'));
-    let totalBespokeLines = 0;
-    const fileStats = [];
-
-    for (const file of cssFiles) {
-      const relPath = path.relative(repoRoot, file);
-      const content = fs.readFileSync(file, 'utf8');
-      const lines = content.split('\n').filter((l) => l.trim() !== '');
-      const codeLines = lines.filter((l) => !l.trim().startsWith('/*') && !l.trim().startsWith('*') && !l.trim().endsWith('*/'));
-      totalBespokeLines += codeLines.length;
-      fileStats.push({ path: relPath, count: codeLines.length });
-    }
-
-    console.log('\n\x1b[33m┌────────────────────────────────────────────────────────────────────────┐\x1b[0m');
-    console.log('\x1b[33m│ ⚠️  BESPOKE CSS FOOTPRINT AUDIT WARNING                                │\x1b[0m');
-    console.log('\x1b[33m├────────────────────────────────────────────────────────────────────────┤\x1b[0m');
-    console.log(`\x1b[33m│ Total Bespoke CSS Footprint: ${String(totalBespokeLines).padEnd(5)} code lines                          │\x1b[0m`);
-    console.log('\x1b[33m│                                                                        │\x1b[0m');
-    for (const stat of fileStats) {
-      const lineStr = `${stat.count} lines`.padStart(10);
-      const pathStr = stat.path.padEnd(50);
-      console.log(`\x1b[33m│   - ${pathStr} : ${lineStr} │\x1b[0m`);
-    }
-    console.log('\x1b[33m│                                                                        │\x1b[0m');
-    console.log('\x1b[33m│ WARNING: Review custom/bespoke CSS rules against component-owned      │\x1b[0m');
-    console.log('\x1b[33m│ concerns. Standardize layout styles inside HTML templates and React    │\x1b[0m');
-    console.log('\x1b[33m│ components using DaisyUI/Tailwind rather than adding custom CSS files. │\x1b[0m');
-    console.log('\x1b[33m└────────────────────────────────────────────────────────────────────────┘\x1b[0m\n');
-
-    // ─── QC CHECK 15: Unmigrated External Links ──────────────────────────────────
-    console.log('Running Check 15: Unmigrated External Links...');
-    const externalDomain = 'dzackgarza.com';
-    const externalLinkViolations = walkFiles(path.join(repoRoot, 'content'), (f) => f.endsWith('.md') || f.endsWith('.toml'))
-      .flatMap((file) => {
-        const content = fs.readFileSync(file, 'utf8');
-        return content.includes(externalDomain) && !content.includes('rawnotes')
-          ? [path.relative(repoRoot, file)]
-          : [];
-      });
-    if (externalLinkViolations.length > 0) {
-      console.log(`  \x1b[33m⚠\x1b[0m  Unmigrated ${externalDomain} links found in:`);
-      externalLinkViolations.forEach((f) => console.log(`    - ${f}`));
-    }
-    assert(externalLinkViolations.length === 0, `Unmigrated links to ${externalDomain} found`);
-
-    // ─── Finish QC Execution ─────────────────────────────────────────────────────
-    console.log('\n=======================================');
-    if (exitCode === 0) {
-      console.log('\x1b[32m[PASS]\x1b[0m All 15 repository hygiene constraints passed successfully!');
-    } else {
-      console.error(`\x1b[31m[FAIL]\x1b[0m Repository hygiene check failed with ${failures.length} violation(s).`);
-    }
-    console.log('=======================================');
-    process.exit(exitCode);
-    EOF

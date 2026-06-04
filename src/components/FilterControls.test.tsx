@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import FilterControls from '@/components/FilterControls';
 
 // This file deliberately does NOT import AcademicCard — FilterControls
@@ -32,7 +33,7 @@ describe('FilterControls', () => {
         { type: 'b', tags: ['y'] },
       ];
 
-      const renderFn = vi.fn((filtered: typeof items, filterKey: string) => (
+      const renderFn = vi.fn((filtered: typeof items) => (
         <div>{filtered.length} items</div>
       ));
 
@@ -43,8 +44,7 @@ describe('FilterControls', () => {
       );
 
       expect(renderFn).toHaveBeenCalledWith(items, expect.any(String), expect.any(Object));
-      const callArgs = renderFn.mock.calls[0];
-      expect(callArgs[1]).toBe('all-');
+      expect(screen.getByText('2 items')).toBeInTheDocument();
       expect(screen.queryByRole('tablist')).not.toBeInTheDocument();
     });
 
@@ -100,33 +100,33 @@ describe('FilterControls', () => {
       expect(capturedFiltered[0].type).toBe('Advice');
     });
 
-    it('does not populate the tags field with the category when category changes', () => {
+    it('does not populate the tags field with the category when category changes', async () => {
       const items = [
         { type: 'Advice', tags: ['math'] },
         { type: 'Research', tags: ['physics'] },
       ];
       
-      let capturedFilterKey = '';
-      
       render(
         <FilterControls items={items} filterable typeLayout="tabs" typeLabel="Category">
-          {(filtered, filterKey) => {
-            capturedFilterKey = filterKey;
+          {(filtered) => {
             return <div>{filtered.length} items</div>;
           }}
         </FilterControls>,
       );
 
-      // Select 'Advice' category
-      const adviceTab = screen.getByRole('tab', { name: /Advice/ });
-      adviceTab.click();
+      // Initially, shows 2 items
+      expect(screen.getByText('2 items')).toBeInTheDocument();
 
-      // filterKey format: activeType-selectedTags-activeYear-searchQuery
-      const parts = capturedFilterKey.split('-');
-      const tagsPart = parts[1]; // comma-separated selected tags
-      
-      // The selected tags list should NOT contain the category name
-      expect(tagsPart.split(',')).not.toContain('Advice');
+      // Select 'Advice' category using userEvent
+      const user = userEvent.setup();
+      const adviceTab = screen.getByRole('tab', { name: /Advice/ });
+      await user.click(adviceTab);
+
+      // Expect filtered items to only show 1 item (Advice)
+      expect(screen.getByText('1 items')).toBeInTheDocument();
+
+      // The category name should not be rendered as an active tag filter badge in the UI
+      expect(screen.queryByText('Tag: #Advice')).not.toBeInTheDocument();
     });
   });
 });

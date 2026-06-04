@@ -81,11 +81,11 @@ new_route = "/blog/krantz-mathematicians-survival-guide"
 
 [[mapped]]
 legacy_source = "_pages/activities.md"
-new_route = "/about"
+new_route = "/activities"
 
 [[mapped]]
 legacy_source = "_pages/gallery.md"
-new_route = "/about"
+new_route = "/gallery/"
 
 
 [[mapped]]
@@ -107,35 +107,35 @@ new_route = "/blog/grad-recommendations"
 
 [[mapped]]
 legacy_source = "_pages/Writing.md"
-new_route = "/blog/links-and-references"
+new_route = "/writing/"
 
 [[mapped]]
 legacy_source = "_pages/GOATS_2020.md"
-new_route = "/about"
+new_route = "/GOATS_2020/"
 
 [[mapped]]
 legacy_source = "_pages/GOATS_April_2020.md"
-new_route = "/about"
+new_route = "/GOATS/2020/April/"
 
 [[mapped]]
 legacy_source = "_pages/GOATS_July_2020.md"
-new_route = "/about"
+new_route = "/GOATS/2020/July/"
 
 [[mapped]]
 legacy_source = "_pages/GOATS_June_2020.md"
-new_route = "/about"
+new_route = "/GOATS/2020/June/"
 
 [[mapped]]
 legacy_source = "_pages/GOSS_2021.md"
-new_route = "/about"
+new_route = "/GOSS/2021/"
 
 [[mapped]]
 legacy_source = "_pages/Linux.md"
-new_route = "/notes"
+new_route = "/linux/"
 
 [[mapped]]
 legacy_source = "_pages/MockAMS_2021.md"
-new_route = "/about"
+new_route = "/UGA_MockAMS/2021/"
 
 [[mapped]]
 legacy_source = "_pages/PQ Classification.html"
@@ -147,7 +147,7 @@ new_route = "/about"
 
 [[mapped]]
 legacy_source = "_pages/UGA_GSS_Sp2022.md"
-new_route = "/about"
+new_route = "/UGAGSS/2022/"
 
 [[mapped]]
 legacy_source = "_pages/Zotero Report 2019-02-08.html"
@@ -167,12 +167,12 @@ new_route = "/blog"
 
 [[mapped]]
 legacy_source = "_pages/talks.md"
-new_route = "/notes"
+new_route = "/talks/"
 
 [[mapped]]
 legacy_source = "_pages/tutoring.md"
-new_route = "/teaching"
+new_route = "/tutoring/"
 
 [[mapped]]
 legacy_source = "_pages/world-of-math.md"
-new_route = "/notes"
+new_route = "/resources/world-of-math/"
