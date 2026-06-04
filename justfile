@@ -5,6 +5,8 @@ default:
 BASE_PATH := shell('node -p "require(\"./site-config.json\").basePath"')
 OUTPUT_DIR := shell('node -p "require(\"./site-config.json\").outputDir"')
 DEPLOY_DIR := shell('node -p "require(\"./site-config.json\").deployDir"')
+# Assembly goes into a basePath subdirectory so on-disk structure matches URL paths
+ASSEMBLY_DIR := OUTPUT_DIR + BASE_PATH
 
 # ─── Content Preview ───────────────────────────────────────────────────────────
 # Compile a single page or blog post to HTML and print to stdout.
@@ -37,10 +39,10 @@ _build-site: _generate-macros
     if [ -e "{{OUTPUT_DIR}}" ]; then
         gio trash "{{OUTPUT_DIR}}"
     fi
-    mkdir -p "{{OUTPUT_DIR}}"
-    rsync -a dist/ "{{OUTPUT_DIR}}/"
-    rsync -a --exclude="pandoc-data" .generated/ "{{OUTPUT_DIR}}/"
-    node scripts/assemble-pages.cjs "{{OUTPUT_DIR}}"
+    mkdir -p "{{ASSEMBLY_DIR}}"
+    rsync -a dist/ "{{ASSEMBLY_DIR}}/"
+    rsync -a --exclude="pandoc-data" .generated/ "{{ASSEMBLY_DIR}}/"
+    node scripts/assemble-pages.cjs "{{ASSEMBLY_DIR}}"
 
 # ─── Quality Gate ──────────────────────────────────────────────────────────────
 
@@ -65,8 +67,9 @@ _spot-check-generation:
     RUN_SPOT_CHECKS=true npx playwright test tests/spot-checks.spec.ts
 
 # Deploy the generated site to local Nginx
+# rsync INTO the basePath since the web server already provides the prefix
 deploy: _build-site
-    rsync -av --delete "{{OUTPUT_DIR}}/" "{{DEPLOY_DIR}}/"
+    rsync -av --delete "{{ASSEMBLY_DIR}}/" "{{DEPLOY_DIR}}/"
 
 # Single canonical gate: build, run directory validations, unit tests, served browser tests, and generate spot-check images.
 test: _build-site _validate-artifact _unit-tests _browser-tests _spot-check-generation

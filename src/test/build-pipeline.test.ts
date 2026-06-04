@@ -44,7 +44,7 @@ describe('align-math filter invariant', () => {
 describe('papers listing compile contract', () => {
   it('renders the papers page through the dedicated PapersListing island', () => {
     const papersHtml = fs.readFileSync(
-      path.join(generatedDir, 'papers.html'),
+      path.join(generatedDir, 'papers', 'index.html'),
       'utf8',
     );
 

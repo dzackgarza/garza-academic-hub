@@ -39,10 +39,8 @@ function getDestPath(outputDir, routePath) {
   if (routePath === '/') {
     return path.join(outputDir, 'index.html');
   }
-  if (routePath.endsWith('/')) {
-    return path.join(outputDir, routePath, 'index.html');
-  }
-  return path.join(outputDir, `${routePath}.html`);
+  // Jekyll-style: every route gets its own directory with index.html
+  return path.join(outputDir, routePath, 'index.html');
 }
 
 for (const route of manifest.routes) {

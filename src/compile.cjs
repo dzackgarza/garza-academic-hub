@@ -593,7 +593,7 @@ function validateCategoryTagOverlap(postsMetadata) {
 function generateSitemap() {
   const locations = manifest.routes
     .filter((route) => route.sitemap)
-    .map((route) => `  <url><loc>${route.path}</loc></url>`)
+    .map((route) => `  <url><loc>${BASE_PATH}${route.path}</loc></url>`)
     .join('\n');
   fs.writeFileSync(
     sitemapPath,
@@ -761,7 +761,7 @@ async function main() {
       }
 
       const template = metadata.template ?? 'post';
-      const outPath = filePath.replace(/\.md$/, '.html');
+      const outPath = filePath.endsWith('index.md') ? filePath.replace(/\.md$/, '.html') : filePath.replace(/\.md$/, '/index.html');
       const route = `/blog/${slug}`;
       const entry = routeEntry(
         filePath,
@@ -806,7 +806,7 @@ async function main() {
 
       const isPage = metadata.template === 'page';
       const template = isPage ? 'page' : 'course';
-      const outPath = filePath.replace(/\.md$/, '.html');
+      const outPath = filePath.endsWith('index.md') ? filePath.replace(/\.md$/, '.html') : filePath.replace(/\.md$/, '/index.html');
       const route = getRouteFromRelPath(relPath);
 
       const sitemap = isPage;
@@ -865,6 +865,7 @@ async function main() {
           item.rawContent,
           { env: { PANDOC_SITE_DATA_DIR: dataDir, BASE_URL: BASE_PATH } },
         );
+        fs.mkdirSync(path.dirname(item.outPath), { recursive: true });
         fs.writeFileSync(item.outPath, html, 'utf8');
         fs.unlinkSync(item.filePath);
       } catch (err) {
@@ -880,6 +881,7 @@ async function main() {
           item.rawContent,
         );
         assertNoComponentPlaceholders(item.filePath, html);
+        fs.mkdirSync(path.dirname(item.outPath), { recursive: true });
         fs.writeFileSync(item.outPath, html, 'utf8');
         fs.unlinkSync(item.filePath);
       } catch (err) {

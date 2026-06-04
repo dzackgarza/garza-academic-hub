@@ -56,6 +56,26 @@ const sitemapRoutes: string[] = fs.existsSync(manifestPath)
   : [];
 
 // https://vitejs.dev/config/
+/** Patches the sitemap link href injected by vite-plugin-sitemap to use BASE_PATH.
+ *  The plugin hardcodes `/sitemap.xml` regardless of basePath, so we replace
+ *  the broken link inline rather than adding a duplicate. */
+function sitemapLinkPatcher(): Plugin {
+  const sitemapHref = BASE_PATH + '/sitemap.xml';
+  const oldLink =
+    '<link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml">';
+  return {
+    name: 'sitemap-link-patcher',
+    enforce: 'post',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html: string) {
+        const newLink = `<link rel="sitemap" type="application/xml" title="Sitemap" href="${sitemapHref}">`;
+        return html.replace(oldLink, newLink);
+      },
+    },
+  };
+}
+
 export default defineConfig({
   base: BASE_PATH + '/',
   publicDir: path.resolve(__dirname, 'content/public'),
@@ -65,8 +85,10 @@ export default defineConfig({
     contentWatcher(),
     sitemap({
       hostname: 'https://dzackgarza.com',
+      basePath: BASE_PATH,
       dynamicRoutes: sitemapRoutes,
     }),
+    sitemapLinkPatcher(),
   ],
   resolve: {
     alias: {

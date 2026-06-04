@@ -10,6 +10,7 @@ const repoRoot = process.cwd();
 const generatedDir = path.join(repoRoot, '.generated');
 const manifestPath = path.join(generatedDir, 'site-manifest.json');
 const legacyRoutesPath = path.join(repoRoot, 'content/.meta/databases/legacy-routes.toml');
+const outputDir = path.join(repoRoot, '.output');
 
 console.log('=== Garza Academic Hub QC: Check Hygiene ===');
 
@@ -375,20 +376,20 @@ const cjsRefs = viteConfig.match(/compile\.cjs/g);
 assert(jsRefs === null, 'vite.config.ts references compile.js instead of compile.cjs');
 assert(cjsRefs !== null && cjsRefs.length >= 1, 'vite.config.ts should import compile.cjs');
 
-// ─── QC CHECK 13: Broken Links Invariant (generated HTML) ────────────────────
-// Uses lychee to verify all internal links in .generated/ resolve as files on disk.
+// ─── QC CHECK 13: Broken Links Invariant (assembled HTML) ─────────────────────
+// Uses lychee to verify all internal links in the assembled output resolve as
+// files on disk. --root-dir is set to .output so that /website/... paths
+// (matching the deployment basePath) resolve against .output/website/... which
+// mirrors the deployed filesystem structure.
 // External URLs (http://, https://, ftp://, mailto:, tel:) are excluded — they
 // were never part of this check's scope.
-// Extensionless route links (e.g. `/about` when the file is `.generated/about.html`)
-// will be reported as broken, which is correct: the generator should produce
-// `about/index.html` (Jekyll-style) for a standard web server to serve `/about/`.
-console.log('Running Check 13: Broken Links Invariant (generated HTML)...');
+console.log('Running Check 13: Broken Links Invariant (assembled HTML)...');
 const lycheeResult = spawnSync('lychee', [
-  '--root-dir', generatedDir,
+  '--root-dir', outputDir,
   '--exclude', '^(https?|ftp|mailto|tel):',
   '--no-progress',
   '--format', 'json',
-  generatedDir
+  outputDir
 ], { encoding: 'utf8' });
 
 if (lycheeResult.error) {
@@ -431,7 +432,7 @@ assert(externalLinkViolations.length === 0, `Unmigrated links to ${externalDomai
 console.log('\n=======================================');
 if (exitCode === 0 && failures.length === 0) {
   console.log('\x1b[32m[PASS]\x1b[0m All 13 structural repository hygiene constraints passed.');
-  console.log('       Scope: Check 13 (broken links) uses lychee against .generated/ static HTML output.');
+  console.log('       Scope: Check 13 (broken links) uses lychee against .output/ (assembled site, basePath-aware).');
   console.log('       Note: placeholder image state is a compile-time author warning, not a constraint here.');
 } else {
   exitCode = 1;
