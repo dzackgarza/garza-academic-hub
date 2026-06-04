@@ -26,7 +26,7 @@ See my [talks page](/talks).
 - 09/2019: Participant, [Mid-Atlantic Topology Seminar](https://math.virginia.edu/2019/09/mid-atlantic-topology-seminar-2019/)
   - A [Twitter thread](https://threadreaderapp.com/thread/1188848212767137793.html) overview of the talks/topics.
 
-- 05/2019: Participant, [Georgia Topology Conference](https://research.franklin.uga.edu/topology/2019GTC)
+- 05/2019: Participant, [Georgia Topology Conference](https://topology.franklinresearch.uga.edu/2019GTC)
 
 - 05/2019: Participant, [Graduate Student Conference in Algebra, Geometry, and Topology](https://math.temple.edu/events/conferences/gscagt/) (Temple University)
 
@@ -35,7 +35,7 @@ See my [talks page](/talks).
 - 04/2019: Participant, [Geometry Festival](https://www-math.umd.edu/geomfest2019.html) (University of Maryland)
   - [<i class="fas fa-file-pdf"></i> Notes (PDF)](/website/assets/pdfs/conferences/UMD Geometry Festival Summary.pdf)
 
-- 03/2019: Participant, [Arizona Winter School 2019: Topology and Arithmetic](http://swc.math.arizona.edu/) (University of Arizona)
+- 03/2019: Participant, [Arizona Winter School 2019: Topology and Arithmetic](https://swc-math.github.io/) (University of Arizona)
   - [<i class="fas fa-file-pdf"></i> Notes (PDF, Work-In-Progress)](/website/assets/pdfs/transcribed_notes/AWS2019_Notes.pdf), 
 
 - 01/2019: Participant, [Complex Algebraic Geometry Conference](https://sites.google.com/site/complexalgebraicgeometry2019/) (University of California, San Diego)
@@ -68,7 +68,7 @@ See my [talks page](/talks).
 
 - Spring 2021: Organizer, Qualifying exam review sessions (Algebra and Real Analysis. UGA)
 
-* 2017 -- 2018: President, [The Society of Undergraduate Mathematics Students](http://sums.ucsd.edu/) 
+* 2017 -- 2018: President, [The Society of Undergraduate Mathematics Students](https://sumsatucsd.org/) 
   (UCSD)
 
 # Teaching
@@ -96,10 +96,10 @@ See my [talks page](/talks).
     (UGA)
   - [Differential Geometry (Math 4250/6250)](http://bulletin.uga.edu/CoursesHome.aspx?cid=1117)  
     (UGA)
-  - [Algebra for Middle School Teachers (Math 5035)](http://www.bulletin.uga.edu/CoursesHome.aspx?cid=13000)
+  - [Algebra for Middle School Teachers (Math 5035)](http://bulletin.uga.edu/CoursesHome.aspx?cid=13000)
     (UGA)
 
-- Fall 2019: Recitation Leader, [Calculus I (Math 2200)](http://www.bulletin.uga.edu/CoursesHome.aspx?cid=861) 
+- Fall 2019: Recitation Leader, [Calculus I (Math 2200)](http://bulletin.uga.edu/CoursesHome.aspx?cid=861) 
   (UGA)
 - Fall 2019 -- Fall 2021: Drop-in tutoring 
   (UGA)

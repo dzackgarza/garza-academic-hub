@@ -3,7 +3,7 @@ title: "Math 2200: Analytic Geometry and Calculus (Fall 2019)"
 ---
 
 
-The course begins Wednesday, August 14th. You can find the catalog description [here](http://www.bulletin.uga.edu/CoursesHome.aspx?cid=861).
+The course begins Wednesday, August 14th. You can find the catalog description [here](http://bulletin.uga.edu/CoursesHome.aspx?cid=861).
 
 The first discussion section (CRN 15417) is held on Mondays from 2:30 to 3:20 PM in Aderhold 317.
 

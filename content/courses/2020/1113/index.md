@@ -270,8 +270,8 @@ Quiz 5: 2.1A, 2.1B. Function composition, parabolas, roots.
 
 Problem-Solving in Groups
 
-- Be sure to register on [Congregate](https://class.congregate.live/)
-  - [PreCalculus Groupwork Room](https://class.congregate.live/1113fall2020)
+- ~~Be sure to register on [Congregate](https://class.congregate.live/)~~ (service now sunsetted)
+  - ~~[PreCalculus Groupwork Room](https://class.congregate.live/1113fall2020)~~ (service now sunsetted)
   - [Collaborative whiteboard](https://miro.com/app/board/o9J_kkJKLyE=/)
 - Worksheet: Problem Solving Worksheet
 - Worksheets **3.1 and 3.2** due by end of week.

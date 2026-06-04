@@ -377,16 +377,12 @@ assert(jsRefs === null, 'vite.config.ts references compile.js instead of compile
 assert(cjsRefs !== null && cjsRefs.length >= 1, 'vite.config.ts should import compile.cjs');
 
 // ─── QC CHECK 13: Broken Links Invariant (assembled HTML) ─────────────────────
-// Uses lychee to verify all internal links in the assembled output resolve as
-// files on disk. --root-dir is set to .output so that /website/... paths
-// (matching the deployment basePath) resolve against .output/website/... which
-// mirrors the deployed filesystem structure.
-// External URLs (http://, https://, ftp://, mailto:, tel:) are excluded — they
-// were never part of this check's scope.
+// Uses lychee to verify all links (internal and external) in the assembled output.
+// --root-dir is set to .output so that /website/... paths resolve against
+// .output/website/... which mirrors the deployed filesystem structure.
 console.log('Running Check 13: Broken Links Invariant (assembled HTML)...');
 const lycheeResult = spawnSync('lychee', [
   '--root-dir', outputDir,
-  '--exclude', '^(https?|ftp|mailto|tel):',
   '--no-progress',
   '--format', 'json',
   outputDir

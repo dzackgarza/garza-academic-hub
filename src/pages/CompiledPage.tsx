@@ -61,8 +61,10 @@ const getCleanPathname = () => {
   if (path.startsWith('/website')) {
     path = path.slice('/website'.length);
   }
-  if (path === '') {
-    path = '/';
+  // Nginx appends a trailing slash for directories (e.g. /website/about → /website/about/).
+  // Manifest paths have no trailing slash, so strip it for matching.
+  if (path.length > 1 && path.endsWith('/')) {
+    path = path.slice(0, -1);
   }
   return path;
 };
@@ -79,11 +81,11 @@ export const CompiledPageContent = ({
   const pathname = getCleanPathname();
   const route = manifest.routes.find((entry) => entry.path === pathname);
   const moduleKey = route ? `../../${route.output}` : null;
-  
+
   const [html, setHtml] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  
+
   const containerRef = useComponentMount(html);
 
   useEffect(() => {
@@ -92,11 +94,11 @@ export const CompiledPageContent = ({
       setLoading(false);
       return;
     }
-    
+
     document.title = route.title;
     setLoading(true);
     setError(null);
-    
+
     const loadModule = modules[moduleKey];
     if (!loadModule) {
       setError(`Compiled output missing for manifest route ${route.path}`);
@@ -132,4 +134,3 @@ const CompiledPage = () => {
 };
 
 export default CompiledPage;
-
