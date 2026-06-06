@@ -1,10 +1,10 @@
-import { Filter, Search, Tag, X } from 'lucide-react';
-import * as React from 'react';
-import { useEffect, useMemo, useState } from 'react';
-import { TAG_CLASS, TAG_DEFAULT, TAG_SELECTED } from '@/components/Tag';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { cn } from '@/lib/utils';
+import { Filter, Search, Tag, X } from "lucide-react";
+import * as React from "react";
+import { useEffect, useMemo, useState } from "react";
+import { TAG_CLASS, TAG_DEFAULT, TAG_SELECTED } from "@/components/Tag";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { cn } from "@/lib/utils";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -27,7 +27,7 @@ export interface FilterItem {
   excerpt?: string;
 }
 
-type MatchMode = 'any' | 'all';
+type MatchMode = "any" | "all";
 
 // ---------------------------------------------------------------------------
 // Props
@@ -43,7 +43,7 @@ interface FilterControlsProps<T extends FilterItem> {
   /** Default active type. */
   defaultType?: string;
   /** Layout for type filtering. */
-  typeLayout?: 'tabs' | 'select';
+  typeLayout?: "tabs" | "select";
   /** Label for the type selector. */
   typeLabel?: string;
   /** Enable full-text partial search. */
@@ -66,13 +66,13 @@ interface FilterControlsProps<T extends FilterItem> {
 }
 
 const formatName = (str: string) => {
-  if (str.includes(' ')) {
-    return str.replace(/\s+/g, ' ');
+  if (str.includes(" ")) {
+    return str.replace(/\s+/g, " ");
   }
   return str
-    .replace(/([A-Z])/g, ' $1')
+    .replace(/([A-Z])/g, " $1")
     .trim()
-    .replace(/\s+/g, ' ');
+    .replace(/\s+/g, " ");
 };
 
 // ---------------------------------------------------------------------------
@@ -83,26 +83,26 @@ function FilterControls<T extends FilterItem>({
   items,
   types,
   filterable = false,
-  defaultType = 'all',
-  typeLayout = 'tabs',
-  typeLabel = 'Category',
+  defaultType = "all",
+  typeLayout = "tabs",
+  typeLabel = "Category",
   searchable = true,
   enableYearFilter = false,
   basePath,
   children,
 }: FilterControlsProps<T>) {
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState("");
   const [activeType, setActiveType] = useState<string>(() => {
     if (basePath) {
       const params = new URLSearchParams(window.location.search);
-      return params.get('category') || params.get('type') || defaultType;
+      return params.get("category") || params.get("type") || defaultType;
     }
     return defaultType;
   });
 
   const [selectedTags, setSelectedTags] = useState<string[]>(() => {
     if (basePath) {
-      const tag = new URLSearchParams(window.location.search).get('tag');
+      const tag = new URLSearchParams(window.location.search).get("tag");
       return tag ? [tag] : [];
     }
     return [];
@@ -110,27 +110,27 @@ function FilterControls<T extends FilterItem>({
 
   const [activeYear, setActiveYear] = useState<number | null>(() => {
     if (basePath) {
-      const yr = new URLSearchParams(window.location.search).get('year');
+      const yr = new URLSearchParams(window.location.search).get("year");
       return yr ? Number(yr) : null;
     }
     return null;
   });
 
-  const matchMode: MatchMode = 'any';
+  const matchMode: MatchMode = "any";
 
   // URL State Sync
   useEffect(() => {
     if (!basePath) return;
     const onPopState = () => {
       const params = new URLSearchParams(window.location.search);
-      setActiveType(params.get('category') || params.get('type') || defaultType);
-      const tag = params.get('tag');
+      setActiveType(params.get("category") || params.get("type") || defaultType);
+      const tag = params.get("tag");
       setSelectedTags(tag ? [tag] : []);
-      const yr = params.get('year');
+      const yr = params.get("year");
       setActiveYear(yr ? Number(yr) : null);
     };
-    window.addEventListener('popstate', onPopState);
-    return () => window.removeEventListener('popstate', onPopState);
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
   }, [basePath, defaultType]);
 
   // Derive unique years from items
@@ -163,35 +163,31 @@ function FilterControls<T extends FilterItem>({
     }));
   }, [items, types]);
 
-  const updateFiltersInUrl = (
-    type: string | null,
-    tags: string[],
-    year: number | null,
-  ) => {
+  const updateFiltersInUrl = (type: string | null, tags: string[], year: number | null) => {
     if (!basePath) return;
     const params = new URLSearchParams(window.location.search);
 
-    if (type && type !== 'all') {
-      params.set('category', type);
+    if (type && type !== "all") {
+      params.set("category", type);
     } else {
-      params.delete('category');
-      params.delete('type');
+      params.delete("category");
+      params.delete("type");
     }
 
     if (tags.length > 0) {
-      params.set('tag', tags[0]);
+      params.set("tag", tags[0]);
     } else {
-      params.delete('tag');
+      params.delete("tag");
     }
 
     if (year) {
-      params.set('year', year.toString());
+      params.set("year", year.toString());
     } else {
-      params.delete('year');
+      params.delete("year");
     }
 
     const qs = params.toString();
-    window.history.pushState(null, '', qs ? `${basePath}?${qs}` : basePath);
+    window.history.pushState(null, "", qs ? `${basePath}?${qs}` : basePath);
   };
 
   // Only types present in the current item set.
@@ -232,10 +228,9 @@ function FilterControls<T extends FilterItem>({
       }
 
       // 2. Type / Category Filter
-      if (activeType && activeType !== 'all') {
+      if (activeType && activeType !== "all") {
         const hasCategory =
-          it.type === activeType ||
-          (it.categories && it.categories.includes(activeType));
+          it.type === activeType || (it.categories && it.categories.includes(activeType));
         if (!hasCategory) return false;
       }
 
@@ -243,7 +238,7 @@ function FilterControls<T extends FilterItem>({
       if (selectedTags.length > 0) {
         const itTags = it.tags ?? [];
         const hasMatch =
-          matchMode === 'any'
+          matchMode === "any"
             ? selectedTags.some((t) =>
                 itTags.some((itTag) => itTag.toLowerCase() === t.toLowerCase()),
               )
@@ -280,12 +275,10 @@ function FilterControls<T extends FilterItem>({
   const availableTags = useMemo(() => {
     const counts = new Map<string, number>();
     const sourceItems =
-      activeType === 'all'
+      activeType === "all"
         ? items
         : items.filter(
-            (i) =>
-              i.type === activeType ||
-              (i.categories && i.categories.includes(activeType)),
+            (i) => i.type === activeType || (i.categories && i.categories.includes(activeType)),
           );
 
     for (const it of sourceItems) {
@@ -302,7 +295,7 @@ function FilterControls<T extends FilterItem>({
   if (!filterable) {
     return (
       <>
-        {children(items, 'all-', {
+        {children(items, "all-", {
           setActiveType: () => {},
           setSelectedTags: () => {},
           toggleTag: () => {},
@@ -314,9 +307,7 @@ function FilterControls<T extends FilterItem>({
 
   // Handlers
   const toggleTag = (tag: string) => {
-    const nextTags = selectedTags.includes(tag)
-      ? selectedTags.filter((t) => t !== tag)
-      : [tag]; // For URL single-tag mapping, we select one at a time.
+    const nextTags = selectedTags.includes(tag) ? selectedTags.filter((t) => t !== tag) : [tag]; // For URL single-tag mapping, we select one at a time.
     setSelectedTags(nextTags);
     updateFiltersInUrl(activeType, nextTags, activeYear);
   };
@@ -337,17 +328,17 @@ function FilterControls<T extends FilterItem>({
   };
 
   const clearAllFilters = () => {
-    setSearchQuery('');
-    setActiveType('all');
+    setSearchQuery("");
+    setActiveType("all");
     setSelectedTags([]);
     setActiveYear(null);
     if (basePath) {
-      window.history.pushState(null, '', basePath);
+      window.history.pushState(null, "", basePath);
     }
   };
 
   const tabs = [
-    { key: 'all', label: 'All' },
+    { key: "all", label: "All" },
     ...presentTypes.map((t) => ({ key: t.key, label: t.label })),
   ];
 
@@ -366,7 +357,7 @@ function FilterControls<T extends FilterItem>({
           />
           {searchQuery && (
             <button
-              onClick={() => setSearchQuery('')}
+              onClick={() => setSearchQuery("")}
               className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
               aria-label="Clear search"
             >
@@ -379,16 +370,14 @@ function FilterControls<T extends FilterItem>({
       {/* 2. Toolbar filters */}
       <div className="flex flex-wrap gap-2.5 items-center">
         {/* Category Selector Tabs */}
-        {typeLayout === 'tabs' && (
+        {typeLayout === "tabs" && (
           <div role="tablist" aria-label="Filter by type" className="tabs tabs-boxed">
             {tabs.map((f) => {
               const count =
-                f.key === 'all'
+                f.key === "all"
                   ? items.length
                   : items.filter(
-                      (i) =>
-                        i.type === f.key ||
-                        (i.categories && i.categories.includes(f.key)),
+                      (i) => i.type === f.key || (i.categories && i.categories.includes(f.key)),
                     ).length;
               const isActive = f.key === activeType;
               return (
@@ -398,7 +387,7 @@ function FilterControls<T extends FilterItem>({
                   aria-selected={isActive}
                   type="button"
                   onClick={() => handleTypeChange(f.key)}
-                  className={cn('tab tab-sm', isActive && 'tab-active')}
+                  className={cn("tab tab-sm", isActive && "tab-active")}
                 >
                   {f.label}
                   <span className="ml-1.5 text-xs text-muted-foreground">{count}</span>
@@ -409,14 +398,14 @@ function FilterControls<T extends FilterItem>({
         )}
 
         {/* Category Selector Dropdown */}
-        {typeLayout === 'select' && (
+        {typeLayout === "select" && (
           <select
             value={activeType}
             onChange={(e) => handleTypeChange(e.target.value)}
             className="select select-bordered select-sm w-full sm:w-[170px]"
           >
             <option value="all">
-              All {typeLabel === 'Category' ? 'Categories' : `${typeLabel}s`}
+              All {typeLabel === "Category" ? "Categories" : `${typeLabel}s`}
             </option>
             {presentTypes.map((t) => (
               <option key={t.key} value={t.key}>
@@ -434,22 +423,16 @@ function FilterControls<T extends FilterItem>({
               className="btn btn-sm btn-outline h-10 gap-2 w-full sm:w-[150px] justify-between text-left font-normal"
             >
               <span className="truncate">
-                {selectedTags.length > 0 ? `#${selectedTags[0]}` : 'All Tags'}
+                {selectedTags.length > 0 ? `#${selectedTags[0]}` : "All Tags"}
               </span>
               <Filter className="h-3.5 w-3.5 opacity-50 shrink-0" />
             </button>
           </PopoverTrigger>
           <PopoverContent align="start" className="w-64 p-0">
             <div className="flex items-center justify-between border-b px-3 py-2">
-              <div className="text-xs font-semibold text-muted-foreground">
-                Filter by tag
-              </div>
+              <div className="text-xs font-semibold text-muted-foreground">Filter by tag</div>
               {selectedTags.length > 0 && (
-                <button
-                  type="button"
-                  onClick={clearTags}
-                  className="btn btn-ghost btn-xs"
-                >
+                <button type="button" onClick={clearTags} className="btn btn-ghost btn-xs">
                   Clear
                 </button>
               )}
@@ -459,16 +442,14 @@ function FilterControls<T extends FilterItem>({
                 <button
                   onClick={clearTags}
                   className={cn(
-                    'w-full text-left px-2 py-1.5 text-sm rounded-sm transition-colors hover:bg-accent',
-                    selectedTags.length === 0 ? 'bg-accent font-semibold' : '',
+                    "w-full text-left px-2 py-1.5 text-sm rounded-sm transition-colors hover:bg-accent",
+                    selectedTags.length === 0 ? "bg-accent font-semibold" : "",
                   )}
                 >
                   All Tags
                 </button>
                 {availableTags.length === 0 ? (
-                  <div className="p-2 text-xs text-muted-foreground">
-                    No tags available.
-                  </div>
+                  <div className="p-2 text-xs text-muted-foreground">No tags available.</div>
                 ) : (
                   availableTags.map(({ tag, count }) => {
                     const isSelected = selectedTags.some(
@@ -479,8 +460,8 @@ function FilterControls<T extends FilterItem>({
                         key={tag}
                         onClick={() => toggleTag(tag)}
                         className={cn(
-                          'w-full text-left px-2 py-1.5 text-sm rounded-sm transition-colors hover:bg-accent flex justify-between items-center',
-                          isSelected ? 'bg-accent font-semibold text-primary' : '',
+                          "w-full text-left px-2 py-1.5 text-sm rounded-sm transition-colors hover:bg-accent flex justify-between items-center",
+                          isSelected ? "bg-accent font-semibold text-primary" : "",
                         )}
                       >
                         <span className="truncate">#{tag}</span>
@@ -499,9 +480,9 @@ function FilterControls<T extends FilterItem>({
         {/* Year Selector Dropdown (if enableYearFilter) */}
         {enableYearFilter && (
           <select
-            value={activeYear ? activeYear.toString() : 'all'}
+            value={activeYear ? activeYear.toString() : "all"}
             onChange={(e) =>
-              handleYearChange(e.target.value === 'all' ? null : Number(e.target.value))
+              handleYearChange(e.target.value === "all" ? null : Number(e.target.value))
             }
             className="select select-bordered select-sm w-full sm:w-[120px]"
           >
@@ -528,9 +509,7 @@ function FilterControls<T extends FilterItem>({
           </span>
           <div className="flex flex-wrap gap-1.5">
             {availableTags.slice(0, 8).map(({ tag }) => {
-              const isSelected = selectedTags.some(
-                (t) => t.toLowerCase() === tag.toLowerCase(),
-              );
+              const isSelected = selectedTags.some((t) => t.toLowerCase() === tag.toLowerCase());
               return (
                 <button
                   key={tag}
@@ -547,7 +526,7 @@ function FilterControls<T extends FilterItem>({
 
       {/* 4. Active chips list */}
       {(selectedTags.length > 0 ||
-        (activeType && activeType !== 'all') ||
+        (activeType && activeType !== "all") ||
         activeYear ||
         searchQuery) && (
         <div className="flex flex-wrap items-center gap-2 p-2 bg-muted/40 rounded-lg border text-sm animate-fade-in">
@@ -557,7 +536,7 @@ function FilterControls<T extends FilterItem>({
             <span className="badge badge-sm gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-base-200 border">
               Search: &ldquo;{searchQuery}&rdquo;
               <button
-                onClick={() => setSearchQuery('')}
+                onClick={() => setSearchQuery("")}
                 className="hover:text-error transition-colors ml-1"
                 aria-label="Clear search filter"
               >
@@ -566,11 +545,11 @@ function FilterControls<T extends FilterItem>({
             </span>
           )}
 
-          {activeType && activeType !== 'all' && (
+          {activeType && activeType !== "all" && (
             <span className="badge badge-sm gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-base-200 border">
               {typeLabel}: {formatName(activeType)}
               <button
-                onClick={() => handleTypeChange('all')}
+                onClick={() => handleTypeChange("all")}
                 className="hover:text-error transition-colors ml-1"
                 aria-label="Clear category filter"
               >
@@ -619,16 +598,12 @@ function FilterControls<T extends FilterItem>({
       )}
 
       {/* Render matching child components, passing action helpers */}
-      {children(
-        visible,
-        `${activeType}-${selectedTags.join(',')}-${activeYear}-${searchQuery}`,
-        {
-          setActiveType: handleTypeChange,
-          setSelectedTags,
-          toggleTag,
-          clearAllFilters,
-        },
-      )}
+      {children(visible, `${activeType}-${selectedTags.join(",")}-${activeYear}-${searchQuery}`, {
+        setActiveType: handleTypeChange,
+        setSelectedTags,
+        toggleTag,
+        clearAllFilters,
+      })}
     </div>
   );
 }
