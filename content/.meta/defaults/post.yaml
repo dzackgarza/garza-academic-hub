@@ -1,10 +1,10 @@
 filters:
-- /home/dzack/.pandoc/filters/include.lua
-- /home/dzack/.pandoc/filters/convert_math_delimiters.lua
-- /home/dzack/.pandoc/filters/obsidian.lua
-- /home/dzack/.pandoc/filters/youtube.lua
-- /home/dzack/.pandoc/filters/post-navigation.lua
-- /home/dzack/.pandoc/filters/tikzcd.lua
+- $PANDOC_DIR/filters/include.lua
+- $PANDOC_DIR/filters/convert_math_delimiters.lua
+- $PANDOC_DIR/filters/obsidian.lua
+- $PANDOC_DIR/filters/youtube.lua
+- $PANDOC_DIR/filters/post-navigation.lua
+- $PANDOC_DIR/filters/tikzcd.lua
 - content/.meta/filters/base-url.lua
 from: markdown+tex_math_single_backslash
 html-math-method:

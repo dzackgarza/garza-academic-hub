@@ -1,5 +1,5 @@
 filters:
-- /home/dzack/.pandoc/filters/components.lua
+- $PANDOC_DIR/filters/components.lua
 - content/.meta/filters/base-url.lua
 from: markdown
 html-math-method:

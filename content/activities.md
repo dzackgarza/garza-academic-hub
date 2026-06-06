@@ -23,7 +23,7 @@ See my [talks page](/talks).
   - Tasos Mouliunos, "Perspectives of Nonabelian Hodge Theory"
     [<i class="fas fa-file-pdf"></i> Notes (PDF)](/website/assets/pdfs/transcribed_notes/Talbot_2021__Perspectives_on_non_abelian_Hodge_theory.pdf) 
 
-- 09/2019: Participant, [Mid-Atlantic Topology Seminar](https://math.virginia.edu/2019/09/mid-atlantic-topology-seminar-2019/)
+- 09/2019: Participant, [Mid-Atlantic Topology Seminar](http://math.virginia.edu/2019/09/mid-atlantic-topology-seminar-2019/)
   - A [Twitter thread](https://threadreaderapp.com/thread/1188848212767137793.html) overview of the talks/topics.
 
 - 05/2019: Participant, [Georgia Topology Conference](https://topology.franklinresearch.uga.edu/2019GTC)

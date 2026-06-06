@@ -64,28 +64,38 @@ _browser-tests:
 # Served Spot-Check Screenshots Generator (Artifact Only)
 [private]
 _spot-check-generation:
-    RUN_SPOT_CHECKS=true npx playwright test tests/spot-checks.spec.ts
+    RUN_SPOT_CHECKS=true npx playwright test
 
 # Deploy the generated site to local Nginx
 # rsync INTO the basePath since the web server already provides the prefix
 deploy: _build-site
     rsync -av --delete "{{ASSEMBLY_DIR}}/" "{{DEPLOY_DIR}}/"
 
+[private]
+_global-qc:
+    @just -f ~/ai/quality-control/justfile-bun -d . test
+
+[private]
+_global-qc-ci:
+    @just -f ~/ai/quality-control/justfile-bun -d . test-ci
+
 # Single canonical gate: build, run directory validations, unit tests, served browser tests, and generate spot-check images.
-test: _build-site _validate-artifact _unit-tests _browser-tests _spot-check-generation
-    @echo "All correctness tests and artifact validations passed successfully!"
+test: _global-qc _build-site _validate-artifact _unit-tests _browser-tests _spot-check-generation
+
+# CI gate: run global CI checks and local test pipeline.
+test-ci: _global-qc-ci _build-site _validate-artifact _unit-tests _browser-tests _spot-check-generation
 
 # Run golden visual regression tests (compares against committed baselines)
 [private]
 _test-goldens:
     @echo "Running Golden Visual Regression Tests..."
-    RUN_VISUAL=true npx playwright test tests/screenshots.spec.ts
+    RUN_VISUAL=true npx playwright test
 
 # Update golden snapshots explicitly (only run when visual layout changes are manually approved)
 [private]
 _rebaseline-goldens:
     @echo "Updating Golden Visual Regression Snapshots..."
-    RUN_VISUAL=true npx playwright test tests/screenshots.spec.ts --update-snapshots --timeout=20000
+    RUN_VISUAL=true npx playwright test --update-snapshots --timeout=20000
 
 build: test
     @:
