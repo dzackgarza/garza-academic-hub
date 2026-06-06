@@ -8,8 +8,8 @@
 
 set -e
 
-echo "=== Running pre-commit quality gate (just test) ==="
-just test
+echo "=== Running pre-commit quality gate (direnv exec . just test) ==="
+direnv exec . just test
 
 echo ""
 echo "=== Checking golden snapshot commit policy ==="
