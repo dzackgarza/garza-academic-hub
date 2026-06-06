@@ -666,8 +666,7 @@ function copyDirSync(src, dest) {
       copyDirSync(path.join(src, childItemName), path.join(dest, childItemName));
     });
   } else {
-    const safeDest = dest.replace(/ /g, "_");
-    fs.copyFileSync(src, safeDest);
+    fs.copyFileSync(src, dest);
   }
 }
 
