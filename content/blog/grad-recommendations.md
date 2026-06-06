@@ -1,4 +1,5 @@
 ---
+image: /website/assets/images/covers/blog-placeholder.png
 title: 'Recommendations: Graduate Level Texts and Notes'
 date: 2020-10-11 12:27 -0700
 excerpt: "A curated list of recommended textbooks, notes, and references for new graduate students and advanced undergraduates across diverse mathematical fields."
@@ -362,15 +363,8 @@ Inspired by the following Twitter thread:
 
 ## Geometric Group Theory
 
-<blockquote class="twitter-tweet"><p lang="en" dir="ltr">Here are 4 books that all my
-grad students read:<br>1. Brown&#39;s &quot;Cohomology of groups&quot;<br>2. Serre&#39;s
-&quot;Trees&quot; (followed up w/ Scott&#39;s article &quot;Topological methods in group
-theory&quot;)<br>3. Witte-Morris&#39;s &quot;Introduction to arithmetic
-groups&quot;<br>4. Farb-Margalit&#39;s &quot;Primer on mapping class
-groups&quot;</p>&mdash; Andrew Putman (@AndyPutmanMath)
-<a href="https://twitter.com/AndyPutmanMath/status/1315390718492512256?ref_src=twsrc%5Etfw">October
-11, 2020</a></blockquote>
-<script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
+::: {.component type="tweet" url="https://twitter.com/AndyPutmanMath/status/1315390718492512256"}
+:::
 
 ### Mosher-Tangora, Cohomology Operations and Applications in Homotopy Theory
 

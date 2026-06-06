@@ -1,7 +1,6 @@
 # Content Guide
 
-This document describes every content type on the site, where its data lives, and what
-fields are required.
+This document describes every content type on the site, where its data lives, and what fields are required.
 Written for someone who edits content files but does not work on the React app.
 
 * * *
@@ -12,15 +11,16 @@ Written for someone who edits content files but does not work on the React app.
 | --- | --- |
 | Add a blog post | `content/blog/your-post.md` |
 | Add/edit a page (home, teaching, etc.) | `content/pages/` |
-| Add a paper, talk, or note card | `content/databases/items.toml` (add an `[[items]]` block) |
+| Add a paper | `content/databases/papers.toml` (add a `[[papers]]` block) |
+| Add a talk, note, or expository document card | `content/databases/items.toml` (add an `[[items]]` block) |
 | Add photos to the Gallery page | `content/databases/galleries.toml` |
 | Add a video to the Gallery page | `content/databases/galleries.toml` (see YouTube below) |
 | Add links to the Writing page | `content/databases/links.toml` |
 | Change the navbar | `content/databases/navigation.toml` |
 | Update your profile/contact card | `content/databases/profile.toml` |
 
-After editing any file, run `just compile` to regenerate the site artifacts. Use
-`just preview path/to/file.md` for a single-page Pandoc preview.
+After editing any file, run `just build` to regenerate the site artifacts.
+Use `just preview path/to/file.md` for a single-page Pandoc preview.
 
 * * *
 
@@ -55,8 +55,7 @@ No raw HTML.
 
 ## Pages
 
-Pages are Markdown files in `content/pages/` with optional **Pandoc component
-declarations**. Each page requires frontmatter:
+Pages are Markdown files in `content/pages/` with optional **Pandoc component declarations**. Each page requires frontmatter:
 
 ```yaml
 ---
@@ -65,19 +64,17 @@ template: "page"
 ---
 ```
 
-`content/pages/home.md` becomes `/`. Other page filenames become matching slug routes
-unless `route` is explicitly set in frontmatter.
+`content/pages/home.md` becomes `/`. Other page filenames become matching slug routes unless `route` is explicitly set in frontmatter.
 
-The site pipeline compiles Markdown to generated HTML with Pandoc defaults, templates,
-metadata files, and Lua filters. The React app only loads the generated route manifest
-and generated HTML.
+The site pipeline compiles Markdown to generated HTML with Pandoc defaults, templates, metadata files, and Lua filters.
+The React app only loads the generated route manifest and generated HTML.
 
 ### Component Declaration Syntax
 
 Component declarations use Pandoc fenced divs with a `.component` class:
 
 ```markdown
-:::{.component type="collection" source="databases/items.toml" layout="grid" filter="type=paper" columns="2"}
+:::{.component type="papers" source="databases/papers.toml" filterable="true"}
 :::
 ```
 
@@ -97,30 +94,57 @@ Everything after `:::{.component` is an attribute validated during compile:
 
 | `type` | Data source | Purpose |
 | --- | --- | --- |
-| `collection` | `items.toml` | Academic items (papers, talks, notes) with filtering |
+| `papers` | `papers.toml` | Research paper listing with title, year, authors, abstract, status, links, and tags |
+| `collection` | `items.toml` | Generic document cards for talks, notes, and expository writing |
 | `blog-listing` | (none) | Self-contained blog archive |
 | `gallery-grid` | `galleries.toml` | Image gallery or YouTube section (by `gallery-id`) |
 | `link-group` | `links.toml` | External link group (by `group-id`) |
 
-Unknown component types, missing data sources, and missing group/gallery IDs fail the
-compile. Do not add raw HTML to content files to work around a missing renderer.
+Unknown component types, missing data sources, and missing group/gallery IDs fail the compile.
+Do not add raw HTML to content files to work around a missing renderer.
 
 * * *
 
-## Items (Papers, Talks, Notes)
+## Papers
 
-All academic items live in `content/databases/items.toml`.
+Research papers live in `content/databases/papers.toml`. The Papers page uses:
+
+```markdown
+:::{.component type="papers" source="databases/papers.toml" filterable="true"}
+:::
+```
+
+Each paper is a `[[papers]]` block with required fields:
+
+| Field | Type |
+| --- | --- |
+| `id` | string |
+| `title` | string |
+| `year` | number |
+| `authors` | string[] |
+| `status` | string |
+| `abstract` | string |
+| `image` | URL/path |
+| `tags` | string[] |
+| `links` | array of `{ label, href }` |
+
+Optional field:
+
+| Field | Type |
+| --- | --- |
+| `arxiv` | string arXiv identifier |
+
+* * *
+
+## Generic Document Items (Talks, Notes, Expository)
+
+Generic document cards live in `content/databases/items.toml`.
 
 ### Types
 
 Types are defined at the top of the file:
 
 ```toml
-[[types]]
-key = "paper"
-label = "Papers"
-icon = "paper"
-
 [[types]]
 key = "talk"
 label = "Talks"
@@ -141,14 +165,12 @@ Each item references its type by `key`:
 
 ```toml
 [[items]]
-type = "paper"
 image = "https://example.com/cover.jpg"
-title = "Compact moduli of Enriques surfaces"
-subtitle = "arxiv 2312.03638"            # optional
-description = "Joint work with ..."       # optional
-tags = ["Algebraic Geometry", "Moduli"]   # optional
+title = "A∞-Categories, Toward a Definition of the Fukaya Category"
+category = "talk"
+description = "UGA Symplectic Reading Seminar, September 2022"
+tags = ["Topology", "Category Theory"]
 links = [
-  { label = "arXiv", href = "https://arxiv.org/abs/2312.03638" },
   { label = "Slides (PDF)", href = "#" },
 ]
 ```
@@ -157,14 +179,12 @@ links = [
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
-| `type` | yes | string | One of the defined type keys |
+| `category` | yes | string | One of the defined type keys |
 | `title` | yes | string | The card heading |
 | `image` | no | URL | Cover image |
-| `subtitle` | no | string | Secondary heading |
-| `description` | no | string | Short body text |
-| `tags` | no | string[] | Filterable tags |
-| `links` | no | array of { label, href } | Action links on the card |
-| `icon` | no | string | Override the type's icon |
+| `description` | yes | string | Short body text |
+| `tags` | yes | string[] | Filterable tags |
+| `links` | yes | array of { label, href } | Action links on the card |
 
 * * *
 
@@ -277,8 +297,7 @@ note = "Optional annotation"
 
 ## Navigation
 
-The navbar reads from `content/databases/navigation.toml`. Order in the file determines
-display order.
+The navbar reads from `content/databases/navigation.toml`. Order in the file determines display order.
 
 ```toml
 [[items]]
@@ -313,9 +332,7 @@ label = "GitHub"
 href = "https://github.com/dzackgarza"
 ```
 
-Profile links support these icons (matching [Lucide](https://lucide.dev/) icon names):
-`map-pin`, `graduation-cap`, `building`, `mail`, `github`, `youtube`, and any other
-Lucide icon name.
+Profile links support these icons (matching [Lucide](https://lucide.dev/) icon names): `map-pin`, `graduation-cap`, `building`, `mail`, `github`, `youtube`, and any other Lucide icon name.
 
 * * *
 

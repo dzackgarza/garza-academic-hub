@@ -1,0 +1,26 @@
+# Navigation items for the top navbar.
+# Order determines display order in the navbar.
+
+[[items]]
+label = "CV"
+path = "/assets/pdfs/CV_DZackGarza.pdf"
+
+[[items]]
+label = "Papers"
+path = "/papers"
+
+[[items]]
+label = "Notes"
+path = "/notes"
+
+[[items]]
+label = "Teaching"
+path = "/teaching"
+
+[[items]]
+label = "Blog"
+path = "/blog"
+
+[[items]]
+label = "About"
+path = "/about"

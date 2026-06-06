@@ -54,6 +54,8 @@ document engine.
 - Lua filters own Pandoc-flavored extensions such as transclusion, validated component
   declarations, galleries, collection placeholders, and other AST-level transformations.
 - Defaults files define the reproducible Pandoc command surface for each page type.
+  Filters are not per-type; they are defined once in `content/.meta/databases/filters.toml`
+  and applied globally to all content.
 - React components are islands only when runtime interactivity is actually needed.
 - The app must not encode page-specific headings, route lists, metadata arrays, table of
   contents data, navbar labels, profile content, gallery membership, or blog post chrome.

@@ -1,4 +1,5 @@
 ---
+image: /website/assets/images/covers/blog-placeholder.png
 title: Research Workflow
 date: 2019-02-12
 tags:
@@ -6,7 +7,6 @@ tags:
 categories:
   - Mathematics Research
 excerpt: 'In the last year of my undergraduate degree, I did two quarters of undergraduate research, and the purpose of this post is to capture some of the research processes and techniques I pieced together during that time.'
-
 ---
 In the last year of my undergraduate degree, I did two quarters [^1] of undergraduate
 research, and the purpose of this post is to capture some of the research processes and

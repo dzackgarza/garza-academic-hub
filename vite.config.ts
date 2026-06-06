@@ -4,8 +4,11 @@ import tailwindcss from '@tailwindcss/vite';
 import path from 'path';
 import fs from 'fs';
 import { spawnSync } from 'child_process';
-import { componentTagger } from 'lovable-tagger';
+import { createRequire } from 'module';
 import sitemap from 'vite-plugin-sitemap';
+
+const require = createRequire(import.meta.url);
+const { BASE_PATH } = require('./site.config.cjs') as { BASE_PATH: string };
 
 /** Watches content/**\/*.md and re-runs compile.cjs on changes, then full-reloads. */
 function contentWatcher(): Plugin {
@@ -16,7 +19,7 @@ function contentWatcher(): Plugin {
       server.watcher.add(contentGlob);
 
       server.watcher.on('change', (file) => {
-        if (!file.endsWith('.md')) return;
+        if (!file.endsWith('.md')) return false;
 
         server.config.logger.info(
           `[content-watcher] ${path.relative(__dirname, file)} changed — recompiling...`,
@@ -29,11 +32,13 @@ function contentWatcher(): Plugin {
 
         if (result.status !== 0) {
           server.config.logger.error('[content-watcher] compile.cjs failed');
-          return;
+          return false;
         }
 
         server.ws.send({ type: 'full-reload' });
+        return true;
       });
+      return true;
     },
   };
 }
@@ -52,8 +57,28 @@ const sitemapRoutes: string[] = fs.existsSync(manifestPath)
   : [];
 
 // https://vitejs.dev/config/
+/** Patches the sitemap link href injected by vite-plugin-sitemap to use BASE_PATH.
+ *  The plugin hardcodes `/sitemap.xml` regardless of basePath, so we replace
+ *  the broken link inline rather than adding a duplicate. */
+function sitemapLinkPatcher(): Plugin {
+  const sitemapHref = BASE_PATH + '/sitemap.xml';
+  const oldLink =
+    '<link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml">';
+  return {
+    name: 'sitemap-link-patcher',
+    enforce: 'post',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html: string) {
+        const newLink = `<link rel="sitemap" type="application/xml" title="Sitemap" href="${sitemapHref}">`;
+        return html.replace(oldLink, newLink);
+      },
+    },
+  };
+}
+
 export default defineConfig({
-  base: '/website/',
+  base: BASE_PATH + '/',
   publicDir: path.resolve(__dirname, 'content/public'),
   plugins: [
     tailwindcss(),
@@ -61,8 +86,10 @@ export default defineConfig({
     contentWatcher(),
     sitemap({
       hostname: 'https://dzackgarza.com',
+      basePath: BASE_PATH,
       dynamicRoutes: sitemapRoutes,
     }),
+    sitemapLinkPatcher(),
   ],
   resolve: {
     alias: {

@@ -1,0 +1,16 @@
+[[papers]]
+id = "compact-moduli-enriques-degree-2"
+image = "/website/assets/images/covers/moduli_spaces.png"
+title = "Compact moduli of Enriques surfaces of degree 2"
+year = 2025
+authors = ["Valery Alexeev", "Philip Engel", "D. Zack Garza", "Luca Schaffler"]
+status = "Published"
+abstract = "We describe a geometric, stable pair compactification of the moduli space of Enriques surfaces with a numerical polarization of degree 2, and identify it with a semitoroidal compactification of the period space."
+tags = ["moduli spaces", "enriques surfaces", "stable pairs", "KSBA compactification", "K3 surfaces", "lattices", "polarized varieties", "algebraic surfaces", "semitoroidal compactifications", "Baily-Borel compactification", "Coxeter diagrams", "hyperbolic lattices"]
+arxiv = "2312.03638"
+journal = "Nagoya Mathematical Journal, Vol. 259 (2025), pp. 581–624"
+doi = "10.1017/nmj.2025.10"
+
+[[papers.extras]]
+label = "Slides"
+href = "https://dzackgarza.com/assets/talks/ModuliEnriquesSlides.pdf"

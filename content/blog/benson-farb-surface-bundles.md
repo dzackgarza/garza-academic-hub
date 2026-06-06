@@ -1,4 +1,5 @@
 ---
+image: /website/assets/images/covers/blog-placeholder.png
 title: "Some notes on Benson Farb's talk on surface bundles, mapping class groups,
   moduli spaces, and cohomology"
 date: 2020-10-24

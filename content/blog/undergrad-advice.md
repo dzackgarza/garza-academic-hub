@@ -1,4 +1,5 @@
 ---
+image: /website/assets/images/covers/blog-placeholder.png
 title: "Advice for Undergraduates in Mathematics"
 date: 2020-10-16 12:27 -0700
 excerpt: "Practical guidance and resource links for undergraduate mathematics students on organization, study habits, research, and career preparation."
@@ -86,7 +87,7 @@ categories:
 
   - To get an idea of what you're in for as a Math major, take a look at the GRE Mathematics Subject Exam. It covers a broad array of pretty standardized topics.
   - Also take a look at Garrity's book ([linked in the resources section](/blog/undergrad-resources#preparing-for-graduate-school)) for a short, condensed survey of some of the major topics and theorems you'll encounter.
-  - One thing that was helpful to me was to make [graphs and diagrams](/media) of different areas of Math I encountered. Take a look, knowing the landscape you're traversing is valuable.
+  - One thing that was helpful to me was to make [graphs and diagrams](/about) of different areas of Math I encountered. Take a look, knowing the landscape you're traversing is valuable.
 
 - Learn $\LaTeX$  and Mathjax early, and then make efforts to regularly typeset your written notes.
 
@@ -161,7 +162,7 @@ Note that the Math Subject GRE is vastly different than the Math portion of the 
   <https://www.mathsub.com/resources/>
 
 - A "Mathematics Subject GRE Workshop" that I ran at UCSD
-  - [Notes](/assets/talks/02-22-2019-GRE-Workshop/General%20Notes.html), [Slides (HTML)](/assets/talks/02-22-2019-GRE-Workshop/Slides.html), [Slides (PDF)](https://dzackgarza.com/assets/talks/02-22-2019-GRE-Workshop/Slides.pdf).
+  - [Notes](/assets/talks/02-22-2019-GRE-Workshop/General%20Notes.html), [Slides (HTML)](/assets/talks/02-22-2019-GRE-Workshop/Slides.html), [Slides (PDF)](/website/assets/talks/02-22-2019-GRE-Workshop/Slides.pdf).
 
 - A UCSB Math Subject GRE Seminar:
   <http://web.math.ucsb.edu/~padraic/ucsb_2014_15/math_gre_w2015/math_gre_w2015.html>

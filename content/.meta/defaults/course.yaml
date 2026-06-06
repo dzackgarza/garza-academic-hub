@@ -1,0 +1,9 @@
+from: markdown
+html-math-method:
+  method: mathjax
+metadata-files:
+  - .generated/pandoc-data/site.yaml
+table-of-contents: true
+template: content/.meta/templates/site-template.html
+to: html
+toc-depth: 3

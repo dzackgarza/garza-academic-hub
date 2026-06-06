@@ -1,0 +1,5 @@
+{
+  "basePath": "/website",
+  "outputDir": ".output",
+  "deployDir": "/var/www/html/website"
+}

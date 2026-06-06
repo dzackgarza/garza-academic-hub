@@ -1,32 +1,44 @@
-const fs = require('fs');
-const path = require('path');
-const { spawn } = require('child_process');
-const { z } = require('zod');
-const TOML = require('smol-toml');
+const fs = require("fs");
+const path = require("path");
+const { execSync, spawn } = require("child_process");
+const { z } = require("zod");
+const TOML = require("smol-toml");
+const { BASE_PATH } = require("../site.config.cjs");
+const { Pandoc } = require("pandoc-ts");
 
-const contentDir = path.join(__dirname, '../content');
-const blogPostsDir = path.join(contentDir, 'blog');
-const staticPagesDir = path.join(contentDir, 'pages');
-const templatesDir = path.join(contentDir, 'templates');
-const filtersDir = path.join(contentDir, 'filters');
-const defaultsDir = path.join(contentDir, 'defaults');
-const repoRoot = path.join(__dirname, '..');
+// Hard fail at startup if pandoc binary is not available
+execSync("which pandoc", { stdio: "pipe" });
 
-const compiledBlogDir = path.join(__dirname, '../.generated/blog');
-const compiledPagesDir = path.join(__dirname, '../.generated/pages');
-const manifestPath = path.join(__dirname, '../.generated/site-manifest.json');
-const sitemapPath = path.join(__dirname, '../.generated/sitemap.xml');
-const dataDir = path.join(__dirname, '../.generated/pandoc-data');
-const siteMetadataPath = path.join(dataDir, 'site.yaml');
+const contentDir = process.env.CONTENT_DIR
+  ? path.resolve(process.env.CONTENT_DIR)
+  : path.join(__dirname, "../content");
+const blogPostsDir = path.join(contentDir, "blog");
+const templatesDir = path.join(contentDir, ".meta/templates");
+const filtersDir = path.join(contentDir, ".meta/filters");
+const defaultsDir = path.join(contentDir, ".meta/defaults");
+const databasesDir = path.join(contentDir, ".meta/databases");
+const repoRoot = path.join(__dirname, "..");
 
-const pageTemplates = new Map([['page', 'page.yaml']]);
-const postTemplates = new Map([['post', 'post.yaml']]);
+const generatedDir = process.env.GENERATED_DIR
+  ? path.resolve(process.env.GENERATED_DIR)
+  : path.join(__dirname, "../.generated");
+
+const manifestPath = path.join(generatedDir, "site-manifest.json");
+const sitemapPath = path.join(generatedDir, "sitemap.xml");
+const dataDir = path.join(generatedDir, "pandoc-data");
+const siteMetadataPath = path.join(dataDir, "site.yaml");
+
+const pageTemplates = new Map([
+  ["page", "page.yaml"],
+  ["course", "course.yaml"],
+]);
+const postTemplates = new Map([["post", "post.yaml"]]);
 
 const routeSchema = z
   .string()
   .min(1)
-  .refine((route) => route.startsWith('/'), 'route must start with /')
-  .refine((route) => !route.includes(' '), 'route must not contain spaces');
+  .refine((route) => route.startsWith("/"), "route must start with /")
+  .refine((route) => !route.includes(" "), "route must not contain spaces");
 
 const blogMetadataSchema = z.object({
   title: z.string().min(1),
@@ -37,44 +49,311 @@ const blogMetadataSchema = z.object({
   readMinutes: z.coerce.number().optional(),
   excerpt: z.string().min(1),
   legacyUrl: z.string().optional(),
-  image: z.string().optional(),
-  template: z.enum(['post']).optional(),
+  image: z.string().min(1),
+  template: z.enum(["post"]).optional(),
 });
 
 const pageMetadataSchema = z.object({
   title: z.string().min(1),
   route: routeSchema.optional(),
-  template: z.enum(['page']).optional(),
+  template: z.enum(["page"]).optional(),
 });
 
+const linkSchema = z.strictObject({
+  label: z.string().min(1),
+  href: z.string().min(1),
+  note: z.string().min(1).optional(),
+});
+
+const typeDefSchema = z.strictObject({
+  key: z.string().min(1),
+  label: z.string().min(1),
+  icon: z.string().min(1).optional(),
+});
+
+const documentItemSchema = z.strictObject({
+  category: z.string().min(1),
+  title: z.string().min(1),
+  image: z.string().min(1),
+  description: z.string().min(1),
+  tags: z.array(z.string().min(1)),
+  links: z.array(linkSchema),
+});
+
+const paperBase = {
+  id: z.string().min(1),
+  title: z.string().min(1),
+  year: z.number().int(),
+  authors: z.array(z.string().min(1)).min(1),
+  abstract: z.string().min(1),
+  image: z.string().min(1),
+  tags: z.array(z.string().min(1)),
+  extras: z.array(linkSchema).optional(),
+};
+
+const paperSchema = z.discriminatedUnion("status", [
+  z.strictObject({ ...paperBase, status: z.literal("Preprint"), arxiv: z.string().min(1) }),
+  z.strictObject({
+    ...paperBase,
+    status: z.literal("Published"),
+    arxiv: z.string().min(1).optional(),
+    journal: z.string().min(1),
+    doi: z.string().min(1),
+  }),
+]);
+
+const databaseSchemas = new Map([
+  [
+    "config.toml",
+    z.strictObject({
+      variants: z.strictObject({
+        blog: z.string().min(1),
+        academic: z.string().min(1),
+        image: z.string().min(1),
+        video: z.string().min(1),
+      }),
+    }),
+  ],
+  [
+    "filters.toml",
+    z.strictObject({
+      filters: z.array(z.string().min(1)),
+    }),
+  ],
+  [
+    "galleries.toml",
+    z.strictObject({
+      items: z.array(
+        z.discriminatedUnion("type", [
+          z.strictObject({
+            type: z.literal("Image"),
+            tags: z.array(z.string().min(1)),
+            src: z.string().min(1),
+            caption: z.string().min(1),
+          }),
+          z.strictObject({
+            type: z.literal("Video"),
+            tags: z.array(z.string().min(1)),
+            url: z.string().min(1),
+            caption: z.string().min(1),
+          }),
+        ]),
+      ),
+    }),
+  ],
+  [
+    "items.toml",
+    z.strictObject({
+      types: z.array(typeDefSchema),
+      items: z.array(documentItemSchema),
+    }),
+  ],
+  [
+    "legacy-routes.toml",
+    z.strictObject({
+      legacy_surface_inventory: z.strictObject({
+        data_files: z.array(z.string().min(1)),
+        includes: z.array(z.string().min(1)),
+        layouts: z.array(z.string().min(1)),
+        asset_roots: z.array(z.string().min(1)),
+      }),
+      mapped: z.array(
+        z.strictObject({
+          legacy_source: z.string().min(1),
+          new_route: routeSchema,
+        }),
+      ),
+    }),
+  ],
+  [
+    "links.toml",
+    z.strictObject({
+      groups: z.array(
+        z.strictObject({
+          id: z.string().min(1),
+          title: z.string().min(1),
+          description: z.string().min(1).optional(),
+          links: z.array(linkSchema),
+        }),
+      ),
+    }),
+  ],
+  [
+    "navigation.toml",
+    z.strictObject({
+      items: z.array(
+        z.strictObject({
+          label: z.string().min(1),
+          path: z.string().min(1),
+        }),
+      ),
+    }),
+  ],
+  [
+    "papers.toml",
+    z.strictObject({
+      papers: z.array(paperSchema),
+    }),
+  ],
+  [
+    "profile.toml",
+    z.strictObject({
+      name: z.string().min(1),
+      pronouns: z.string().min(1),
+      affiliation: z.string().min(1),
+      office: z.string().min(1),
+      email: z.string().email(),
+      avatar_text: z.string().min(1),
+      links: z.array(
+        z.strictObject({
+          icon: z.string().min(1),
+          label: z.string().min(1),
+          href: z.string().min(1).optional(),
+        }),
+      ),
+    }),
+  ],
+  [
+    "teaching.toml",
+    z.strictObject({
+      events: z.array(
+        z.strictObject({
+          date: z.string().min(1),
+          title: z.string().min(1),
+          links: z.array(linkSchema),
+        }),
+      ),
+    }),
+  ],
+  [
+    "timeline.toml",
+    z.strictObject({
+      types: z.array(typeDefSchema),
+      events: z.array(
+        z.strictObject({
+          date: z.string().min(1),
+          title: z.string().min(1),
+          description: z.string().min(1),
+          category: z.string().min(1),
+          tags: z.array(z.string().min(1)).optional(),
+          links: z.array(linkSchema).optional(),
+        }),
+      ),
+    }),
+  ],
+]);
+
+const placeholderImagePaths = new Set([
+  "/website/assets/images/covers/blog-placeholder.png",
+  "/website/assets/images/covers/under_construction.png",
+]);
+
 function toRepoPath(filePath) {
-  return path.relative(repoRoot, filePath).split(path.sep).join('/');
+  return path.relative(repoRoot, filePath).split(path.sep).join("/");
 }
 
 function validateMetadata(schema, filePath, metadata) {
   const parsed = schema.safeParse(metadata);
   if (!parsed.success) {
     const issueList = parsed.error.issues
-      .map((issue) => `${issue.path.join('.') || '(root)'}: ${issue.message}`)
-      .join('; ');
+      .map((issue) => `${issue.path.join(".") || "(root)"}: ${issue.message}`)
+      .join("; ");
     throw new Error(`${toRepoPath(filePath)}: invalid metadata: ${issueList}`);
   }
   return parsed.data;
 }
 
+function validateDatabase(fileName, filePath, data) {
+  const schema = databaseSchemas.get(fileName);
+  if (!schema) {
+    throw new Error(`${toRepoPath(filePath)}: no database schema registered`);
+  }
+  return validateMetadata(schema, filePath, data);
+}
+
+function readDatabase(fileName) {
+  const filePath = path.join(databasesDir, fileName);
+  return validateDatabase(fileName, filePath, TOML.parse(fs.readFileSync(filePath, "utf8")));
+}
+
+function warnPlaceholderImage(filePath, recordLabel, imagePath) {
+  if (placeholderImagePaths.has(imagePath)) {
+    console.warn(
+      `  \x1b[33m⚠\x1b[0m  ${toRepoPath(filePath)}: ${recordLabel} uses placeholder image ${imagePath}`,
+    );
+  }
+}
+
+function warnDatabasePlaceholderImages(fileName, database) {
+  const filePath = path.join(databasesDir, fileName);
+  for (const item of database.items ?? []) {
+    warnPlaceholderImage(filePath, item.title, item.image);
+  }
+  for (const paper of database.papers ?? []) {
+    warnPlaceholderImage(filePath, paper.title, paper.image);
+  }
+}
+
+// ─── Shared filters (single source of truth) ───────────────────────────────
+const filtersConfigPath = path.join(databasesDir, "filters.toml");
+if (!fs.existsSync(filtersConfigPath)) {
+  throw new Error(
+    `Shared filters config not found at ${filtersConfigPath}. Run build before compiling.`,
+  );
+}
+let sharedFilterArgs;
+try {
+  const filtersConfig = TOML.parse(fs.readFileSync(filtersConfigPath, "utf8"));
+  if (!Array.isArray(filtersConfig.filters)) {
+    throw new Error("filters.toml must contain a 'filters' array");
+  }
+  if (!process.env.PANDOC_DIR) {
+    throw new Error(
+      `PANDOC_DIR environment variable is not set. It must point to the Pandoc configurations directory containing filters.`,
+    );
+  }
+  sharedFilterArgs = filtersConfig.filters.map((f) => {
+    const resolved = f.replace(/\$PANDOC_DIR\b|\$\{PANDOC_DIR\}/g, process.env.PANDOC_DIR);
+    return resolved.endsWith(".lua") ? `--lua-filter=${resolved}` : `--filter=${resolved}`;
+  });
+} catch (err) {
+  throw new Error(`Failed to load shared filters: ${err.message}`);
+}
+
+// Validate that no defaults file attempts to define filters (they must be global)
+function assertNoDefaultsDefineFilters() {
+  for (const defaultsFile of [...pageTemplates.values(), ...postTemplates.values()]) {
+    const sourcePath = path.join(defaultsDir, defaultsFile);
+    if (fs.existsSync(sourcePath)) {
+      const content = fs.readFileSync(sourcePath, "utf8");
+      if (/^filters:/m.test(content)) {
+        throw new Error(
+          `Defaults file ${defaultsFile} defines 'filters:'. Filters must be defined globally in content/.meta/databases/filters.toml, not per page type.`,
+        );
+      }
+    }
+  }
+}
+assertNoDefaultsDefineFilters();
+
 // ASYNC PANDOC SPAWNER
 function runPandocAsync(filePath, args, input, options = {}) {
+  args = [...sharedFilterArgs, ...args];
   return new Promise((resolve, reject) => {
     const processEnv = { ...process.env, ...(options.env ?? {}) };
-    const child = spawn('pandoc', args, { env: processEnv });
+    const child = spawn("pandoc", args, { env: processEnv });
 
-    let stdout = '';
-    let stderr = '';
+    let stdout = "";
+    let stderr = "";
 
-    child.stdout.on('data', (data) => { stdout += data; });
-    child.stderr.on('data', (data) => { stderr += data; });
+    child.stdout.on("data", (data) => {
+      stdout += data;
+    });
+    child.stderr.on("data", (data) => {
+      stderr += data;
+    });
 
-    child.on('close', (code) => {
+    child.on("close", (code) => {
       if (code !== 0) {
         reject(new Error(`${toRepoPath(filePath)}: Pandoc compilation failed\n${stderr}`));
       } else {
@@ -82,50 +361,51 @@ function runPandocAsync(filePath, args, input, options = {}) {
       }
     });
 
-    child.on('error', (err) => {
+    child.on("error", (err) => {
       reject(new Error(`${toRepoPath(filePath)}: Failed to start Pandoc process: ${err.message}`));
     });
 
-    child.stdin.write(input, 'utf8');
+    child.stdin.write(input, "utf8");
     child.stdin.end();
   });
 }
 
 async function readPandocDocumentAsync(filePath, rawContent) {
-  const json = await runPandocAsync(filePath, ['--from=markdown', '--to=json'], rawContent);
-  return JSON.parse(json);
+  const pandoc = new Pandoc("markdown", [{ name: "json", format: "json" }]);
+  const result = await pandoc.convertAsync(rawContent);
+  return JSON.parse(result.json);
 }
 
 function stringifyInlines(inlines) {
   return inlines
     .map((inline) => {
       switch (inline.t) {
-        case 'Str':
+        case "Str":
           return inline.c;
-        case 'Space':
-        case 'SoftBreak':
-        case 'LineBreak':
-          return ' ';
-        case 'Code':
+        case "Space":
+        case "SoftBreak":
+        case "LineBreak":
+          return " ";
+        case "Code":
           return inline.c[1];
-        case 'Emph':
-        case 'Strong':
-        case 'Span':
+        case "Emph":
+        case "Strong":
+        case "Span":
           return stringifyInlines(inline.c);
-        case 'Link':
-        case 'Image':
+        case "Link":
+        case "Image":
           return stringifyInlines(inline.c[1]);
-        case 'Quoted': {
+        case "Quoted": {
           const quoteType = inline.c[0].t;
           const text = stringifyInlines(inline.c[1]);
-          return quoteType === 'SingleQuote' ? `‘${text}’` : `“${text}”`;
+          return quoteType === "SingleQuote" ? `‘${text}’` : `“${text}”`;
         }
         default:
-          return '';
+          return "";
       }
     })
-    .join('')
-    .replace(/\s+/g, ' ')
+    .join("")
+    .replace(/\s+/g, " ")
     .trim();
 }
 
@@ -133,36 +413,33 @@ function stringifyBlocks(blocks) {
   return blocks
     .map((block) => {
       switch (block.t) {
-        case 'Plain':
-        case 'Para':
+        case "Plain":
+        case "Para":
           return stringifyInlines(block.c);
-        case 'Header':
+        case "Header":
           return stringifyInlines(block.c[2]);
         default:
-          return '';
+          return "";
       }
     })
     .filter(Boolean)
-    .join('\n');
+    .join("\n");
 }
 
 function pandocMetaToValue(metaValue) {
   switch (metaValue.t) {
-    case 'MetaMap':
+    case "MetaMap":
       return Object.fromEntries(
-        Object.entries(metaValue.c).map(([key, value]) => [
-          key,
-          pandocMetaToValue(value),
-        ]),
+        Object.entries(metaValue.c).map(([key, value]) => [key, pandocMetaToValue(value)]),
       );
-    case 'MetaList':
+    case "MetaList":
       return metaValue.c.map(pandocMetaToValue);
-    case 'MetaBool':
-    case 'MetaString':
+    case "MetaBool":
+    case "MetaString":
       return metaValue.c;
-    case 'MetaInlines':
+    case "MetaInlines":
       return stringifyInlines(metaValue.c);
-    case 'MetaBlocks':
+    case "MetaBlocks":
       return stringifyBlocks(metaValue.c);
     default:
       throw new Error(`unsupported Pandoc metadata value ${metaValue.t}`);
@@ -171,10 +448,7 @@ function pandocMetaToValue(metaValue) {
 
 function metadataFromPandocDocument(filePath, document, required) {
   const metadata = Object.fromEntries(
-    Object.entries(document.meta).map(([key, value]) => [
-      key,
-      pandocMetaToValue(value),
-    ]),
+    Object.entries(document.meta).map(([key, value]) => [key, pandocMetaToValue(value)]),
   );
   if (required && Object.keys(metadata).length === 0) {
     throw new Error(`${toRepoPath(filePath)}: missing required YAML frontmatter`);
@@ -183,7 +457,7 @@ function metadataFromPandocDocument(filePath, document, required) {
 }
 
 function yamlScalar(value) {
-  return JSON.stringify(value ?? '');
+  return JSON.stringify(value ?? "");
 }
 
 function writeYamlList(lines, indentation, values, writer) {
@@ -194,71 +468,61 @@ function writeYamlList(lines, indentation, values, writer) {
 }
 
 function writeSiteMetadata() {
-  const navigation = TOML.parse(
-    fs.readFileSync(path.join(contentDir, 'databases/navigation.toml'), 'utf8'),
-  );
-  const profile = TOML.parse(
-    fs.readFileSync(path.join(contentDir, 'databases/profile.toml'), 'utf8'),
-  );
+  const navigation = readDatabase("navigation.toml");
+  const profile = readDatabase("profile.toml");
 
-  const base = process.env.BASE_URL ?? '';
-  const lines = ['site:'];
+  const base = BASE_PATH;
+  const lines = ["site:"];
   lines.push(`  base: ${yamlScalar(base)}`);
-  lines.push('  nav:');
-  writeYamlList(lines, '    ', navigation.items ?? [], (item, indentation) => {
+  lines.push("  nav:");
+  writeYamlList(lines, "    ", navigation.items ?? [], (item, indentation) => {
     lines.push(`${indentation}label: ${yamlScalar(item.label)}`);
-    const pathValue = item.path.startsWith('/') && !item.path.startsWith('//')
-      ? `${base}${item.path}`
-      : item.path;
+    const pathValue =
+      item.path.startsWith("/") && !item.path.startsWith("//") ? `${base}${item.path}` : item.path;
     lines.push(`${indentation}path: ${yamlScalar(pathValue)}`);
   });
-  lines.push('  profile:');
-  for (const key of ['name', 'pronouns', 'affiliation', 'office', 'email', 'avatar_text']) {
+  lines.push("  profile:");
+  for (const key of ["name", "pronouns", "affiliation", "office", "email", "avatar_text"]) {
     lines.push(`    ${key}: ${yamlScalar(profile[key])}`);
   }
-  lines.push('    links:');
-  writeYamlList(lines, '      ', profile.links ?? [], (link, indentation) => {
+  lines.push("    links:");
+  writeYamlList(lines, "      ", profile.links ?? [], (link, indentation) => {
     lines.push(`${indentation}label: ${yamlScalar(link.label)}`);
     if (link.href) {
       lines.push(`${indentation}href: ${yamlScalar(link.href)}`);
     }
   });
-  fs.writeFileSync(siteMetadataPath, `${lines.join('\n')}\n`, 'utf8');
+  fs.writeFileSync(siteMetadataPath, `${lines.join("\n")}\n`, "utf8");
 }
 
 function writeDatabaseData() {
-  const databaseOutputDir = path.join(dataDir, 'databases');
+  const databaseOutputDir = path.join(dataDir, "databases");
   fs.mkdirSync(databaseOutputDir, { recursive: true });
-  for (const file of fs
-    .readdirSync(path.join(contentDir, 'databases'))
-    .filter((entry) => entry.endsWith('.toml'))) {
-    const source = path.join(contentDir, 'databases', file);
-    const output = path.join(databaseOutputDir, `${path.basename(file, '.toml')}.json`);
-    fs.writeFileSync(
-      output,
-      JSON.stringify(TOML.parse(fs.readFileSync(source, 'utf8')), null, 2),
-      'utf8',
-    );
+  for (const file of fs.readdirSync(databasesDir).filter((entry) => entry.endsWith(".toml"))) {
+    const source = path.join(databasesDir, file);
+    const output = path.join(databaseOutputDir, `${path.basename(file, ".toml")}.json`);
+    const database = validateDatabase(file, source, TOML.parse(fs.readFileSync(source, "utf8")));
+    warnDatabasePlaceholderImages(file, database);
+    fs.writeFileSync(output, JSON.stringify(database, null, 2), "utf8");
+  }
+}
+
+function validateAllDatabases() {
+  for (const file of fs.readdirSync(databasesDir).filter((entry) => entry.endsWith(".toml"))) {
+    const source = path.join(databasesDir, file);
+    validateDatabase(file, source, TOML.parse(fs.readFileSync(source, "utf8")));
   }
 }
 
 function writePostsData(postsMetadata) {
   fs.writeFileSync(
-    path.join(dataDir, 'posts.json'),
+    path.join(dataDir, "posts.json"),
     JSON.stringify(postsMetadata, null, 2),
-    'utf8',
+    "utf8",
   );
 }
 
 const manifest = { routes: [] };
-
-function assertNoComponentPlaceholders(filePath, html) {
-  if (/<div[^>]*\bclass="[^"]*\bcomponent\b[^"]*"/.test(html)) {
-    throw new Error(
-      `${toRepoPath(filePath)}: component slot survived Pandoc filter rendering`,
-    );
-  }
-}
 
 function assertUniqueRoute(filePath, route) {
   const duplicate = manifest.routes.find((entry) => entry.path === route);
@@ -269,7 +533,7 @@ function assertUniqueRoute(filePath, route) {
   }
 }
 
-function routeEntry(filePath, route, output, type, title, template) {
+function routeEntry(filePath, route, output, type, title, template, sitemap = true) {
   assertUniqueRoute(filePath, route);
   const entry = {
     path: route,
@@ -278,11 +542,30 @@ function routeEntry(filePath, route, output, type, title, template) {
     type,
     title,
     template,
-    sitemap: true,
+    sitemap,
     islands: [],
   };
   manifest.routes.push(entry);
   return entry;
+}
+
+function writeResolvedDefaults() {
+  if (!process.env.PANDOC_DIR) {
+    throw new Error(
+      `PANDOC_DIR environment variable is not set. It must point to the Pandoc configurations directory containing filters (e.g. dzackgarza/dotfiles).`,
+    );
+  }
+  const resolvedDir = path.join(dataDir, "defaults");
+  fs.mkdirSync(resolvedDir, { recursive: true });
+
+  const allTemplates = [...pageTemplates.values(), ...postTemplates.values()];
+  for (const defaultsFile of allTemplates) {
+    const sourcePath = path.join(defaultsDir, defaultsFile);
+    const resolvedPath = path.join(resolvedDir, defaultsFile);
+    let content = fs.readFileSync(sourcePath, "utf8");
+    content = content.replace(/\$PANDOC_DIR\b|\$\{PANDOC_DIR\}/g, process.env.PANDOC_DIR);
+    fs.writeFileSync(resolvedPath, content, "utf8");
+  }
 }
 
 function defaultsPathFor(filePath, template, templates) {
@@ -290,7 +573,7 @@ function defaultsPathFor(filePath, template, templates) {
   if (!defaultsFile) {
     throw new Error(`${toRepoPath(filePath)}: unknown template ${template}`);
   }
-  return path.join(defaultsDir, defaultsFile);
+  return path.join(dataDir, "defaults", defaultsFile);
 }
 
 function compileWithDefaultsAsync(filePath, template, templates, rawContent) {
@@ -298,16 +581,21 @@ function compileWithDefaultsAsync(filePath, template, templates, rawContent) {
     filePath,
     [`--defaults=${defaultsPathFor(filePath, template, templates)}`],
     rawContent,
-    { env: { PANDOC_SITE_DATA_DIR: dataDir, BASE_URL: process.env.BASE_URL ?? '' } },
+    { env: { PANDOC_SITE_DATA_DIR: dataDir, BASE_URL: BASE_PATH } },
   );
 }
 
 const componentTypes = new Set([
-  'collection',
-  'link-group',
-  'gallery-grid',
-  'blog-listing',
-  'media-gallery',
+  "collection",
+  "papers",
+  "link-group",
+  "gallery-grid",
+  "blog-listing",
+  "media-gallery",
+  "timeline",
+  "collapse",
+  "teaching-timeline",
+  "tweet",
 ]);
 
 function attrsToObject(attrs) {
@@ -315,12 +603,12 @@ function attrsToObject(attrs) {
 }
 
 function validateComponentBlock(filePath, block) {
-  if (block.t !== 'Div') {
+  if (block.t !== "Div") {
     return;
   }
   const [attr] = block.c;
   const classes = attr[1] ?? [];
-  if (!classes.includes('component')) {
+  if (!classes.includes("component")) {
     return;
   }
   const attributes = attrsToObject(attr[2]);
@@ -334,7 +622,7 @@ function validateComponentBlock(filePath, block) {
 }
 
 function walkPandocBlocks(node, visitor) {
-  if (!node || typeof node !== 'object') {
+  if (!node || typeof node !== "object") {
     return;
   }
   if (Array.isArray(node)) {
@@ -359,22 +647,24 @@ function validateCategoryTagOverlap(postsMetadata) {
   const categoryNames = new Set();
   const tags = new Set();
 
-  const itemsPath = path.join(contentDir, 'databases/items.toml');
+  const itemsPath = path.join(databasesDir, "items.toml");
   if (fs.existsSync(itemsPath)) {
-    const itemsDb = TOML.parse(fs.readFileSync(itemsPath, 'utf8'));
-    if (itemsDb.types) {
-      itemsDb.types.forEach((t) => {
-        if (t.key) categoryNames.add(t.key.toLowerCase());
-        if (t.label) categoryNames.add(t.label.toLowerCase());
-      });
-    }
-    if (itemsDb.items) {
-      itemsDb.items.forEach((item) => {
-        if (item.tags) {
-          item.tags.forEach((tag) => tags.add(tag));
-        }
-      });
-    }
+    const itemsDb = readDatabase("items.toml");
+    itemsDb.types.forEach((t) => {
+      categoryNames.add(t.key.toLowerCase());
+      categoryNames.add(t.label.toLowerCase());
+    });
+    itemsDb.items.forEach((item) => {
+      item.tags.forEach((tag) => tags.add(tag));
+    });
+  }
+
+  const papersPath = path.join(databasesDir, "papers.toml");
+  if (fs.existsSync(papersPath)) {
+    const papersDb = readDatabase("papers.toml");
+    papersDb.papers.forEach((paper) => {
+      paper.tags.forEach((tag) => tags.add(tag));
+    });
   }
 
   postsMetadata.forEach((post) => {
@@ -395,7 +685,7 @@ function validateCategoryTagOverlap(postsMetadata) {
 
   if (overlaps.length > 0) {
     throw new Error(
-      `Metadata Validation Error: Tag and Category names overlap! The following tags are also defined as categories: ${overlaps.join(', ')}. Please fix your metadata (e.g. in blog posts or items.toml) so they do not overlap.`,
+      `Metadata Validation Error: Tag and Category names overlap! The following tags are also defined as categories: ${overlaps.join(", ")}. Please fix your metadata (e.g. in blog posts or items.toml) so they do not overlap.`,
     );
   }
 }
@@ -403,99 +693,91 @@ function validateCategoryTagOverlap(postsMetadata) {
 function generateSitemap() {
   const locations = manifest.routes
     .filter((route) => route.sitemap)
-    .map((route) => `  <url><loc>${route.path}</loc></url>`)
-    .join('\n');
+    .map((route) => `  <url><loc>${BASE_PATH}${route.path}</loc></url>`)
+    .join("\n");
   fs.writeFileSync(
     sitemapPath,
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${locations}\n</urlset>\n`,
-    'utf8',
+    "utf8",
   );
+}
+
+function copyDirSync(src, dest) {
+  const exists = fs.existsSync(src);
+  const stats = exists && fs.statSync(src);
+  const isDirectory = exists && stats.isDirectory();
+  if (isDirectory) {
+    fs.mkdirSync(dest, { recursive: true });
+    fs.readdirSync(src).forEach((childItemName) => {
+      if (childItemName.startsWith(".")) {
+        return; // skip dotfiles and dotdirs (like .meta)
+      }
+      copyDirSync(path.join(src, childItemName), path.join(dest, childItemName));
+    });
+  } else {
+    fs.copyFileSync(src, dest);
+  }
+}
+
+function getRouteFromRelPath(relPath) {
+  const normalized = relPath.split(path.sep).join("/");
+  if (normalized === "index.md") {
+    return "/";
+  }
+  if (normalized.endsWith("/index.md")) {
+    return "/" + normalized.slice(0, -"index.md".length);
+  }
+  return "/" + normalized.replace(/\.md$/, "");
 }
 
 async function previewContent(fileArg) {
   if (!fileArg) {
-    throw new Error('preview requires a content file');
+    throw new Error("preview requires a content file");
   }
-  const filePath = path.resolve(repoRoot, fileArg);
-  const rawContent = fs.readFileSync(filePath, 'utf8');
+  let filePath = path.resolve(repoRoot, fileArg);
+  if (!fs.existsSync(filePath)) {
+    filePath = path.resolve(contentDir, fileArg);
+  }
+  if (!fs.existsSync(filePath) && fileArg.startsWith("content/")) {
+    filePath = path.resolve(contentDir, fileArg.substring("content/".length));
+  }
+  const rawContent = fs.readFileSync(filePath, "utf8");
   writeDatabaseData();
   writeSiteMetadata();
-  if (filePath.startsWith(blogPostsDir)) {
-    const html = await runPandocAsync(filePath, [`--defaults=${defaultsPathFor(filePath, 'post', postTemplates)}`], rawContent);
+  writeResolvedDefaults();
+  const relPath = path.relative(contentDir, filePath);
+  if (relPath.startsWith("blog/")) {
+    const html = await runPandocAsync(
+      filePath,
+      [`--defaults=${defaultsPathFor(filePath, "post", postTemplates)}`],
+      rawContent,
+      { env: { PANDOC_SITE_DATA_DIR: dataDir, BASE_URL: BASE_PATH } },
+    );
     process.stdout.write(html);
     return;
   }
   const document = await readPandocDocumentAsync(filePath, rawContent);
-  const metadata = validateMetadata(
-    pageMetadataSchema,
-    filePath,
-    metadataFromPandocDocument(filePath, document, true),
-  );
+  const baseMetadata = metadataFromPandocDocument(filePath, document, false);
+  const metadata = validateMetadata(pageMetadataSchema, filePath, baseMetadata);
+  const isPage = metadata.template === "page";
+  const template = isPage ? "page" : "course";
   const html = await runPandocAsync(
     filePath,
-    [`--defaults=${defaultsPathFor(filePath, metadata.template ?? 'page', pageTemplates)}`],
+    [`--defaults=${defaultsPathFor(filePath, template, pageTemplates)}`],
     rawContent,
+    { env: { PANDOC_SITE_DATA_DIR: dataDir, BASE_URL: BASE_PATH } },
   );
   process.stdout.write(html);
 }
 
 function formatDate(dateStr) {
-  if (!dateStr) return '';
+  if (!dateStr) return "";
   const cleaned = dateStr.trim().split(/\s+/)[0];
   const date = new Date(cleaned);
   if (isNaN(date.getTime())) return dateStr;
 
-  const options = { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' };
-  return date.toLocaleDateString('en-US', options);
-}
-
-async function prepareBlogEntry(file, postsMetadata) {
-  const slug = path.basename(file, '.md');
-  const filePath = path.join(blogPostsDir, file);
-  const rawContent = fs.readFileSync(filePath, 'utf8');
-  const document = await readPandocDocumentAsync(filePath, rawContent);
-  const baseMetadata = metadataFromPandocDocument(filePath, document, true);
-
-  if (baseMetadata.readMinutes === undefined || baseMetadata.readMinutes === null) {
-    const wordCount = rawContent.split(/\s+/).filter(Boolean).length;
-    baseMetadata.readMinutes = Math.max(1, Math.round(wordCount / 200));
-  }
-
-  const metadata = validateMetadata(
-    blogMetadataSchema,
-    filePath,
-    baseMetadata,
-  );
-  const template = metadata.template ?? 'post';
-  const output = path.join(compiledBlogDir, `${slug}.html`);
-  const entry = routeEntry(
-    filePath,
-    `/blog/${slug}`,
-    output,
-    'post',
-    metadata.title,
-    template,
-  );
-  postsMetadata.push({ ...metadata, slug });
-  return { slug, filePath, rawContent, output, template, entry, metadata };
-}
-
-async function preparePageEntry(file) {
-  const slug = path.basename(file, '.md');
-  const filePath = path.join(staticPagesDir, file);
-  const rawContent = fs.readFileSync(filePath, 'utf8');
-  const document = await readPandocDocumentAsync(filePath, rawContent);
-  const metadata = validateMetadata(
-    pageMetadataSchema,
-    filePath,
-    metadataFromPandocDocument(filePath, document, true),
-  );
-  validateComponentDeclarations(filePath, document);
-  const route = metadata.route ?? (slug === 'home' ? '/' : `/${slug}`);
-  const template = metadata.template ?? 'page';
-  const output = path.join(compiledPagesDir, `${slug}.html`);
-  const entry = routeEntry(filePath, route, output, 'page', metadata.title, template);
-  return { slug, filePath, rawContent, output, template, entry };
+  const options = { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" };
+  return date.toLocaleDateString("en-US", options);
 }
 
 function failWithPath(err) {
@@ -503,9 +785,10 @@ function failWithPath(err) {
   process.exit(1);
 }
 
-// MAIN CONCURRENT RUNNER
+const compiledBlogDir = path.join(generatedDir, "blog");
+
 async function main() {
-  if (process.argv[2] === '--preview') {
+  if (process.argv[2] === "--preview") {
     try {
       await previewContent(process.argv[3]);
     } catch (err) {
@@ -515,101 +798,186 @@ async function main() {
     process.exit(0);
   }
 
-  const blogFiles = fs.readdirSync(blogPostsDir).filter((file) => file.endsWith('.md') && !file.startsWith('_'));
-  const postsMetadata = [];
-  const pageFiles = fs.readdirSync(staticPagesDir).filter((file) => file.endsWith('.md') && !file.startsWith('_'));
+  // Pre-validate all databases to prevent clearing .generated on validation error
+  validateAllDatabases();
 
-  let blogEntries;
-  let pageEntries;
-  try {
-    // Concurrent parsing of metadata
-    blogEntries = await Promise.all(blogFiles.map((file) => prepareBlogEntry(file, postsMetadata)));
-    pageEntries = await Promise.all(pageFiles.map(preparePageEntry));
-    validateCategoryTagOverlap(postsMetadata);
-  } catch (err) {
-    failWithPath(err);
-  }
+  // Clear and recreate .generated
+  fs.rmSync(generatedDir, { recursive: true, force: true });
+  fs.mkdirSync(generatedDir, { recursive: true });
+
+  // Copy content to .generated excluding dotfiles/dotdirectories
+  copyDirSync(contentDir, generatedDir);
+
+  // Write database files under .generated/pandoc-data
+  fs.mkdirSync(dataDir, { recursive: true });
+  writeDatabaseData();
+  writeSiteMetadata();
+  writeResolvedDefaults();
+
+  // Walk the copied .generated directory to find all .md files
+  const mdFiles = [];
+  const walkDir = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        walkDir(full);
+      } else if (entry.isFile() && entry.name.endsWith(".md") && !entry.name.startsWith("_")) {
+        mdFiles.push(full);
+      }
+    }
+  };
+  walkDir(generatedDir);
+
+  const postsMetadata = [];
+
+  // Pass 1: Concurrently parse metadata for all markdown files
+  console.info("Parsing metadata for all markdown files...");
+  const parseTasks = mdFiles.map(async (filePath) => {
+    const relPath = path.relative(generatedDir, filePath);
+    const rawContent = fs.readFileSync(filePath, "utf8");
+
+    if (relPath.startsWith("blog/")) {
+      const slug = path.basename(filePath, ".md");
+      const document = await readPandocDocumentAsync(filePath, rawContent);
+      const baseMetadata = metadataFromPandocDocument(filePath, document, true);
+
+      if (baseMetadata.readMinutes === undefined || baseMetadata.readMinutes === null) {
+        const wordCount = rawContent.split(/\s+/).filter(Boolean).length;
+        baseMetadata.readMinutes = Math.max(1, Math.round(wordCount / 200));
+      }
+
+      const metadata = validateMetadata(blogMetadataSchema, filePath, baseMetadata);
+
+      if (metadata.image) {
+        warnPlaceholderImage(filePath, slug, metadata.image);
+      }
+
+      const template = metadata.template ?? "post";
+      const outPath = filePath.endsWith("index.md")
+        ? filePath.replace(/\.md$/, ".html")
+        : filePath.replace(/\.md$/, "/index.html");
+      const route = `/blog/${slug}`;
+      const entry = routeEntry(filePath, route, outPath, "post", metadata.title, template);
+      postsMetadata.push({ ...metadata, slug });
+
+      return {
+        type: "blog",
+        filePath,
+        slug,
+        template,
+        outPath,
+        entry,
+        metadata,
+        rawContent,
+      };
+    } else {
+      let document;
+      try {
+        document = await readPandocDocumentAsync(filePath, rawContent);
+      } catch (err) {
+        console.info(`Skipping ${relPath} — not a page (unparseable markdown)`);
+        return null;
+      }
+
+      const baseMetadata = metadataFromPandocDocument(filePath, document, false);
+      const parsed = pageMetadataSchema.safeParse(baseMetadata);
+      if (!parsed.success) {
+        console.info(`Skipping ${relPath} — not a page (no page declaration)`);
+        return null;
+      }
+
+      const metadata = parsed.data;
+      validateComponentDeclarations(filePath, document);
+
+      const isPage = metadata.template === "page";
+      const template = isPage ? "page" : "course";
+      const outPath = filePath.endsWith("index.md")
+        ? filePath.replace(/\.md$/, ".html")
+        : filePath.replace(/\.md$/, "/index.html");
+      const route = getRouteFromRelPath(relPath);
+
+      const sitemap = isPage;
+      const pageType = isPage ? "page" : "static";
+
+      routeEntry(filePath, route, outPath, pageType, metadata.title, template, sitemap);
+
+      return {
+        type: "page",
+        filePath,
+        relPath,
+        template,
+        outPath,
+        metadata,
+        rawContent,
+      };
+    }
+  });
+
+  const parsedResults = (await Promise.all(parseTasks)).filter(Boolean);
+
+  validateCategoryTagOverlap(postsMetadata);
+
+  postsMetadata.sort((a, b) => new Date(b.date) - new Date(a.date));
 
   if (!fs.existsSync(compiledBlogDir)) {
     fs.mkdirSync(compiledBlogDir, { recursive: true });
   }
-  if (!fs.existsSync(compiledPagesDir)) {
-    fs.mkdirSync(compiledPagesDir, { recursive: true });
-  }
-  fs.mkdirSync(dataDir, { recursive: true });
-  writeDatabaseData();
-  writeSiteMetadata();
 
-  // Concurrent compilation of blog posts
-  console.log('Compiling blog posts concurrently...');
-  const blogCompilations = blogFiles.map(async (file) => {
-    const blogEntry = blogEntries.find((entry) => entry.slug === path.basename(file, '.md'));
-    try {
-      console.log(`- Compiling blog post ${blogEntry.slug} using pandoc...`);
-      const formattedDate = formatDate(blogEntry.metadata.date);
-      const formattedUpdatedDate = blogEntry.metadata.updatedDate ? formatDate(blogEntry.metadata.updatedDate) : '';
+  // Write posts.json early so filters during Pandoc compilation can read it
+  fs.writeFileSync(
+    path.join(compiledBlogDir, "posts.json"),
+    JSON.stringify(postsMetadata, null, 2),
+    "utf8",
+  );
+  writePostsData(postsMetadata);
+
+  // Pass 2: Concurrently compile all parsed markdown files
+  console.info("Compiling markdown files concurrently...");
+  const compilations = parsedResults.map(async (item) => {
+    if (item.type === "blog") {
+      console.info(`- Compiling blog post ${item.slug} using pandoc...`);
+      const formattedDate = formatDate(item.metadata.date);
+      const formattedUpdatedDate = item.metadata.updatedDate
+        ? formatDate(item.metadata.updatedDate)
+        : "";
       const html = await runPandocAsync(
-        blogEntry.filePath,
+        item.filePath,
         [
-          `--defaults=${defaultsPathFor(blogEntry.filePath, blogEntry.template, postTemplates)}`,
+          `--defaults=${defaultsPathFor(item.filePath, item.template, postTemplates)}`,
           `--toc`,
-          `--metadata=pg_slug:${blogEntry.slug}`,
-          `--metadata=pg_title:${blogEntry.entry.title.replace(/"/g, '\\"')}`,
+          `--metadata=pg_slug:${item.slug}`,
+          `--metadata=pg_title:${item.entry.title.replace(/"/g, '\\"')}`,
           `--metadata=formattedDate:${formattedDate}`,
           `--metadata=formattedUpdatedDate:${formattedUpdatedDate}`,
         ],
-        blogEntry.rawContent,
-        { env: { PANDOC_SITE_DATA_DIR: dataDir, BASE_URL: process.env.BASE_URL ?? '' } },
+        item.rawContent,
+        { env: { PANDOC_SITE_DATA_DIR: dataDir, BASE_URL: BASE_PATH } },
       );
-      fs.writeFileSync(blogEntry.output, html, 'utf8');
-    } catch (err) {
-      failWithPath(err);
-    }
-  });
-
-  await Promise.all(blogCompilations);
-
-  postsMetadata.sort((a, b) => new Date(b.date) - new Date(a.date));
-  fs.writeFileSync(
-    path.join(compiledBlogDir, 'posts.json'),
-    JSON.stringify(postsMetadata, null, 2),
-    'utf8',
-  );
-  console.log(
-    `Successfully compiled ${postsMetadata.length} blog posts to ${compiledBlogDir}/!\n`,
-  );
-
-  writePostsData(postsMetadata);
-
-  // Concurrent compilation of static pages
-  console.log('Compiling static pages concurrently...');
-  const pageCompilations = pageFiles.map(async (file) => {
-    const pageEntry = pageEntries.find((entry) => entry.slug === path.basename(file, '.md'));
-    try {
-      console.log(`- Compiling static page ${pageEntry.slug} using pandoc...`);
+      fs.mkdirSync(path.dirname(item.outPath), { recursive: true });
+      fs.writeFileSync(item.outPath, html, "utf8");
+      fs.unlinkSync(item.filePath);
+    } else {
+      console.info(`- Compiling page ${item.relPath} using pandoc...`);
       const html = await compileWithDefaultsAsync(
-        pageEntry.filePath,
-        pageEntry.template,
+        item.filePath,
+        item.template,
         pageTemplates,
-        pageEntry.rawContent,
+        item.rawContent,
       );
-      assertNoComponentPlaceholders(pageEntry.filePath, html);
-      fs.writeFileSync(pageEntry.output, html, 'utf8');
-    } catch (err) {
-      failWithPath(err);
+      fs.mkdirSync(path.dirname(item.outPath), { recursive: true });
+      fs.writeFileSync(item.outPath, html, "utf8");
+      fs.unlinkSync(item.filePath);
     }
   });
 
-  await Promise.all(pageCompilations);
+  await Promise.all(compilations);
 
-  console.log(
-    `Successfully compiled ${pageFiles.length} static pages to ${compiledPagesDir}/!`,
-  );
+  console.info(`Successfully compiled ${parsedResults.length} pages/posts!`);
 
   manifest.routes.sort((a, b) => a.path.localeCompare(b.path));
-  fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2), 'utf8');
+  fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2), "utf8");
   generateSitemap();
-  console.log(`Wrote site manifest to ${manifestPath}`);
+  console.info(`Wrote site manifest to ${manifestPath}`);
 }
 
 main().catch(failWithPath);

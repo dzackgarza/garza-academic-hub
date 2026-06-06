@@ -1,0 +1,23 @@
+---
+title: "Math 1113: Precalculus (Fall 2023)"
+---
+
+
+
+
+# Meeting Times
+
+**CRN 45765**: we meet MWF, 9:10 AM -- 10:00 AM, in Food Science room 202.
+
+The course begins **Wednesday, August 16th**.
+
+# Where to find things
+
+- You can find [the syllabus here <i class="fas fa-file-pdf"></i>](/courses/2023/Fall/1113/2023-Fall-Syallabus-Math-1113.pdf)
+- All assignments and solutions are available through ELC.
+- Free department tutoring: <https://dae.uga.edu/services/tutoring/>
+
+# Contact
+
+- If you have any questions or otherwise need assistance, please email me at [zack@uga.edu](mailto:zack@uga.edu).
+

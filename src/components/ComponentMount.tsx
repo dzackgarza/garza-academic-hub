@@ -1,50 +1,59 @@
-import { useEffect, useRef } from 'react';
-import { createRoot, type Root } from 'react-dom/client';
-import { z } from 'zod';
-import AcademicCollection, { type CollectionItem } from '@/components/AcademicCollection';
-import GalleryGrid, { type GalleryImage } from '@/components/GalleryGrid';
-import BlogListing, { type Post } from '@/components/BlogListing';
-import MediaGallery, { type MediaItem } from '@/components/MediaGallery';
-import type { TypeDef } from '@/components/FilterControls';
+import { useEffect, useRef } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { z } from "zod";
+import BlogListing, { type Post } from "@/components/BlogListing";
+import ContentCollection, { type CollectionItem } from "@/components/ContentGallery";
+import type { TypeDef } from "@/components/FilterControls";
+import MediaGallery, { type MediaItem } from "@/components/MediaGallery";
+import PapersListing, { type Paper } from "@/components/PapersListing";
+import TeachingTimeline, { type TeachingEvent } from "@/components/TeachingTimeline";
+import Timeline, { type TimelineEvent } from "@/components/Timeline";
 
 // ---------------------------------------------------------------------------
 // Schemas for Fail-Fast Runtime Ingestion Validation
 // ---------------------------------------------------------------------------
 
-const typeDefSchema = z.object({
+const typeDefSchema = z.strictObject({
   key: z.string(),
   label: z.string(),
   icon: z.string().optional(),
 });
 
-const collectionItemSchema = z.object({
-  type: z.string(),
-  categories: z.array(z.string()).optional(),
-  tags: z.array(z.string()).optional(),
-  date: z.string().optional(),
-  title: z.string().optional(),
-  subtitle: z.string().optional(),
-  description: z.string().optional(),
-  excerpt: z.string().optional(),
-  links: z.array(
-    z.object({
-      label: z.string(),
-      href: z.string(),
-    })
-  ).optional(),
+const collectionItemSchema = z.strictObject({
+  category: z.string(),
+  title: z.string(),
+  image: z.string(),
+  description: z.string(),
+  tags: z.array(z.string()),
+  links: z.array(z.strictObject({ label: z.string(), href: z.string() })),
 });
 
-const galleryImageSchema = z.object({
-  src: z.string(),
-  caption: z.string(),
-  type: z.string().optional(),
-  url: z.string().optional(),
-});
+const paperBase = {
+  id: z.string(),
+  title: z.string(),
+  year: z.number(),
+  authors: z.array(z.string()),
+  abstract: z.string(),
+  image: z.string(),
+  tags: z.array(z.string()),
+  extras: z.array(z.strictObject({ label: z.string(), href: z.string() })).optional(),
+};
+
+const paperSchema = z.discriminatedUnion("status", [
+  z.object({ ...paperBase, status: z.literal("Preprint"), arxiv: z.string() }),
+  z.object({
+    ...paperBase,
+    status: z.literal("Published"),
+    arxiv: z.string().optional(),
+    journal: z.string(),
+    doi: z.string(),
+  }),
+]);
 
 const mediaItemSchema = z.object({
   title: z.string().optional(),
   caption: z.string(),
-  type: z.enum(['Image', 'Video']),
+  type: z.enum(["Image", "Video"]),
   url: z.string().optional(),
   src: z.string().optional(),
   tags: z.array(z.string()).optional(),
@@ -54,24 +63,26 @@ const postSchema = z.object({
   title: z.string(),
   slug: z.string(),
   date: z.string(),
+  updatedDate: z.string().optional(),
+  image: z.string(),
   tags: z.array(z.string()).optional(),
   categories: z.array(z.string()).optional(),
   excerpt: z.string().optional(),
   readMinutes: z.number().optional(),
 });
 
-const academicCollectionSchema = z.object({
+const academicCollectionSchema = z.strictObject({
   items: z.array(collectionItemSchema),
   types: z.array(typeDefSchema).optional(),
   columns: z.union([z.literal(2), z.literal(3)]).optional(),
   rows: z.union([z.literal(2), z.literal(3)]).optional(),
-  layout: z.enum(['grid', 'scroller']).optional(),
+  layout: z.enum(["grid", "scroller"]).optional(),
   filterable: z.boolean().optional(),
 });
 
-const galleryGridSchema = z.object({
-  images: z.array(galleryImageSchema),
-  layout: z.string().optional(),
+const papersListingSchema = z.strictObject({
+  papers: z.array(paperSchema),
+  filterable: z.boolean().optional(),
 });
 
 const mediaGallerySchema = z.object({
@@ -84,6 +95,32 @@ const blogListingSchema = z.object({
   basePath: z.string(),
 });
 
+const timelineEventSchema = z.object({
+  date: z.string(),
+  title: z.string(),
+  description: z.string(),
+  category: z.string(),
+  tags: z.array(z.string()).optional(),
+  links: z.array(z.object({ label: z.string(), href: z.string() })).optional(),
+});
+
+const teachingEventSchema = z.object({
+  date: z.string(),
+  title: z.string(),
+  links: z.array(z.object({ label: z.string(), href: z.string() })),
+});
+
+const teachingTimelineSchema = z.object({
+  events: z.array(teachingEventSchema),
+});
+
+const timelineSchema = z.object({
+  events: z.array(timelineEventSchema),
+  types: z.array(typeDefSchema).optional(),
+  filterable: z.boolean().optional(),
+  variant: z.enum(["snap", "vertical"]).optional(),
+});
+
 // ---------------------------------------------------------------------------
 // Registry — validates payload and returns React element
 // ---------------------------------------------------------------------------
@@ -92,7 +129,7 @@ const registry = {
   AcademicCollection: (data: unknown) => {
     const props = academicCollectionSchema.parse(data);
     return (
-      <AcademicCollection
+      <ContentCollection
         items={props.items as CollectionItem[]}
         types={props.types as TypeDef[]}
         columns={props.columns}
@@ -102,9 +139,9 @@ const registry = {
       />
     );
   },
-  GalleryGrid: (data: unknown) => {
-    const props = galleryGridSchema.parse(data);
-    return <GalleryGrid images={props.images as GalleryImage[]} layout={props.layout} />;
+  PapersListing: (data: unknown) => {
+    const props = papersListingSchema.parse(data);
+    return <PapersListing papers={props.papers as Paper[]} filterable={props.filterable} />;
   },
   MediaGallery: (data: unknown) => {
     const props = mediaGallerySchema.parse(data);
@@ -113,6 +150,21 @@ const registry = {
   BlogListing: (data: unknown) => {
     const props = blogListingSchema.parse(data);
     return <BlogListing posts={props.posts as Post[]} basePath={props.basePath} />;
+  },
+  TeachingTimeline: (data: unknown) => {
+    const props = teachingTimelineSchema.parse(data);
+    return <TeachingTimeline events={props.events as TeachingEvent[]} />;
+  },
+  Timeline: (data: unknown) => {
+    const props = timelineSchema.parse(data);
+    return (
+      <Timeline
+        events={props.events as TimelineEvent[]}
+        types={props.types as TypeDef[]}
+        filterable={props.filterable}
+        variant={props.variant}
+      />
+    );
   },
 } as const;
 
@@ -130,12 +182,19 @@ interface HydratedElement extends HTMLElement {
 export function mountComponents(container: HTMLElement): () => void {
   const elements: HydratedElement[] = [];
 
-  container.querySelectorAll<HydratedElement>('[data-component]').forEach((el) => {
-    const componentName = el.getAttribute('data-component');
-    if (!componentName || !(componentName in registry)) return;
+  container.querySelectorAll<HydratedElement>("[data-component]").forEach((el) => {
+    const componentName = el.getAttribute("data-component");
+    if (!componentName) {
+      throw new Error("data-component placeholder is missing component name");
+    }
+    if (!(componentName in registry)) {
+      throw new Error(`unknown data-component: ${componentName}`);
+    }
 
-    const jsonStr = el.getAttribute('data-json');
-    if (!jsonStr) return;
+    const jsonStr = el.getAttribute("data-json");
+    if (!jsonStr) {
+      throw new Error(`data-component ${componentName} is missing data-json`);
+    }
 
     // Fail-fast parse and validate
     const rawData = JSON.parse(jsonStr);
@@ -162,10 +221,10 @@ export function mountComponents(container: HTMLElement): () => void {
 }
 
 // ---------------------------------------------------------------------------
-// Hook — call in a component that renders dangerouslySetInnerHTML
+// Hook — call in a component that renders dynamic compiled content
 // ---------------------------------------------------------------------------
 
-export function useComponentMount(): React.RefObject<HTMLDivElement | null> {
+export function useComponentMount(dependency?: unknown): React.RefObject<HTMLDivElement | null> {
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -173,7 +232,7 @@ export function useComponentMount(): React.RefObject<HTMLDivElement | null> {
     if (!el) return;
     const cleanup = mountComponents(el);
     return cleanup;
-  }, []);
+  }, [dependency]);
 
   return containerRef;
 }

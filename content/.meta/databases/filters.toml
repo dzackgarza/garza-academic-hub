@@ -1,0 +1,10 @@
+filters = [
+  "$PANDOC_DIR/filters/components.lua",
+  "$PANDOC_DIR/filters/include.lua",
+  "$PANDOC_DIR/filters/convert_math_delimiters.lua",
+  "$PANDOC_DIR/filters/obsidian.lua",
+  "$PANDOC_DIR/filters/youtube.lua",
+  "$PANDOC_DIR/filters/post-navigation.lua",
+  "$PANDOC_DIR/filters/tikzcd.lua",
+  "content/.meta/filters/base-url.lua",
+]

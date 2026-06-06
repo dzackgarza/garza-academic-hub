@@ -1,4 +1,5 @@
 ---
+image: /website/assets/images/covers/blog-placeholder.png
 title: 'Setting Up A Haskell Dev Environment'
 date: 2015-05-30 00:00:00 -07:00
 categories:
