@@ -1,5 +1,7 @@
 # TODO
 
-## High Priority
+All previously identified items are resolved in this session:
 
-- **`src/compile.cjs:827-833` (error catch block)**: The catch block treats all pandoc errors identically — deletes the source file and returns null. This conflates infrastructure failures (pandoc not available, process crash) with content-routing decisions (this file isn't a page) and silently destroys content in every case. Pandoc availability is a startup invariant — doctor/setup should verify it, not the per-file compile loop. The per-file path should only decide "is this a page or not" based on parse outcome, not on infrastructure state.
+1. Replaced bespoke `readPandocDocumentAsync` with `pandoc-ts` library (`0288dd43`)
+2. Added `which pandoc` startup invariant, refactored classification logic to never delete non-pages, removed redundant try/catch blocks, removed content-hygiene from compiler (`7ef03da2`)
+3. Fixed 10 react-hooks/rules-of-hooks violations in `FilterControls.tsx` by hoisting hooks above the early return (`08552b43`)
