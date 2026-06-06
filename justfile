@@ -73,7 +73,7 @@ deploy: _build-site
 
 [private]
 _global-qc:
-    @just -f ~/ai/quality-control/justfile-bun -d . test
+    @DIFF_COVER_BASE=HEAD~5 just -f ~/ai/quality-control/justfile-bun -d . test
 
 [private]
 _global-qc-ci:
