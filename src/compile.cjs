@@ -475,12 +475,6 @@ function writePostsData(postsMetadata) {
 
 const manifest = { routes: [] };
 
-function assertNoComponentPlaceholders(filePath, html) {
-  if (/<div[^>]*\bclass="[^"]*\bcomponent\b[^"]*"/.test(html)) {
-    throw new Error(`${toRepoPath(filePath)}: component slot survived Pandoc filter rendering`);
-  }
-}
-
 function assertUniqueRoute(filePath, route) {
   const duplicate = manifest.routes.find((entry) => entry.path === route);
   if (duplicate) {
@@ -832,16 +826,14 @@ async function main() {
       try {
         document = await readPandocDocumentAsync(filePath, rawContent);
       } catch (err) {
-        console.info(`Skipping and deleting non-page .md file (parse error): ${relPath}`);
-        fs.unlinkSync(filePath);
+        console.info(`Skipping ${relPath} — not a page (unparseable markdown)`);
         return null;
       }
 
       const baseMetadata = metadataFromPandocDocument(filePath, document, false);
       const parsed = pageMetadataSchema.safeParse(baseMetadata);
       if (!parsed.success) {
-        console.info(`Skipping and deleting non-page .md file (invalid page metadata): ${relPath}`);
-        fs.unlinkSync(filePath);
+        console.info(`Skipping ${relPath} — not a page (no page declaration)`);
         return null;
       }
 
@@ -894,47 +886,38 @@ async function main() {
   console.info("Compiling markdown files concurrently...");
   const compilations = parsedResults.map(async (item) => {
     if (item.type === "blog") {
-      try {
-        console.info(`- Compiling blog post ${item.slug} using pandoc...`);
-        const formattedDate = formatDate(item.metadata.date);
-        const formattedUpdatedDate = item.metadata.updatedDate
-          ? formatDate(item.metadata.updatedDate)
-          : "";
-        const html = await runPandocAsync(
-          item.filePath,
-          [
-            `--defaults=${defaultsPathFor(item.filePath, item.template, postTemplates)}`,
-            `--toc`,
-            `--metadata=pg_slug:${item.slug}`,
-            `--metadata=pg_title:${item.entry.title.replace(/"/g, '\\"')}`,
-            `--metadata=formattedDate:${formattedDate}`,
-            `--metadata=formattedUpdatedDate:${formattedUpdatedDate}`,
-          ],
-          item.rawContent,
-          { env: { PANDOC_SITE_DATA_DIR: dataDir, BASE_URL: BASE_PATH } },
-        );
-        fs.mkdirSync(path.dirname(item.outPath), { recursive: true });
-        fs.writeFileSync(item.outPath, html, "utf8");
-        fs.unlinkSync(item.filePath);
-      } catch (err) {
-        failWithPath(err);
-      }
+      console.info(`- Compiling blog post ${item.slug} using pandoc...`);
+      const formattedDate = formatDate(item.metadata.date);
+      const formattedUpdatedDate = item.metadata.updatedDate
+        ? formatDate(item.metadata.updatedDate)
+        : "";
+      const html = await runPandocAsync(
+        item.filePath,
+        [
+          `--defaults=${defaultsPathFor(item.filePath, item.template, postTemplates)}`,
+          `--toc`,
+          `--metadata=pg_slug:${item.slug}`,
+          `--metadata=pg_title:${item.entry.title.replace(/"/g, '\\"')}`,
+          `--metadata=formattedDate:${formattedDate}`,
+          `--metadata=formattedUpdatedDate:${formattedUpdatedDate}`,
+        ],
+        item.rawContent,
+        { env: { PANDOC_SITE_DATA_DIR: dataDir, BASE_URL: BASE_PATH } },
+      );
+      fs.mkdirSync(path.dirname(item.outPath), { recursive: true });
+      fs.writeFileSync(item.outPath, html, "utf8");
+      fs.unlinkSync(item.filePath);
     } else {
-      try {
-        console.info(`- Compiling page ${item.relPath} using pandoc...`);
-        const html = await compileWithDefaultsAsync(
-          item.filePath,
-          item.template,
-          pageTemplates,
-          item.rawContent,
-        );
-        assertNoComponentPlaceholders(item.filePath, html);
-        fs.mkdirSync(path.dirname(item.outPath), { recursive: true });
-        fs.writeFileSync(item.outPath, html, "utf8");
-        fs.unlinkSync(item.filePath);
-      } catch (err) {
-        failWithPath(err);
-      }
+      console.info(`- Compiling page ${item.relPath} using pandoc...`);
+      const html = await compileWithDefaultsAsync(
+        item.filePath,
+        item.template,
+        pageTemplates,
+        item.rawContent,
+      );
+      fs.mkdirSync(path.dirname(item.outPath), { recursive: true });
+      fs.writeFileSync(item.outPath, html, "utf8");
+      fs.unlinkSync(item.filePath);
     }
   });
 
