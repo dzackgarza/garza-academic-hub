@@ -1,16 +1,8 @@
-filters:
-- $PANDOC_DIR/filters/include.lua
-- $PANDOC_DIR/filters/convert_math_delimiters.lua
-- $PANDOC_DIR/filters/obsidian.lua
-- $PANDOC_DIR/filters/youtube.lua
-- $PANDOC_DIR/filters/post-navigation.lua
-- $PANDOC_DIR/filters/tikzcd.lua
-- content/.meta/filters/base-url.lua
 from: markdown+tex_math_single_backslash
 html-math-method:
   method: mathjax
 metadata-files:
-- .generated/pandoc-data/site.yaml
+  - .generated/pandoc-data/site.yaml
 table-of-contents: true
 template: content/.meta/templates/site-template.html
 to: html

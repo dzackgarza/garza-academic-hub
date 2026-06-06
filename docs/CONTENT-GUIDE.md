@@ -19,7 +19,7 @@ Written for someone who edits content files but does not work on the React app.
 | Change the navbar | `content/databases/navigation.toml` |
 | Update your profile/contact card | `content/databases/profile.toml` |
 
-After editing any file, run `just compile` to regenerate the site artifacts.
+After editing any file, run `just build` to regenerate the site artifacts.
 Use `just preview path/to/file.md` for a single-page Pandoc preview.
 
 * * *

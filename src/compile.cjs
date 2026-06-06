@@ -115,6 +115,12 @@ const databaseSchemas = new Map([
     }),
   ],
   [
+    "filters.toml",
+    z.strictObject({
+      filters: z.array(z.string().min(1)),
+    }),
+  ],
+  [
     "galleries.toml",
     z.strictObject({
       items: z.array(
@@ -288,8 +294,51 @@ function warnDatabasePlaceholderImages(fileName, database) {
   }
 }
 
+// ─── Shared filters (single source of truth) ───────────────────────────────
+const filtersConfigPath = path.join(databasesDir, "filters.toml");
+if (!fs.existsSync(filtersConfigPath)) {
+  throw new Error(
+    `Shared filters config not found at ${filtersConfigPath}. Run build before compiling.`,
+  );
+}
+let sharedFilterArgs;
+try {
+  const filtersConfig = TOML.parse(fs.readFileSync(filtersConfigPath, "utf8"));
+  if (!Array.isArray(filtersConfig.filters)) {
+    throw new Error("filters.toml must contain a 'filters' array");
+  }
+  if (!process.env.PANDOC_DIR) {
+    throw new Error(
+      `PANDOC_DIR environment variable is not set. It must point to the Pandoc configurations directory containing filters.`,
+    );
+  }
+  sharedFilterArgs = filtersConfig.filters.map((f) => {
+    const resolved = f.replace(/\$PANDOC_DIR\b|\$\{PANDOC_DIR\}/g, process.env.PANDOC_DIR);
+    return resolved.endsWith(".lua") ? `--lua-filter=${resolved}` : `--filter=${resolved}`;
+  });
+} catch (err) {
+  throw new Error(`Failed to load shared filters: ${err.message}`);
+}
+
+// Validate that no defaults file attempts to define filters (they must be global)
+function assertNoDefaultsDefineFilters() {
+  for (const defaultsFile of [...pageTemplates.values(), ...postTemplates.values()]) {
+    const sourcePath = path.join(defaultsDir, defaultsFile);
+    if (fs.existsSync(sourcePath)) {
+      const content = fs.readFileSync(sourcePath, "utf8");
+      if (/^filters:/m.test(content)) {
+        throw new Error(
+          `Defaults file ${defaultsFile} defines 'filters:'. Filters must be defined globally in content/.meta/databases/filters.toml, not per page type.`,
+        );
+      }
+    }
+  }
+}
+assertNoDefaultsDefineFilters();
+
 // ASYNC PANDOC SPAWNER
 function runPandocAsync(filePath, args, input, options = {}) {
+  args = [...sharedFilterArgs, ...args];
   return new Promise((resolve, reject) => {
     const processEnv = { ...process.env, ...(options.env ?? {}) };
     const child = spawn("pandoc", args, { env: processEnv });

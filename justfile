@@ -7,7 +7,7 @@ OUTPUT_DIR := shell('node -p "require(\"./site-config.json\").outputDir"')
 DEPLOY_DIR := shell('node -p "require(\"./site-config.json\").deployDir"')
 # Assembly goes into a basePath subdirectory so on-disk structure matches URL paths
 ASSEMBLY_DIR := OUTPUT_DIR + BASE_PATH
-export PANDOC_DIR := env_var_or_default('PANDOC_DIR', '/home/dzack/.pandoc')
+export PANDOC_DIR := env_var('PANDOC_DIR')
 
 # ─── Content Preview ───────────────────────────────────────────────────────────
 # Compile a single page or blog post to HTML and print to stdout.
