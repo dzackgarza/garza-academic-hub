@@ -376,11 +376,24 @@ const cjsRefs = viteConfig.match(/compile\.cjs/g);
 assert(jsRefs === null, 'vite.config.ts references compile.js instead of compile.cjs');
 assert(cjsRefs !== null && cjsRefs.length >= 1, 'vite.config.ts should import compile.cjs');
 
-// ─── QC CHECK 13: Broken Links Invariant (assembled HTML) ─────────────────────
+// ─── QC CHECK 13: No Unrendered Component Placeholders in Compiled HTML ───────
+console.info('Running Check 13: Unrendered Component Placeholders...');
+const placeholderRegex = /<div[^>]*\bclass="[^"]*\bcomponent\b[^"]*"/;
+const compiledHtmlFiles = walkFiles(generatedDir, (f) => f.endsWith('.html'));
+const placeholderViolations = [];
+for (const file of compiledHtmlFiles) {
+  const html = fs.readFileSync(file, 'utf8');
+  if (placeholderRegex.test(html)) {
+    placeholderViolations.push(path.relative(repoRoot, file));
+  }
+}
+assert(placeholderViolations.length === 0, `Component placeholders survived Pandoc compilation:\n  ${placeholderViolations.join('\n  ')}`);
+
+// ─── QC CHECK 14: Broken Links Invariant (assembled HTML) ─────────────────────
 // Uses lychee to verify all links (internal and external) in the assembled output.
 // --root-dir is set to .output so that /website/... paths resolve against
 // .output/website/... which mirrors the deployed filesystem structure.
-console.info('Running Check 13: Broken Links Invariant (assembled HTML)...');
+console.info('Running Check 14: Broken Links Invariant (assembled HTML)...');
 const lycheeResult = spawnSync('lychee', [
   '--root-dir', outputDir,
   '--no-progress',
@@ -428,8 +441,8 @@ assert(externalLinkViolations.length === 0, `Unmigrated links to ${externalDomai
 // ─── Finish Hard QC Constraints Check ──────────────────────────────────────────
 console.info('\n=======================================');
 if (exitCode === 0 && failures.length === 0) {
-  console.info('\x1b[32m[PASS]\x1b[0m All 13 structural repository hygiene constraints passed.');
-  console.info('       Scope: Check 13 (broken links) uses lychee against .output/ (assembled site, basePath-aware).');
+  console.info('\x1b[32m[PASS]\x1b[0m All 14 structural repository hygiene constraints passed.');
+  console.info('       Scope: Check 14 (broken links) uses lychee against .output/ (assembled site, basePath-aware).');
   console.info('       Note: placeholder image state is a compile-time author warning, not a constraint here.');
 } else {
   exitCode = 1;
