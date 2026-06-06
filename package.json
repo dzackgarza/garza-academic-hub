@@ -9,7 +9,7 @@
     "build:dev": "vite build --mode development",
     "prebuild:dev": "bun src/compile.cjs",
     "lint": "eslint .",
-    "test": "vitest run",
+    "test": "vitest run --coverage && cp coverage/lcov.info lcov.info",
     "test:watch": "vitest"
   },
   "dependencies": {
@@ -76,6 +76,7 @@
     "@types/react": "^18.3.23",
     "@types/react-dom": "^18.3.7",
     "@vitejs/plugin-react-swc": "^3.11.0",
+    "@vitest/coverage-v8": "^3",
     "autoprefixer": "^10.4.21",
     "daisyui": "^5.5.20",
     "eslint": "^9.32.0",

@@ -7,9 +7,15 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     globals: true,
-    setupFiles: ['./src/test/setup.ts'],
+    setupFiles: ['./tests/setup.test.tsx'],
     include: ['src/**/*.{test,spec}.{ts,tsx}'],
     fileParallelism: false,
+    coverage: {
+      provider: 'v8',
+      reporter: ['lcov'],
+      reportsDirectory: 'coverage',
+      include: ['src/**'],
+    },
   },
   resolve: {
     alias: {

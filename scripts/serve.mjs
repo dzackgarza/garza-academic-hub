@@ -12,8 +12,8 @@ const siteConfig = JSON.parse(
 );
 
 const port = process.env.PORT || 8080;
-const rootDir = path.resolve(repoRoot, siteConfig.outputDir);
 const basePath = siteConfig.basePath; // e.g. "/website"
+const rootDir = path.join(path.resolve(repoRoot, siteConfig.outputDir), basePath);
 
 const MIME_TYPES = {
   '.html': 'text/html',
@@ -98,5 +98,5 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(port, () => {
-  console.log(`Static server running at http://localhost:${port}${basePath}`);
+  console.info(`Static server running at http://localhost:${port}${basePath}`);
 });

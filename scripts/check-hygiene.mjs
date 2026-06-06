@@ -12,7 +12,7 @@ const manifestPath = path.join(generatedDir, 'site-manifest.json');
 const legacyRoutesPath = path.join(repoRoot, 'content/.meta/databases/legacy-routes.toml');
 const outputDir = path.join(repoRoot, '.output');
 
-console.log('=== Garza Academic Hub QC: Check Hygiene ===');
+console.info('=== Garza Academic Hub QC: Check Hygiene ===');
 
 let exitCode = 0;
 const failures = [];
@@ -41,7 +41,7 @@ function parseMarkdownToAstAsync(filePath) {
 }
 
 const allMdFilesForCache = walkFiles(path.join(repoRoot, 'content'), (f) => f.endsWith('.md'));
-console.log(`Pre-parsing ${allMdFilesForCache.length} Markdown files in parallel...`);
+console.info(`Pre-parsing ${allMdFilesForCache.length} Markdown files in parallel...`);
 const startParse = Date.now();
 const parsePromises = allMdFilesForCache.map(async (file) => {
   try {
@@ -53,7 +53,7 @@ const parsePromises = allMdFilesForCache.map(async (file) => {
   }
 });
 await Promise.all(parsePromises);
-console.log(`Pre-parsed all files in ${Date.now() - startParse}ms`);
+console.info(`Pre-parsed all files in ${Date.now() - startParse}ms`);
 
 function assert(condition, message) {
   if (!condition) {
@@ -177,7 +177,7 @@ function productionSourceFiles() {
 }
 
 // ─── QC CHECK 1: Markdown Purity ─────────────────────────────────────────────
-console.log('Running Check 1: Markdown Purity...');
+console.info('Running Check 1: Markdown Purity...');
 const mdViolations = walkFiles(path.join(repoRoot, 'content'), (f) => f.endsWith('.md'))
   .flatMap((file) => {
     try {
@@ -201,7 +201,7 @@ const mdViolations = walkFiles(path.join(repoRoot, 'content'), (f) => f.endsWith
 assert(mdViolations.length === 0, `Markdown files contain forbidden block-level HTML tags:\n  ${mdViolations.join('\n  ')}`);
 
 // ─── QC CHECK 2: Absolute Path Portability ────────────────────────────────────
-console.log('Running Check 2: Absolute Path Portability...');
+console.info('Running Check 2: Absolute Path Portability...');
 const scopedFiles = [
   ...walkFiles(path.join(repoRoot, 'src'), isTextFile),
   ...walkFiles(path.join(repoRoot, 'tests'), isTextFile),
@@ -218,7 +218,7 @@ const pathViolations = scopedFiles.flatMap((file) => {
 assert(pathViolations.length === 0, `Files contain hardcoded local absolute paths (${forbiddenLocalRoot}):\n  ${pathViolations.join('\n  ')}`);
 
 // ─── QC CHECK 3: Legacy Post/Page Inventory Mapping ──────────────────────────
-console.log('Running Check 3: Legacy Post/Page Inventory Mapping...');
+console.info('Running Check 3: Legacy Post/Page Inventory Mapping...');
 const legacyRoot = path.join(os.homedir(), 'website');
 if (fs.existsSync(legacyRoot)) {
   const legacySources = [
@@ -245,7 +245,7 @@ if (fs.existsSync(legacyRoot)) {
 }
 
 // ─── QC CHECK 4: Mapped routes present in manifest ───────────────────────────
-console.log('Running Check 4: Mapped routes present in manifest...');
+console.info('Running Check 4: Mapped routes present in manifest...');
 if (!fs.existsSync(legacyRoutesPath)) {
   assert(false, `legacy-routes.toml does not exist at ${legacyRoutesPath}`);
 } else {
@@ -264,7 +264,7 @@ if (!fs.existsSync(legacyRoutesPath)) {
 }
 
 // ─── QC CHECK 5: Legacy Asset Root Completeness ──────────────────────────────
-console.log('Running Check 5: Legacy Asset Root Completeness...');
+console.info('Running Check 5: Legacy Asset Root Completeness...');
 if (fs.existsSync(legacyRoutesPath)) {
   try {
     const inventory = TOML.parse(fs.readFileSync(legacyRoutesPath, 'utf8'));
@@ -284,7 +284,7 @@ if (fs.existsSync(legacyRoutesPath)) {
 }
 
 // ─── QC CHECK 6: Generic Source Routes ────────────────────────────────────────
-console.log('Running Check 6: Generic Source Routes...');
+console.info('Running Check 6: Generic Source Routes...');
 const routes = contentRoutes().filter((route) => route !== '/');
 const pageSlugs = routes
   .filter((route) => !route.startsWith('/blog/'))
@@ -299,7 +299,7 @@ const routeViolations = productionSourceFiles().flatMap((file) => {
 assert(routeViolations.length === 0, `App source files hardcode specific route/page name literals:\n  ${routeViolations.join('\n  ')}`);
 
 // ─── QC CHECK 7: vite.config.ts Sitemap Route Hardcoding ──────────────────────
-console.log('Running Check 7: vite.config.ts Sitemap Route Hardcoding...');
+console.info('Running Check 7: vite.config.ts Sitemap Route Hardcoding...');
 const pageRoutes = contentRoutes().filter((route) => route !== '/' && !route.startsWith('/blog/'));
 const viteConfigPath = path.join(repoRoot, 'vite.config.ts');
 if (fs.existsSync(viteConfigPath)) {
@@ -311,7 +311,7 @@ if (fs.existsSync(viteConfigPath)) {
 }
 
 // ─── QC CHECK 8: content/databases import restrictions ────────────────────────
-console.log('Running Check 8: content/databases import restrictions...');
+console.info('Running Check 8: content/databases import restrictions...');
 const forbiddenImportPattern = /@content\/databases|content\/databases|from ['"]@\/content\//;
 const importViolations = productionSourceFiles().flatMap((file) => {
   const content = fs.readFileSync(file, 'utf8');
@@ -320,7 +320,7 @@ const importViolations = productionSourceFiles().flatMap((file) => {
 assert(importViolations.length === 0, `Source files import content databases directly:\n  ${importViolations.join('\n  ')}`);
 
 // ─── QC CHECK 9: Image Assets Integrity ──────────────────────────────────────
-console.log('Running Check 9: Image Assets Integrity...');
+console.info('Running Check 9: Image Assets Integrity...');
 const imageExtensions = new Set(['.png', '.jpg', '.jpeg', '.gif', '.webp', '.svg', '.ico']);
 const imageFiles = walkFiles(path.join(repoRoot, 'content'), (f) => imageExtensions.has(path.extname(f).toLowerCase()));
 const imageViolations = [];
@@ -350,7 +350,7 @@ for (const file of imageFiles) {
 assert(imageViolations.length === 0, `Corrupt, LFS-pointer, or non-image format files in assets:\n  ${imageViolations.join('\n  ')}`);
 
 // ─── QC CHECK 10: E2E Tests Dynamic Route Coverage Invariant ──────────────────
-console.log('Running Check 10: Playwright Route Hardcoding...');
+console.info('Running Check 10: Playwright Route Hardcoding...');
 const e2eRoutes = contentRoutes().filter((route) => route !== '/');
 const testFiles = walkFiles(path.join(repoRoot, 'tests'), (f) => f.endsWith('.ts'));
 const hardcodedTestViolations = testFiles.flatMap((file) => {
@@ -361,7 +361,7 @@ const hardcodedTestViolations = testFiles.flatMap((file) => {
 assert(hardcodedTestViolations.length === 0, `E2E tests hardcode specific content route literals:\n  ${hardcodedTestViolations.join('\n  ')}`);
 
 // ─── QC CHECK 11: Compile Script exists as .cjs (not .js) ─────────────────────
-console.log('Running Check 11: Compile Script Extension Invariant...');
+console.info('Running Check 11: Compile Script Extension Invariant...');
 const scriptsDir = path.join(repoRoot, 'src');
 const hasCjs = fs.existsSync(path.join(scriptsDir, 'compile.cjs'));
 const hasJs = fs.existsSync(path.join(scriptsDir, 'compile.js'));
@@ -369,7 +369,7 @@ assert(hasCjs, 'src/compile.cjs does not exist');
 assert(!hasJs, 'Forbidden file src/compile.js exists');
 
 // ─── QC CHECK 12: Compile script imports use .cjs ────────────────────────────
-console.log('Running Check 12: Compile Script Import References...');
+console.info('Running Check 12: Compile Script Import References...');
 const viteConfig = fs.readFileSync(viteConfigPath, 'utf8');
 const jsRefs = viteConfig.match(/compile\.js/g);
 const cjsRefs = viteConfig.match(/compile\.cjs/g);
@@ -380,13 +380,14 @@ assert(cjsRefs !== null && cjsRefs.length >= 1, 'vite.config.ts should import co
 // Uses lychee to verify all links (internal and external) in the assembled output.
 // --root-dir is set to .output so that /website/... paths resolve against
 // .output/website/... which mirrors the deployed filesystem structure.
-console.log('Running Check 13: Broken Links Invariant (assembled HTML)...');
+console.info('Running Check 13: Broken Links Invariant (assembled HTML)...');
 const lycheeResult = spawnSync('lychee', [
   '--root-dir', outputDir,
   '--no-progress',
+  '--offline',
   '--format', 'json',
   outputDir
-], { encoding: 'utf8' });
+], { encoding: 'utf8', maxBuffer: 10 * 1024 * 1024 });
 
 if (lycheeResult.error) {
   assert(false, `lychee execution failed: ${lycheeResult.error.message}`);
@@ -409,7 +410,7 @@ if (lycheeResult.error) {
 }
 
 // ─── QC CHECK 14: Unmigrated External Links ──────────────────────────────────
-console.log('Running Check 14: Unmigrated External Links...');
+console.info('Running Check 14: Unmigrated External Links...');
 const externalDomain = 'dzackgarza.com';
 const externalLinkViolations = [];
 for (const file of walkFiles(path.join(repoRoot, 'content'), (f) => f.endsWith('.md') || f.endsWith('.toml'))) {
@@ -425,15 +426,15 @@ for (const file of walkFiles(path.join(repoRoot, 'content'), (f) => f.endsWith('
 assert(externalLinkViolations.length === 0, `Unmigrated links to ${externalDomain} found:\n  ${externalLinkViolations.join('\n  ')}`);
 
 // ─── Finish Hard QC Constraints Check ──────────────────────────────────────────
-console.log('\n=======================================');
+console.info('\n=======================================');
 if (exitCode === 0 && failures.length === 0) {
-  console.log('\x1b[32m[PASS]\x1b[0m All 13 structural repository hygiene constraints passed.');
-  console.log('       Scope: Check 13 (broken links) uses lychee against .output/ (assembled site, basePath-aware).');
-  console.log('       Note: placeholder image state is a compile-time author warning, not a constraint here.');
+  console.info('\x1b[32m[PASS]\x1b[0m All 13 structural repository hygiene constraints passed.');
+  console.info('       Scope: Check 13 (broken links) uses lychee against .output/ (assembled site, basePath-aware).');
+  console.info('       Note: placeholder image state is a compile-time author warning, not a constraint here.');
 } else {
   exitCode = 1;
   console.error(`\x1b[31m[FAIL]\x1b[0m Repository hygiene check failed with ${failures.length} violation(s):\n${failures.map((f) => `  - ${f}`).join('\n')}`);
 }
-console.log('=======================================');
+console.info('=======================================');
 
 process.exit(exitCode);

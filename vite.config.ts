@@ -5,7 +5,6 @@ import path from 'path';
 import fs from 'fs';
 import { spawnSync } from 'child_process';
 import { createRequire } from 'module';
-import { componentTagger } from 'lovable-tagger';
 import sitemap from 'vite-plugin-sitemap';
 
 const require = createRequire(import.meta.url);
@@ -20,7 +19,7 @@ function contentWatcher(): Plugin {
       server.watcher.add(contentGlob);
 
       server.watcher.on('change', (file) => {
-        if (!file.endsWith('.md')) return;
+        if (!file.endsWith('.md')) return false;
 
         server.config.logger.info(
           `[content-watcher] ${path.relative(__dirname, file)} changed — recompiling...`,
@@ -33,11 +32,13 @@ function contentWatcher(): Plugin {
 
         if (result.status !== 0) {
           server.config.logger.error('[content-watcher] compile.cjs failed');
-          return;
+          return false;
         }
 
         server.ws.send({ type: 'full-reload' });
+        return true;
       });
+      return true;
     },
   };
 }

@@ -24,6 +24,10 @@ tmp_*.png
 *.orig
 .superpowers/
 
+# Coverage
+lcov.info
+coverage/
+
 # Environment and secrets
 .env
 .env.local

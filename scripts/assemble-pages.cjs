@@ -67,6 +67,6 @@ for (const route of manifest.routes) {
   }
 
   const strategy = needsShell ? `react-shell (${islandCount} island(s))` : 'pandoc-direct';
-  console.log(`  [assemble] ${route.path.padEnd(24)} → ${path.relative(outputDir, destPath)}  [${strategy}]`);
+  console.info(`  [assemble] ${route.path.padEnd(24)} → ${path.relative(outputDir, destPath)}  [${strategy}]`);
 }
 
