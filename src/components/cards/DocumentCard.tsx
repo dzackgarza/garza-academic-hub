@@ -1,5 +1,5 @@
-import { ExternalLink } from 'lucide-react';
-import Tag from '@/components/Tag';
+import { ExternalLink } from "lucide-react";
+import Tag from "@/components/Tag";
 
 export interface DocumentCardProps {
   title: string;

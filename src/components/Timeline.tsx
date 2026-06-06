@@ -1,5 +1,5 @@
-import { CheckCircle } from 'lucide-react';
-import FilterControls, { type FilterItem } from '@/components/FilterControls';
+import { CheckCircle } from "lucide-react";
+import FilterControls, { type FilterItem } from "@/components/FilterControls";
 
 export interface TimelineEvent {
   date: string;
@@ -14,15 +14,10 @@ interface TimelineProps {
   events: TimelineEvent[];
   filterable?: boolean;
   types?: { key: string; label: string; icon?: string }[];
-  variant?: 'snap' | 'vertical';
+  variant?: "snap" | "vertical";
 }
 
-const Timeline = ({
-  events,
-  filterable = false,
-  types,
-  variant = 'snap',
-}: TimelineProps) => {
+const Timeline = ({ events, filterable = false, types, variant = "snap" }: TimelineProps) => {
   const items: (TimelineEvent & FilterItem)[] = events.map((e) => ({
     ...e,
     type: e.category,
@@ -32,20 +27,17 @@ const Timeline = ({
   return (
     <FilterControls items={items} types={types} filterable={filterable}>
       {(filtered) => {
-        const filteredEvents = filtered as unknown as TimelineEvent[];
-        if (filteredEvents.length === 0) {
+        if (filtered.length === 0) {
           return (
-            <p className="text-sm text-muted-foreground">
-              No matches. Try clearing some filters.
-            </p>
+            <p className="text-sm text-muted-foreground">No matches. Try clearing some filters.</p>
           );
         }
 
-        if (variant === 'vertical') {
+        if (variant === "vertical") {
           return (
             <ul className="timeline timeline-vertical">
-              {filteredEvents.map((event, i) => {
-                const isLast = i === filteredEvents.length - 1;
+              {filtered.map((event, i) => {
+                const isLast = i === filtered.length - 1;
                 return (
                   <li key={i}>
                     {i > 0 && <hr />}
@@ -77,12 +69,12 @@ const Timeline = ({
 
         return (
           <ul className="timeline timeline-snap-icon max-md:timeline-compact timeline-vertical">
-            {filteredEvents.map((event, i) => {
+            {filtered.map((event, i) => {
               const isStart = i % 2 === 0;
-              const side = isStart ? 'timeline-start' : 'timeline-end';
-              const margin = isStart ? 'mb-10 md:text-end' : 'md:mb-10';
+              const side = isStart ? "timeline-start" : "timeline-end";
+              const margin = isStart ? "mb-10 md:text-end" : "md:mb-10";
               const isFirst = i === 0;
-              const isLast = i === filteredEvents.length - 1;
+              const isLast = i === filtered.length - 1;
 
               return (
                 <li key={i}>
@@ -96,7 +88,7 @@ const Timeline = ({
                     {event.description}
                     {event.links && event.links.length > 0 && (
                       <div
-                        className={`mt-1 flex flex-wrap gap-x-3 gap-y-1 ${isStart ? 'justify-start md:justify-end' : 'justify-start'}`}
+                        className={`mt-1 flex flex-wrap gap-x-3 gap-y-1 ${isStart ? "justify-start md:justify-end" : "justify-start"}`}
                       >
                         {event.links.map((link) => (
                           <a

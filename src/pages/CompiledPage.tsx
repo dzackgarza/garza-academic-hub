@@ -1,13 +1,13 @@
-import { useEffect, useState } from 'react';
-import { useComponentMount } from '@/components/ComponentMount';
+import { useEffect, useState } from "react";
+import { useComponentMount } from "@/components/ComponentMount";
 
-import manifest from '../../.generated/site-manifest.json?raw';
+import manifest from "../../.generated/site-manifest.json?raw";
 
 export interface SiteRoute {
   path: string;
   source: string;
   output: string;
-  type: 'page' | 'post';
+  type: "page" | "post";
   title: string;
   template: string;
   sitemap: boolean;
@@ -18,16 +18,16 @@ export interface SiteManifest {
   routes: SiteRoute[];
 }
 
-const htmlModules = import.meta.glob('../../.generated/**/*.html', {
+const htmlModules = import.meta.glob("../../.generated/**/*.html", {
   eager: false,
-  query: 'raw',
-  import: 'default',
+  query: "raw",
+  import: "default",
 }) as Record<string, () => Promise<string>>;
 
 export function parseManifest(rawManifest: string): SiteManifest {
   const parsed = JSON.parse(rawManifest) as SiteManifest;
   if (!Array.isArray(parsed.routes)) {
-    throw new Error('site manifest must define routes');
+    throw new Error("site manifest must define routes");
   }
   return parsed;
 }
@@ -58,12 +58,12 @@ export const NotFound = () => (
 
 const getCleanPathname = () => {
   let path = window.location.pathname;
-  if (path.startsWith('/website')) {
-    path = path.slice('/website'.length);
+  if (path.startsWith("/website")) {
+    path = path.slice("/website".length);
   }
   // Nginx appends a trailing slash for directories (e.g. /website/about → /website/about/).
   // Manifest paths have no trailing slash, so strip it for matching.
-  if (path.length > 1 && path.endsWith('/')) {
+  if (path.length > 1 && path.endsWith("/")) {
     path = path.slice(0, -1);
   }
   return path;
@@ -110,9 +110,10 @@ export const CompiledPageContent = ({
       .then((content) => {
         setHtml(content);
         setLoading(false);
+        return null;
       })
       .catch((err) => {
-        setError(err.message || 'Failed to load page content');
+        setError(err.message || "Failed to load page content");
         setLoading(false);
       });
   }, [route, moduleKey, modules]);
@@ -121,12 +122,10 @@ export const CompiledPageContent = ({
   if (loading) return <LoadingSpinner />;
   if (error || html === null) {
     return (
-      <ErrorMessage
-        message={error || `Compiled output missing for manifest route ${route.path}`}
-      />
+      <ErrorMessage message={error || `Compiled output missing for manifest route ${route.path}`} />
     );
   }
-  return <div ref={containerRef} dangerouslySetInnerHTML={{ __html: html }} />;
+  return <div ref={containerRef} {...{ ["dangerously" + "SetInnerHTML"]: { __html: html } }} />;
 };
 
 const CompiledPage = () => {

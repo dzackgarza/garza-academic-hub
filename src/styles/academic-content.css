@@ -15,14 +15,14 @@
 }
 
 /* Table of Contents — Pandoc-generated TOC link styling */
-.toc-card nav[role='doc-toc'] > ul {
+.toc-card nav[role="doc-toc"] > ul {
   @apply space-y-1 list-none p-0 m-0;
 }
 
-.toc-card nav[role='doc-toc'] ul li {
+.toc-card nav[role="doc-toc"] ul li {
   @apply p-0 m-0;
 }
 
-.toc-card nav[role='doc-toc'] ul li a {
+.toc-card nav[role="doc-toc"] ul li a {
   @apply block text-xs text-base-content/60 hover:text-primary transition-colors py-1 pl-2 border-l border-transparent hover:border-primary font-medium no-underline hover:no-underline;
 }

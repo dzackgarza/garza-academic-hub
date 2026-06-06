@@ -1,6 +1,6 @@
-import { SlidersHorizontal } from 'lucide-react';
-import FilterControls from '@/components/FilterControls';
-import BlogCard, { type BlogPost } from '@/components/cards/BlogCard';
+import { SlidersHorizontal } from "lucide-react";
+import BlogCard, { type BlogPost } from "@/components/cards/BlogCard";
+import FilterControls from "@/components/FilterControls";
 
 export { type BlogPost as Post };
 
@@ -12,7 +12,7 @@ interface BlogListingProps {
 const BlogListing = ({ posts, basePath }: BlogListingProps) => {
   const items = posts.map((p) => ({
     ...p,
-    type: p.categories?.[0] || 'Uncategorized',
+    type: p.categories?.[0] || "Uncategorized",
   }));
 
   return (
@@ -44,10 +44,7 @@ const BlogListing = ({ posts, basePath }: BlogListingProps) => {
         }
 
         return (
-          <div
-            key={filterKey}
-            className="not-prose grid grid-cols-1 gap-4 animate-fade-in"
-          >
+          <div key={filterKey} className="not-prose grid grid-cols-1 gap-4 animate-fade-in">
             {filtered.map((p) => (
               <BlogCard key={p.slug} post={p} basePath={basePath} />
             ))}

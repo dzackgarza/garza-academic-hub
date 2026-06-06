@@ -1,5 +1,5 @@
-import { Calendar, Clock } from 'lucide-react';
-import Tag from '@/components/Tag';
+import { Calendar, Clock } from "lucide-react";
+import Tag from "@/components/Tag";
 
 export interface BlogPost {
   title: string;
@@ -21,10 +21,10 @@ interface BlogCardProps {
 }
 
 const formatDate = (d: string) =>
-  new Date(d).toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
+  new Date(d).toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
   });
 
 const BlogCard = ({ post, basePath }: BlogCardProps) => (

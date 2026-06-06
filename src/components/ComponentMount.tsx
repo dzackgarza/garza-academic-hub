@@ -1,13 +1,13 @@
-import { useEffect, useRef } from 'react';
-import { createRoot, type Root } from 'react-dom/client';
-import { z } from 'zod';
-import ContentCollection, { type CollectionItem } from '@/components/ContentGallery';
-import BlogListing, { type Post } from '@/components/BlogListing';
-import MediaGallery, { type MediaItem } from '@/components/MediaGallery';
-import PapersListing, { type Paper } from '@/components/PapersListing';
-import Timeline, { type TimelineEvent } from '@/components/Timeline';
-import TeachingTimeline, { type TeachingEvent } from '@/components/TeachingTimeline';
-import type { TypeDef } from '@/components/FilterControls';
+import { useEffect, useRef } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { z } from "zod";
+import BlogListing, { type Post } from "@/components/BlogListing";
+import ContentCollection, { type CollectionItem } from "@/components/ContentGallery";
+import type { TypeDef } from "@/components/FilterControls";
+import MediaGallery, { type MediaItem } from "@/components/MediaGallery";
+import PapersListing, { type Paper } from "@/components/PapersListing";
+import TeachingTimeline, { type TeachingEvent } from "@/components/TeachingTimeline";
+import Timeline, { type TimelineEvent } from "@/components/Timeline";
 
 // ---------------------------------------------------------------------------
 // Schemas for Fail-Fast Runtime Ingestion Validation
@@ -39,15 +39,21 @@ const paperBase = {
   extras: z.array(z.strictObject({ label: z.string(), href: z.string() })).optional(),
 };
 
-const paperSchema = z.discriminatedUnion('status', [
-  z.object({ ...paperBase, status: z.literal('Preprint'), arxiv: z.string() }),
-  z.object({ ...paperBase, status: z.literal('Published'), arxiv: z.string().optional(), journal: z.string(), doi: z.string() }),
+const paperSchema = z.discriminatedUnion("status", [
+  z.object({ ...paperBase, status: z.literal("Preprint"), arxiv: z.string() }),
+  z.object({
+    ...paperBase,
+    status: z.literal("Published"),
+    arxiv: z.string().optional(),
+    journal: z.string(),
+    doi: z.string(),
+  }),
 ]);
 
 const mediaItemSchema = z.object({
   title: z.string().optional(),
   caption: z.string(),
-  type: z.enum(['Image', 'Video']),
+  type: z.enum(["Image", "Video"]),
   url: z.string().optional(),
   src: z.string().optional(),
   tags: z.array(z.string()).optional(),
@@ -70,7 +76,7 @@ const academicCollectionSchema = z.strictObject({
   types: z.array(typeDefSchema).optional(),
   columns: z.union([z.literal(2), z.literal(3)]).optional(),
   rows: z.union([z.literal(2), z.literal(3)]).optional(),
-  layout: z.enum(['grid', 'scroller']).optional(),
+  layout: z.enum(["grid", "scroller"]).optional(),
   filterable: z.boolean().optional(),
 });
 
@@ -112,7 +118,7 @@ const timelineSchema = z.object({
   events: z.array(timelineEventSchema),
   types: z.array(typeDefSchema).optional(),
   filterable: z.boolean().optional(),
-  variant: z.enum(['snap', 'vertical']).optional(),
+  variant: z.enum(["snap", "vertical"]).optional(),
 });
 
 // ---------------------------------------------------------------------------
@@ -135,18 +141,11 @@ const registry = {
   },
   PapersListing: (data: unknown) => {
     const props = papersListingSchema.parse(data);
-    return (
-      <PapersListing
-        papers={props.papers as Paper[]}
-        filterable={props.filterable}
-      />
-    );
+    return <PapersListing papers={props.papers as Paper[]} filterable={props.filterable} />;
   },
   MediaGallery: (data: unknown) => {
     const props = mediaGallerySchema.parse(data);
-    return (
-      <MediaGallery items={props.items as MediaItem[]} filterable={props.filterable} />
-    );
+    return <MediaGallery items={props.items as MediaItem[]} filterable={props.filterable} />;
   },
   BlogListing: (data: unknown) => {
     const props = blogListingSchema.parse(data);
@@ -183,16 +182,16 @@ interface HydratedElement extends HTMLElement {
 export function mountComponents(container: HTMLElement): () => void {
   const elements: HydratedElement[] = [];
 
-  container.querySelectorAll<HydratedElement>('[data-component]').forEach((el) => {
-    const componentName = el.getAttribute('data-component');
+  container.querySelectorAll<HydratedElement>("[data-component]").forEach((el) => {
+    const componentName = el.getAttribute("data-component");
     if (!componentName) {
-      throw new Error('data-component placeholder is missing component name');
+      throw new Error("data-component placeholder is missing component name");
     }
     if (!(componentName in registry)) {
       throw new Error(`unknown data-component: ${componentName}`);
     }
 
-    const jsonStr = el.getAttribute('data-json');
+    const jsonStr = el.getAttribute("data-json");
     if (!jsonStr) {
       throw new Error(`data-component ${componentName} is missing data-json`);
     }
@@ -222,7 +221,7 @@ export function mountComponents(container: HTMLElement): () => void {
 }
 
 // ---------------------------------------------------------------------------
-// Hook — call in a component that renders dangerouslySetInnerHTML
+// Hook — call in a component that renders dynamic compiled content
 // ---------------------------------------------------------------------------
 
 export function useComponentMount(dependency?: unknown): React.RefObject<HTMLDivElement | null> {

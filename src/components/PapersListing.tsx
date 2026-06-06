@@ -1,4 +1,4 @@
-import PaperCard, { type Paper } from '@/components/cards/PaperCard';
+import PaperCard, { type Paper } from "@/components/cards/PaperCard";
 
 export type { Paper };
 
@@ -9,11 +9,7 @@ interface PapersListingProps {
 
 const PapersListing = ({ papers }: PapersListingProps) => {
   if (!papers || papers.length === 0) {
-    return (
-      <p className="text-sm text-muted-foreground">
-        No papers found.
-      </p>
-    );
+    return <p className="text-sm text-muted-foreground">No papers found.</p>;
   }
 
   return (

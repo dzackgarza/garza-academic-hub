@@ -1,5 +1,5 @@
-import FilterControls from '@/components/FilterControls';
-import DocumentCard from '@/components/cards/DocumentCard';
+import DocumentCard from "@/components/cards/DocumentCard";
+import FilterControls from "@/components/FilterControls";
 
 export interface CollectionItem {
   category: string;
@@ -13,7 +13,7 @@ export interface CollectionItem {
 interface ContentCollectionProps {
   items: CollectionItem[];
   types?: { key: string; label: string; icon?: string }[];
-  layout?: 'grid' | 'scroller';
+  layout?: "grid" | "scroller";
   filterable?: boolean;
   columns?: 2 | 3;
   rows?: 2 | 3;
@@ -22,7 +22,7 @@ interface ContentCollectionProps {
 const ContentCollection = ({
   items,
   types,
-  layout = 'grid',
+  layout = "grid",
   filterable = false,
   columns: _columns = 3,
   rows: _rows = 3,
@@ -32,22 +32,19 @@ const ContentCollection = ({
   return (
     <FilterControls items={filterItems} types={types} filterable={filterable}>
       {(filtered, filterKey) => {
-        const cards = filtered as unknown as CollectionItem[];
-        if (cards.length === 0) {
+        if (filtered.length === 0) {
           return (
-            <p className="text-sm text-muted-foreground">
-              No matches. Try clearing some filters.
-            </p>
+            <p className="text-sm text-muted-foreground">No matches. Try clearing some filters.</p>
           );
         }
 
-        if (layout !== 'scroller') {
+        if (layout !== "scroller") {
           return (
             <div
               key={filterKey}
               className="not-prose grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
             >
-              {cards.map((item, i) => (
+              {filtered.map((item, i) => (
                 <DocumentCard
                   key={i}
                   title={item.title}
@@ -64,7 +61,7 @@ const ContentCollection = ({
         return (
           <div key={filterKey} className="not-prose overflow-x-auto pb-2">
             <div className="grid grid-cols-1 sm:grid-cols-none sm:grid-flow-col sm:grid-rows-2 sm:w-max gap-4">
-              {cards.map((item, i) => (
+              {filtered.map((item, i) => (
                 <DocumentCard
                   key={i}
                   title={item.title}

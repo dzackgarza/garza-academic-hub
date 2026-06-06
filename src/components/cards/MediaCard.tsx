@@ -1,12 +1,12 @@
-import { Play } from 'lucide-react';
+import { Play } from "lucide-react";
 
 function extractYouTubeId(url: string): string | null {
   try {
     const parsed = new URL(url);
-    if (parsed.hostname?.includes('youtube.com')) {
-      return parsed.searchParams.get('v');
+    if (parsed.hostname?.includes("youtube.com")) {
+      return parsed.searchParams.get("v");
     }
-    if (parsed.hostname === 'youtu.be') {
+    if (parsed.hostname === "youtu.be") {
       return parsed.pathname.slice(1);
     }
   } catch {
@@ -21,7 +21,7 @@ function youtubeThumbnail(url: string): string | null {
 }
 
 interface MediaCardProps {
-  type: 'Image' | 'Video';
+  type: "Image" | "Video";
   src?: string;
   url?: string;
   caption: string;
@@ -29,7 +29,7 @@ interface MediaCardProps {
 }
 
 const MediaCard = ({ type, src, url, caption }: MediaCardProps) => {
-  const isVideo = type === 'Video';
+  const isVideo = type === "Video";
   const clickUrl = isVideo ? url : src;
   const thumbnailSrc = isVideo && url ? youtubeThumbnail(url) : src;
 
@@ -42,7 +42,7 @@ const MediaCard = ({ type, src, url, caption }: MediaCardProps) => {
       className="card image-full bg-base-100 shadow-sm"
     >
       <figure>
-        <img src={thumbnailSrc ?? ''} alt={caption} loading="lazy" />
+        <img src={thumbnailSrc ?? ""} alt={caption} loading="lazy" />
       </figure>
 
       {isVideo && (
