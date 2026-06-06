@@ -4,6 +4,7 @@ const { spawn } = require("child_process");
 const { z } = require("zod");
 const TOML = require("smol-toml");
 const { BASE_PATH } = require("../site.config.cjs");
+const { Pandoc } = require("pandoc-ts");
 
 const contentDir = process.env.CONTENT_DIR
   ? path.resolve(process.env.CONTENT_DIR)
@@ -318,8 +319,9 @@ function runPandocAsync(filePath, args, input, options = {}) {
 }
 
 async function readPandocDocumentAsync(filePath, rawContent) {
-  const json = await runPandocAsync(filePath, ["--from=markdown", "--to=json"], rawContent);
-  return JSON.parse(json);
+  const pandoc = new Pandoc("markdown", [{ name: "json", format: "json" }]);
+  const result = await pandoc.convertAsync(rawContent);
+  return JSON.parse(result.json);
 }
 
 function stringifyInlines(inlines) {
