@@ -1,10 +1,13 @@
 const fs = require("fs");
 const path = require("path");
-const { spawn } = require("child_process");
+const { execSync, spawn } = require("child_process");
 const { z } = require("zod");
 const TOML = require("smol-toml");
 const { BASE_PATH } = require("../site.config.cjs");
 const { Pandoc } = require("pandoc-ts");
+
+// Hard fail at startup if pandoc binary is not available
+execSync("which pandoc", { stdio: "pipe" });
 
 const contentDir = process.env.CONTENT_DIR
   ? path.resolve(process.env.CONTENT_DIR)
