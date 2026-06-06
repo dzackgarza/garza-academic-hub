@@ -1,43 +1,45 @@
-import { test, expect } from '@playwright/test';
-import { readFileSync, existsSync } from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { BASE_URL, ROUTES } from './utils/test-setup';
-import { waitForPageReady } from './utils/readiness';
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { expect, test } from "@playwright/test";
+import { waitForPageReady } from "./utils/readiness";
+import { BASE_URL, ROUTES } from "./utils/test-setup";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const repoRoot = path.resolve(__dirname, '..');
+const repoRoot = path.resolve(__dirname, "..");
 
-test.describe('TOC Geometry and Sidebar Responsive Contract', () => {
-  test('verifies Table of Contents geometry and sticky/responsive sidebar layout', async ({ page }) => {
+test.describe("TOC Geometry and Sidebar Responsive Contract", () => {
+  test("verifies Table of Contents geometry and sticky/responsive sidebar layout", async ({
+    page,
+  }) => {
     test.setTimeout(120000);
 
     for (const route of ROUTES) {
       const routeCast = route as { path: string; output: string };
       const htmlPath = path.resolve(repoRoot, routeCast.output);
-      
+
       let expectsTOC = false;
       let expectsSidebar = false;
 
       if (existsSync(htmlPath)) {
-        const htmlContent = readFileSync(htmlPath, 'utf8');
-        expectsTOC = htmlContent.includes('toc-card');
-        expectsSidebar = htmlContent.includes('academic-profile-card');
+        const htmlContent = readFileSync(htmlPath, "utf8");
+        expectsTOC = htmlContent.includes("toc-card");
+        expectsSidebar = htmlContent.includes("academic-profile-card");
       }
 
-      const targetUrl = `${BASE_URL.replace(/\/$/, '')}${routeCast.path}`;
-      await page.goto(targetUrl, { waitUntil: 'domcontentloaded' });
+      const targetUrl = `${BASE_URL.replace(/\/$/, "")}${routeCast.path}`;
+      await page.goto(targetUrl, { waitUntil: "domcontentloaded" });
       await waitForPageReady(page);
 
       // 1. Pandoc Table of Contents (TOC) Position Check
-      const toc = page.locator('nav.toc-card');
-      
+      const toc = page.locator("nav.toc-card");
+
       if (expectsTOC) {
         await expect(toc).toBeVisible();
 
-        const header = page.locator('.post-header').first();
-        const firstBody = page.locator('.post-content > :not(header):not(nav):not(:empty)').first();
+        const header = page.locator(".post-header").first();
+        const firstBody = page.locator(".post-content > :not(header):not(nav):not(:empty)").first();
 
         await expect(header).toBeVisible();
         await expect(firstBody).toBeVisible();
@@ -61,18 +63,24 @@ test.describe('TOC Geometry and Sidebar Responsive Contract', () => {
         }
 
         // Verify all TOC links point to valid IDs on the page
-        const tocAnchors = await page.locator('.toc-card a').all();
-        expect(tocAnchors.length, `[${routeCast.path}] TOC card exists but contains no links`).toBeGreaterThan(0);
+        const tocAnchors = await page.locator(".toc-card a").all();
+        expect(
+          tocAnchors.length,
+          `[${routeCast.path}] TOC card exists but contains no links`,
+        ).toBeGreaterThan(0);
         for (const anchor of tocAnchors) {
-          const href = await anchor.getAttribute('href');
+          const href = await anchor.getAttribute("href");
           const text = await anchor.textContent();
 
           expect(href, `[${routeCast.path}] TOC link "${text}" has missing href`).not.toBeNull();
-          expect(href!.startsWith('#'), `[${routeCast.path}] TOC link "${text}" href "${href}" must be a page-relative hash`).toBe(true);
+          expect(
+            href!.startsWith("#"),
+            `[${routeCast.path}] TOC link "${text}" href "${href}" must be a page-relative hash`,
+          ).toBe(true);
 
           const targetId = href!.substring(1);
-          const escapedId = targetId.replace(/([#;?%&,.+*~\':"!^$[\]()=>|/\\@])/g, '\\$1');
-          const targetExists = await page.locator(`#${escapedId}`).count() > 0;
+          const escapedId = targetId.replace(/([#;?%&,.+*~\':"!^$[\]()=>|/\\@])/g, "\\$1");
+          const targetExists = (await page.locator(`#${escapedId}`).count()) > 0;
           expect(
             targetExists,
             `[${routeCast.path}] Broken TOC link: "${text.trim()}" points to href="${href}" but no element with id="${targetId}" exists on the page`,
@@ -83,8 +91,8 @@ test.describe('TOC Geometry and Sidebar Responsive Contract', () => {
       }
 
       // 2. Responsive Sidebar and Sticky layout check
-      const sidebarCard = page.locator('.academic-profile-card');
-      const mainContent = page.locator('.post-content, .academic-page-content').first();
+      const sidebarCard = page.locator(".academic-profile-card");
+      const mainContent = page.locator(".post-content, .academic-page-content").first();
 
       if (expectsSidebar) {
         await expect(sidebarCard).toBeVisible();
@@ -94,7 +102,7 @@ test.describe('TOC Geometry and Sidebar Responsive Contract', () => {
         await page.setViewportSize({ width: 1200, height: 900 });
 
         const position = await sidebarCard.evaluate((el) => window.getComputedStyle(el).position);
-        expect(position, `[${routeCast.path}] sidebar should be sticky on desktop`).toBe('sticky');
+        expect(position, `[${routeCast.path}] sidebar should be sticky on desktop`).toBe("sticky");
 
         const sb = await sidebarCard.boundingBox();
         const cb = await mainContent.boundingBox();

@@ -1,9 +1,11 @@
-import { test, expect } from '@playwright/test';
-import { BASE_URL, ROUTES } from './utils/test-setup';
-import { waitForPageReady } from './utils/readiness';
+import { expect, test } from "@playwright/test";
+import { waitForPageReady } from "./utils/readiness";
+import { BASE_URL, ROUTES } from "./utils/test-setup";
 
-test.describe('Internal Link Validity Contract', () => {
-  test('crawls all pages, collects internal links, and validates them via HTTP GET', async ({ page }) => {
+test.describe("Internal Link Validity Contract", () => {
+  test("crawls all pages, collects internal links, and validates them via HTTP GET", async ({
+    page,
+  }) => {
     test.setTimeout(120000);
 
     const visitedUrls = new Set<string>();
@@ -13,23 +15,23 @@ test.describe('Internal Link Validity Contract', () => {
       const targetUrl = `${BASE_URL}${route.path}`;
       visitedUrls.add(targetUrl);
 
-      await page.goto(targetUrl, { waitUntil: 'domcontentloaded' });
+      await page.goto(targetUrl, { waitUntil: "domcontentloaded" });
       await waitForPageReady(page);
 
       // Collect internal links
-      const anchors = page.locator('a');
+      const anchors = page.locator("a");
       const anchorCount = await anchors.count();
       for (let i = 0; i < anchorCount; i++) {
-        const href = await anchors.nth(i).getAttribute('href');
+        const href = await anchors.nth(i).getAttribute("href");
         if (!href) continue;
 
         // Skip external absolute links, tel/mailto, and same-page anchor hashes
         if (
-          href.startsWith('http://') ||
-          href.startsWith('https://') ||
-          href.startsWith('mailto:') ||
-          href.startsWith('tel:') ||
-          href.startsWith('#')
+          href.startsWith("http://") ||
+          href.startsWith("https://") ||
+          href.startsWith("mailto:") ||
+          href.startsWith("tel:") ||
+          href.startsWith("#")
         ) {
           continue;
         }

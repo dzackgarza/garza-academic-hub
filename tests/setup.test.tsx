@@ -49,4 +49,3 @@ Object.defineProperty(global, "ResizeObserver", {
   configurable: true,
   value: MockResizeObserver,
 });
-
