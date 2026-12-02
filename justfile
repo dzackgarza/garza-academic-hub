@@ -1,22 +1,16 @@
+[private]
 default:
     @just --list
 
-# Directory for the assembled static site (complete, deployable artifact)
 OUTPUT_DIR := ".output"
 DEPLOY_DIR := "/var/www/html/website"
 
-# ─── Content Preview ───────────────────────────────────────────────────────────
-# Compile a single page or blog post to HTML and print to stdout.
-# Usage:
-#   just preview content/pages/gallery.md
-#   just preview content/blog/undergrad-resources.md
 
+[private]
 preview file:
     @node src/compile.cjs --preview "{{file}}"
 
-# ─── Build ─────────────────────────────────────────────────────────────────────
 
-# Generate MathJax macros from canonical source
 [private]
 _generate-macros:
     python3 ~/.pandoc/bin/generate-mathjax-config.py --json /tmp/mathjax-macros.json
@@ -43,7 +37,6 @@ _build-site: _generate-macros
     cp .generated/sitemap.xml "{{OUTPUT_DIR}}/sitemap.xml"
     node scripts/assemble-pages.cjs "{{OUTPUT_DIR}}"
 
-# ─── Quality Gate ──────────────────────────────────────────────────────────────
 
 [private]
 _deploy-site: _build-site
@@ -60,23 +53,21 @@ _browser-tests:
     export TEST_URL="http://localhost/website"
     npx playwright test
 
-# Single canonical gate: build, deploy to Nginx, run all unit/browser tests,
-# and emit full-page screenshots for every manifest route under test-results/spot-checks.
+[private]
 test: _deploy-site _unit-tests _browser-tests
     @echo "Proof loop passed; screenshots written to test-results/spot-checks/"
 
-# Run golden visual regression tests (compares against committed baselines)
 [private]
 _test-goldens:
     @echo "Running Golden Visual Regression Tests..."
     RUN_VISUAL=true npx playwright test tests/screenshots.spec.ts
 
-# Update golden snapshots explicitly (only run when visual layout changes are manually approved)
 [private]
 _rebaseline-goldens:
     @echo "Updating Golden Visual Regression Snapshots..."
     RUN_VISUAL=true npx playwright test tests/screenshots.spec.ts --update-snapshots --timeout=20000
 
+[private]
 build: test
     @:
 
@@ -522,3 +513,15 @@ _check-hygiene:
     console.log('=======================================');
     process.exit(exitCode);
     EOF
+
+[doc("Run one test file or an exact case in that file.")]
+test-file file case="":
+    @ai-test-focus --runner vitest --file {{quote(file)}} {{if case == "" { "" } else { "--case " + quote(case) }}}
+
+[private]
+test-commit:
+    @ai-review-ci local-check --scope staged
+
+[private]
+test-push:
+    @ai-review-ci local-check --scope push
